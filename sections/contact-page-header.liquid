@@ -1,0 +1,151 @@
+{{ 'section-contact-page-header.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign desktop_image = section.settings.desktop_image | default: section.settings.image
+  assign mobile_image = section.settings.mobile_image | default: desktop_image
+  assign has_content = false
+  if desktop_image != blank or section.settings.title != blank or section.settings.subtitle != blank
+    assign has_content = true
+  endif
+-%}
+
+{%- if has_content -%}
+  <section class="contact-page-header" {{ section.shopify_attributes }}>
+    {%- if desktop_image != blank -%}
+      <div class="contact-page-header__background">
+        <picture>
+          {%- if mobile_image != blank -%}
+            <source
+              media="(max-width: 749px)"
+              srcset="
+                {{ mobile_image | image_url: width: 375 }} 375w,
+                {{ mobile_image | image_url: width: 550 }} 550w,
+                {{ mobile_image | image_url: width: 750 }} 750w,
+                {{ mobile_image | image_url: width: 900 }} 900w
+              "
+              sizes="100vw"
+            >
+          {%- endif -%}
+          {{
+            desktop_image
+            | image_url: width: 3200
+            | image_tag:
+              loading: 'lazy',
+              widths: '750, 1100, 1500, 2000, 2600, 3200',
+              sizes: '100vw',
+              alt: desktop_image.alt | default: section.settings.title | escape
+          }}
+        </picture>
+      </div>
+    {%- endif -%}
+
+    <div class="contact-page-header__content page-width">
+      {%- if section.settings.title != blank -%}
+        <h3 class="contact-page-header__title">{{ section.settings.title | escape }}</h3>
+      {%- endif -%}
+
+      {%- if section.settings.subtitle != blank -%}
+        <p class="contact-page-header__subtitle">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+
+      {% render 'trust-builder',
+        avatar_1: section.settings.trust_avatar_1,
+        avatar_1_alt: section.settings.trust_avatar_1_alt,
+        avatar_2: section.settings.trust_avatar_2,
+        avatar_2_alt: section.settings.trust_avatar_2_alt,
+        avatar_3: section.settings.trust_avatar_3,
+        avatar_3_alt: section.settings.trust_avatar_3_alt,
+        title: section.settings.trust_title,
+        subtitle: section.settings.trust_subtitle
+      %}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Contact page header",
+  "tag": "section",
+  "class": "section-contact-page-header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image (legacy fallback)"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "ExploreSOUS helps you discover the best ways to eat"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "From delivery and pickup to dining out and food experiences."
+    },
+    {
+      "type": "header",
+      "content": "Trust builder"
+    },
+    {
+      "type": "image_picker",
+      "id": "trust_avatar_1",
+      "label": "Avatar 1"
+    },
+    {
+      "type": "text",
+      "id": "trust_avatar_1_alt",
+      "label": "Avatar 1 alt text"
+    },
+    {
+      "type": "image_picker",
+      "id": "trust_avatar_2",
+      "label": "Avatar 2"
+    },
+    {
+      "type": "text",
+      "id": "trust_avatar_2_alt",
+      "label": "Avatar 2 alt text"
+    },
+    {
+      "type": "image_picker",
+      "id": "trust_avatar_3",
+      "label": "Avatar 3"
+    },
+    {
+      "type": "text",
+      "id": "trust_avatar_3_alt",
+      "label": "Avatar 3 alt text"
+    },
+    {
+      "type": "text",
+      "id": "trust_title",
+      "label": "Trust title",
+      "default": "500+ culinary experiences"
+    },
+    {
+      "type": "text",
+      "id": "trust_subtitle",
+      "label": "Trust subtitle",
+      "default": "Selected by chefs and food experts"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact page header"
+    }
+  ]
+}
+{% endschema %}

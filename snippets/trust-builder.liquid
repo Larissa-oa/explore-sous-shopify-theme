@@ -1,0 +1,51 @@
+{% liquid
+  assign trust_title = title | strip
+  assign trust_subtitle = subtitle | strip
+%}
+{{ 'component-trust-builder.css' | asset_url | stylesheet_tag }}
+
+{%- if avatar_1 != blank or avatar_2 != blank or avatar_3 != blank or trust_title != blank or trust_subtitle != blank -%}
+  <div class="trust-builder" aria-label="{{ trust_title | default: trust_subtitle | escape }}">
+    <div class="trust-builder__avatars" aria-hidden="true">
+      {%- if avatar_1 != blank -%}
+        <span class="trust-builder__avatar">
+          {{ avatar_1 | image_url: width: 120 | image_tag:
+            loading: 'lazy',
+            widths: '56, 72, 96, 120',
+            sizes: '56px',
+            alt: avatar_1_alt | escape
+          }}
+        </span>
+      {%- endif -%}
+      {%- if avatar_2 != blank -%}
+        <span class="trust-builder__avatar">
+          {{ avatar_2 | image_url: width: 120 | image_tag:
+            loading: 'lazy',
+            widths: '56, 72, 96, 120',
+            sizes: '56px',
+            alt: avatar_2_alt | escape
+          }}
+        </span>
+      {%- endif -%}
+      {%- if avatar_3 != blank -%}
+        <span class="trust-builder__avatar">
+          {{ avatar_3 | image_url: width: 120 | image_tag:
+            loading: 'lazy',
+            widths: '56, 72, 96, 120',
+            sizes: '56px',
+            alt: avatar_3_alt | escape
+          }}
+        </span>
+      {%- endif -%}
+    </div>
+
+    <div class="trust-builder__text">
+      {%- if trust_title != blank -%}
+        <p class="trust-builder__title">{{ trust_title | escape }}</p>
+      {%- endif -%}
+      {%- if trust_subtitle != blank -%}
+        <p class="trust-builder__subtitle">{{ trust_subtitle | escape }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}

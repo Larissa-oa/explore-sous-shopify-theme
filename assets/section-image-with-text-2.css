@@ -1,0 +1,200 @@
+
+/* ---- Section wrapper: transparent, only provides vertical padding ---- */
+.image-with-text {
+  background: transparent;
+}
+
+/* ---- Inner card: this is the colored box with rounded corners ---- */
+.image-with-text__card {
+  border-radius: 1.6rem;
+  overflow: hidden;
+  /* background + text colors come from color-{{ scheme }} utility classes */
+}
+
+/* Full-width: card loses its radius and sits edge to edge */
+.image-with-text--full-width .image-with-text__inner.page-width,
+.image-with-text--full-width .page-width {
+  max-width: 100%;
+  padding: 0;
+}
+
+.image-with-text--full-width .image-with-text__card {
+  border-radius: 0;
+}
+
+/* ---- Grid ---- */
+.image-with-text__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+/* ---- Text column ---- */
+.image-with-text__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.6rem;
+  padding: 3.6rem 3.2rem;
+  order: 1;
+}
+
+.image-with-text__subheading {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+  opacity: 0.55;
+  font-weight: 500;
+}
+
+.image-with-text__heading {
+  margin: 0;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* Respect heading_size setting from the section schema. */
+.image-with-text__heading.h1 {
+  font-size: var(--text-heading-h1-size);
+  font-weight: var(--text-heading-h1-semibold-weight);
+  line-height: 1.1em;
+  letter-spacing: var(--text-heading-h1-letter-spacing);
+}
+
+.image-with-text__heading.h2 {
+  font-size: var(--text-heading-h2-size);
+  font-weight: var(--text-heading-h2-semibold-weight);
+  line-height: 1.1em;
+  letter-spacing: var(--text-heading-h2-letter-spacing);
+}
+
+.image-with-text__heading.h4 {
+  font-size: var(--text-heading-h4-size);
+  font-weight: var(--text-heading-h4-semibold-weight);
+  line-height: 1.15em;
+  letter-spacing: var(--text-heading-h4-letter-spacing);
+}
+
+.image-with-text__heading.h5 {
+  font-size: var(--text-heading-h5-size);
+  font-weight: var(--text-heading-h5-semibold-weight);
+  line-height: 1.4em;
+  letter-spacing: var(--text-heading-h5-letter-spacing);
+}
+
+.image-with-text__text {
+  margin: 0;
+  opacity: 0.65;
+  font-size: 1.5rem;
+  line-height: 1.7;
+  max-width: 44rem;
+}
+
+.image-with-text__text p {
+  margin: 0;
+}
+
+.image-with-text__buttons {
+  margin-top: 0.8rem;
+}
+
+/* ---- Image column ---- */
+.image-with-text__media-wrapper {
+  order: 2;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  padding: 0 0.2rem 0.2rem 0.2rem;
+}
+
+.image-with-text__media {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  aspect-ratio: var(--image-aspect-ratio, 1.333);
+  min-height: 24rem;
+  border: none !important;
+}
+
+/* Override base .global-media-settings radius rules for this section */
+.image-with-text__media.global-media-settings {
+  border-radius: 1.2rem;
+  overflow: hidden !important;
+}
+
+.image-with-text__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.image-with-text__media.global-media-settings img.image-with-text__image {
+  border-radius: 1.2rem;
+}
+
+.image-with-text__media--placeholder {
+  background-color: rgba(var(--color-foreground), 0.06);
+  min-height: 24rem;
+}
+
+.image-with-text__media--placeholder .placeholder-svg {
+  width: 100%;
+  height: 100%;
+  min-height: 24rem;
+}
+
+/* ---- Tablet and up: side-by-side ---- */
+@media screen and (min-width: 750px) {
+  .image-with-text__grid {
+    grid-template-columns: 45fr 55fr;
+    grid-template-rows: 1fr;
+  }
+
+  .image-with-text__content {
+    order: 1;
+    padding: 4rem 4.8rem;
+  }
+
+  .image-with-text__media-wrapper {
+    order: 2;
+  }
+
+  /* Flip: image left, text right */
+  .image-with-text__grid--image-right .image-with-text__content {
+    order: 2;
+    padding: 4rem 4.8rem 4rem 3.2rem;
+  }
+
+  .image-with-text__grid--image-right .image-with-text__media-wrapper {
+    order: 1;
+  }
+
+  .image-with-text__media {
+    min-height: 32rem;
+  }
+
+  .image-with-text__media-wrapper {
+    position: relative;
+    padding: 0.8rem;
+  }
+}
+
+/* ---- Desktop ---- */
+@media screen and (min-width: 990px) {
+  .image-with-text__content {
+    gap: 2rem;
+    padding: 5.6rem 6rem;
+  }
+
+  .image-with-text__grid--image-right .image-with-text__content {
+    padding: 5.6rem 6rem 5.6rem 4rem;
+  }
+
+  .image-with-text__text {
+    font-size: 1.6rem;
+  }
+}

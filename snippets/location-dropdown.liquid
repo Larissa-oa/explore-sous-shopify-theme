@@ -1,0 +1,90 @@
+{% comment %}
+  Location dropdown component
+  ---------------------------
+  Used in:
+  - Discovery header (context: 'discovery')
+  - Hero search bar (context: 'search')
+
+  Params:
+  - context: 'discovery' | 'search'
+  - target_input_id: id of the real text input to sync with
+  - cities: optional comma-separated list of city suggestions
+{% endcomment %}
+
+{%- liquid
+  assign ctx = context | default: 'discovery'
+
+  assign title_default = 'Location'
+  if ctx == 'search'
+    assign title_default = 'sections.search_bar.where_label' | t | default: 'Location'
+  endif
+
+  assign label = title | default: title_default
+  assign cities_attr = cities | default: '' | strip
+-%}
+
+<div
+  class="location-dropdown"
+  data-location-dropdown
+  data-location-context="{{ ctx }}"
+  data-location-target="{{ target_input_id }}"
+  {% if cities_attr != '' %}data-location-cities="{{ cities_attr | escape }}"{% endif %}
+>
+  <button type="button" class="location-dropdown__overlay" data-location-overlay aria-label="{{ 'accessibility.close' | t }}"></button>
+  <div class="location-dropdown__panel sous-mobile-drawer-content">
+    <div class="location-dropdown__header sous-mobile-drawer-header">
+      <span class="location-dropdown__title sous-mobile-drawer-title">{{ label }}</span>
+      <div class="location-dropdown__header-actions">
+        <button
+          type="button"
+          class="location-dropdown__clear"
+          data-location-clear
+        >
+          {{ 'general.clear' | t | default: 'Clear' }}
+        </button>
+        <button
+          type="button"
+          class="location-dropdown__close sous-mobile-drawer-close"
+          data-location-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="location-dropdown__search">
+      <input
+        type="text"
+        class="location-dropdown__search-input"
+        placeholder="{% if ctx == 'search' %}{{ 'sections.search_bar.location_placeholder' | t | default: 'Search address…' }}{% else %}{{ 'discovery.select_location' | t | default: 'Search address…' }}{% endif %}"
+        autocomplete="off"
+        data-location-search-input
+      >
+    </div>
+
+    <button
+      type="button"
+      class="location-dropdown__item location-dropdown__item--current"
+      data-location-current
+    >
+      <span class="location-dropdown__item-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.096" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M13 4.069V2h-2v2.069A8.01 8.01 0 0 0 4.069 11H2v2h2.069A8.008 8.008 0 0 0 11 19.931V22h2v-2.069A8.007 8.007 0 0 0 19.931 13H22v-2h-2.069A8.008 8.008 0 0 0 13 4.069zM12 18c-3.309 0-6-2.691-6-6s2.691-6 6-6 6 2.691 6 6-2.691 6-6 6z"></path>
+        </svg>
+      </span>
+      <span class="location-dropdown__item-text">
+        {{ 'discovery.use_current_location' | t | default: 'Use current location' }}
+      </span>
+    </button>
+
+    <div class="location-dropdown__section location-dropdown__section--suggestions" data-location-suggestions-wrap hidden>
+      <div class="location-dropdown__section-header">
+        <span class="location-dropdown__section-title">Suggestions</span>
+      </div>
+      <div class="location-dropdown__list" data-location-suggestions></div>
+    </div>
+  </div>
+</div>
+

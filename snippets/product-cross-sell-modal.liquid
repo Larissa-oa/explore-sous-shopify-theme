@@ -1,0 +1,179 @@
+{% comment %}
+  Cross-sell modal after adding the main product to cart.
+  Products from product.metafields.global.cross-sell-products.
+  Slider controls match featured-collection / slider-grid (component-slider.css).
+{% endcomment %}
+{%- liquid
+  assign cross_sell_raw = product.metafields.global['cross-sell-products']
+  assign cross_sell_products = cross_sell_raw.value | default: cross_sell_raw
+-%}
+{%- if cross_sell_products != blank -%}
+  {{ 'component-cross-sell-modal.css' | asset_url | stylesheet_tag }}
+
+  <modal-dialog
+    id="CrossSellModal-{{ section.id }}"
+    class="product-popup-modal ui-modal product-cross-sell-modal"
+    data-section-id="{{ section.id }}"
+    data-date-property-name="{{ 'main_upsell.delivery_date_property' | t | default: 'Bezorgdatum' }}"
+  >
+    <div
+      role="dialog"
+      aria-labelledby="CrossSellModalHeading-{{ section.id }}"
+      aria-describedby="CrossSellModalSubheading-{{ section.id }}"
+      aria-modal="true"
+      class="product-popup-modal__content product-cross-sell-modal__content"
+      tabindex="-1"
+    >
+      <div class="product-popup-modal__content-info product-cross-sell-modal__content-info">
+        <div class="product-cross-sell-modal__upper">
+          <div class="product-cross-sell-modal__header">
+            <div class="product-cross-sell-modal__header-row">
+              <h2 id="CrossSellModalHeading-{{ section.id }}" class="h6 product-cross-sell-modal__heading">
+                Complete your order
+              </h2>
+              <button
+                id="CrossSellModalClose-{{ section.id }}"
+                type="button"
+                class="modal__close-button link link--text focus-inset product-cross-sell-modal__close"
+                aria-label="{{ 'accessibility.close' | t }}"
+                data-cross-sell-close
+              >
+                <span class="svg-wrapper">
+                  {{- 'icon-close.svg' | inline_asset_content -}}
+                </span>
+              </button>
+            </div>
+            <p
+              id="CrossSellModalSubheading-{{ section.id }}"
+              class="text-body-medium product-cross-sell-modal__subheading"
+            >
+              You might also like these items that go well with your selection.
+            </p>
+          </div>
+
+          <slider-component class="product-cross-sell-modal__slider">
+            {%- assign csm_slide_i = 0 -%}
+            <ul
+              id="Slider-CrossSell-{{ section.id }}"
+              class="slider slider--desktop slider--tablet product-cross-sell-modal__list list-unstyled"
+              role="list"
+              aria-label="{{ 'general.slider.name' | t }}"
+            >
+              {%- for cross_sell_product in cross_sell_products -%}
+                {%- if cross_sell_product and cross_sell_product != empty -%}
+                  {%- assign csm_slide_i = csm_slide_i | plus: 1 -%}
+                  {%- assign cs_variant = cross_sell_product.selected_or_first_available_variant -%}
+                  <li
+                    id="Slide-CrossSell-{{ section.id }}-{{ csm_slide_i }}"
+                    class="slider__slide product-cross-sell-modal__item"
+                    data-cross-sell-item
+                    data-variant-id="{{ cs_variant.id }}"
+                    data-cross-sell-qty="0"
+                    {% unless cs_variant.available %}data-cross-sell-unavailable{% endunless %}
+                  >
+                    <div class="product-cross-sell-modal__card">
+                      <div class="product-cross-sell-modal__media">
+                        {%- if cross_sell_product.featured_media -%}
+                          <img
+                            class="product-cross-sell-modal__image"
+                            src="{{ cross_sell_product.featured_media | image_url: width: 720 }}"
+                            alt="{{ cross_sell_product.featured_media.alt | default: cross_sell_product.title | escape }}"
+                            width="360"
+                            height="{{ 360 | divided_by: cross_sell_product.featured_media.aspect_ratio | ceil }}"
+                            loading="lazy"
+                          >
+                        {%- else -%}
+                          <div class="product-cross-sell-modal__image product-cross-sell-modal__image--placeholder"></div>
+                        {%- endif -%}
+
+                        {%- if cs_variant.available -%}
+                          <div class="product-cross-sell-modal__picker" data-cross-sell-picker>
+                            <button
+                              type="button"
+                              class="product-cross-sell-modal__fab"
+                              data-cross-sell-open
+                              aria-label="{{ 'cross_sell_modal.add_item' | t: product: cross_sell_product.title | escape }}"
+                            >
+                              <span class="svg-wrapper" aria-hidden="true">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+                            </button>
+                            <div class="product-cross-sell-modal__stepper quantity hidden" data-cross-sell-stepper>
+                              <button
+                                type="button"
+                                class="quantity__button"
+                                data-cross-sell-minus
+                                aria-label="{{ 'products.product.quantity.decrease' | t: product: cross_sell_product.title | escape }}"
+                              >
+                                <span class="svg-wrapper">{{ 'icon-minus.svg' | inline_asset_content }}</span>
+                              </button>
+                              <span class="product-cross-sell-modal__qty-value" data-cross-sell-qty-display>1</span>
+                              <button
+                                type="button"
+                                class="quantity__button"
+                                data-cross-sell-plus
+                                aria-label="{{ 'products.product.quantity.increase' | t: product: cross_sell_product.title | escape }}"
+                              >
+                                <span class="svg-wrapper">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+                              </button>
+                            </div>
+                          </div>
+                        {%- endif -%}
+                      </div>
+
+                      <div class="product-cross-sell-modal__meta">
+                        <p class="product-cross-sell-modal__title text-body-medium">{{ cross_sell_product.title | escape }}</p>
+                        <div class="product-cross-sell-modal__price-row">
+                          <span class="price text-body-medium">{{ cs_variant.price | money }}</span>
+                          <span class="product-cross-sell-modal__added hidden" data-cross-sell-added>
+                            {{- 'cross_sell_modal.added' | t -}}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+            <div class="product-cross-sell-modal__slider-top" data-slider-controls-target>
+              <div class="slider-buttons no-js-hidden">
+                <button
+                  type="button"
+                  class="slider-button slider-button--prev"
+                  name="previous"
+                  aria-label="{{ 'general.slider.previous_slide' | t }}"
+                  aria-controls="Slider-CrossSell-{{ section.id }}"
+                >
+                  <span class="svg-wrapper">
+                    {{- 'icon-caret.svg' | inline_asset_content -}}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="slider-button slider-button--next"
+                  name="next"
+                  aria-label="{{ 'general.slider.next_slide' | t }}"
+                  aria-controls="Slider-CrossSell-{{ section.id }}"
+                >
+                  <span class="svg-wrapper">
+                    {{- 'icon-caret.svg' | inline_asset_content -}}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </slider-component>
+        </div>
+
+        <div class="product-cross-sell-modal__footer">
+          <button
+            type="button"
+            class="button button--secondary product-cross-sell-modal__continue"
+            data-cross-sell-continue
+          >
+            Continue to cart
+            {%- render 'loading-spinner' -%}
+          </button>
+        </div>
+      </div>
+    </div>
+  </modal-dialog>
+
+{%- endif -%}

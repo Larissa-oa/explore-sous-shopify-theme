@@ -1,0 +1,55 @@
+{% comment %}
+  Standard Dawn slider: <slider-component> + scrollable <ul> + .slider-buttons (same markup as featured-collection).
+  Pass <li> slides via {% capture %} … {% endcapture %} as `content`.
+
+  Used by: featured-collection, merchant-section, product-menu-box, image-cards.
+
+  @param slider_id {String} required — ul id (must start with Slider- for SliderComponent / Slide- slides)
+  @param slider_component_class {String} — classes on <slider-component>
+  @param ul_class {String} — classes on <ul>
+  @param ul_data_id {String} optional — data-id on <ul>
+  @param ul_aria_label {String} optional — aria-label on <ul>
+  @param show_arrows {Boolean} — render prev/next controls
+  @param content {String} — inner HTML (typically <li>…</li>)
+{% endcomment %}
+<slider-component class="{{ slider_component_class | strip }}">
+  <ul
+    id="{{ slider_id }}"
+    class="{{ ul_class | strip }}"
+    role="list"
+    {%- if ul_data_id != blank -%}
+      data-id="{{ ul_data_id }}"
+    {%- endif -%}
+    {%- if ul_aria_label != blank -%}
+      aria-label="{{ ul_aria_label | escape }}"
+    {%- endif -%}
+  >
+    {{- content -}}
+  </ul>
+  {%- if show_arrows -%}
+    <div class="slider-buttons no-js-hidden">
+      <button
+        type="button"
+        class="slider-button slider-button--prev"
+        name="previous"
+        aria-label="{{ 'general.slider.previous_slide' | t }}"
+        aria-controls="{{ slider_id }}"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </button>
+      <button
+        type="button"
+        class="slider-button slider-button--next"
+        name="next"
+        aria-label="{{ 'general.slider.next_slide' | t }}"
+        aria-controls="{{ slider_id }}"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </button>
+    </div>
+  {%- endif -%}
+</slider-component>

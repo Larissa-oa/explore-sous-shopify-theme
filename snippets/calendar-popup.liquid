@@ -1,0 +1,138 @@
+{% comment %}
+  Shared calendar popup markup for:
+  - Discovery header (context: 'discovery')
+  - Hero search bar (context: 'search')
+  - Product / experience date pickers (context: 'product')
+
+  Params:
+  - context: 'discovery' | 'search' | 'product'
+  - aria_label: string for aria-label on the dialog
+  - available_dates: optional (used only for context 'product')
+{% endcomment %}
+
+{%- liquid
+  assign ctx = context | default: 'discovery'
+
+  if ctx == 'discovery'
+    assign popup_class  = 'discovery__calendar-popup hidden'
+    assign header_class = 'discovery__calendar-header'
+    assign arrow_class  = 'discovery__calendar-arrow'
+    assign grid_class   = 'discovery__calendar-grid'
+  elsif ctx == 'search'
+    assign popup_class  = 'search-bar__calendar-popup hidden'
+    assign header_class = 'search-bar__calendar-header'
+    assign arrow_class  = 'search-bar__calendar-arrow'
+    assign grid_class   = 'search-bar__calendar-grid'
+  else
+    assign popup_class  = 'product-form__calendar-popup hidden'
+    assign header_class = 'product-form__calendar-header'
+    assign arrow_class  = 'product-form__calendar-arrow'
+    assign grid_class   = 'product-form__calendar-grid'
+  endif
+-%}
+
+{%- if ctx == 'discovery' -%}
+  <button
+    type="button"
+    class="discovery__calendar-overlay hidden"
+    data-discovery-calendar-overlay
+    aria-label="{{ 'accessibility.close' | t }}"
+  ></button>
+  <div class="{{ popup_class }} sous-mobile-drawer-content" data-discovery-calendar-popup role="dialog" aria-modal="true" aria-label="{{ aria_label }}">
+    <div class="calendar-drawer__header sous-mobile-drawer-header">
+      <span class="calendar-drawer__title sous-mobile-drawer-title">
+        {{ 'discovery.delivery_date' | t | default: 'Select date' }}
+      </span>
+      <button type="button" class="calendar-drawer__close sous-mobile-drawer-close" data-discovery-calendar-close aria-label="{{ 'accessibility.close' | t }}">
+        <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+      </button>
+    </div>
+    <div class="{{ header_class }}">
+      <button type="button" data-discovery-calendar-prev aria-label="{{ 'discovery.previous_month' | t | default: 'Previous month' }}">
+        <span class="{{ arrow_class }} {{ arrow_class }}--prev">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 6 9 12 15 18" />
+          </svg>
+        </span>
+      </button>
+      <span data-discovery-calendar-month></span>
+      <button type="button" data-discovery-calendar-next aria-label="{{ 'discovery.next_month' | t | default: 'Next month' }}">
+        <span class="{{ arrow_class }} {{ arrow_class }}--next">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 6 15 12 9 18" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <div class="{{ grid_class }}" data-discovery-calendar-grid></div>
+    <div class="calendar-drawer__footer sous-mobile-drawer-footer">
+      <button type="button" class="button button--primary calendar-drawer__confirm sous-mobile-drawer-confirm" data-discovery-calendar-confirm>
+        {{ 'discovery.select_date_action' | t | default: 'Select date' }}
+      </button>
+    </div>
+  </div>
+
+{%- elsif ctx == 'search' -%}
+  <button
+    type="button"
+    class="search-bar__calendar-overlay hidden"
+    data-search-bar-calendar-overlay
+    aria-label="{{ 'accessibility.close' | t }}"
+  ></button>
+  <div class="{{ popup_class }} sous-mobile-drawer-content" data-search-bar-calendar-popup role="dialog" aria-modal="true" aria-label="{{ aria_label }}">
+    <div class="calendar-drawer__header sous-mobile-drawer-header">
+      <span class="calendar-drawer__title sous-mobile-drawer-title">
+        {{ 'sections.search_bar.when_label' | t | default: 'Select date' }}
+      </span>
+      <button type="button" class="calendar-drawer__close sous-mobile-drawer-close" data-search-bar-calendar-close aria-label="{{ 'accessibility.close' | t }}">
+        <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+      </button>
+    </div>
+    <div class="{{ header_class }}">
+      <button type="button" data-search-bar-calendar-prev aria-label="{{ 'sections.search_bar.previous_month' | t | default: 'Previous month' }}">
+        <span class="{{ arrow_class }} {{ arrow_class }}--prev">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 6 9 12 15 18" />
+          </svg>
+        </span>
+      </button>
+      <span data-search-bar-calendar-month></span>
+      <button type="button" data-search-bar-calendar-next aria-label="{{ 'sections.search_bar.next_month' | t | default: 'Next month' }}">
+        <span class="{{ arrow_class }} {{ arrow_class }}--next">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 6 15 12 9 18" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <div class="{{ grid_class }}" data-search-bar-calendar-grid></div>
+    <div class="calendar-drawer__footer sous-mobile-drawer-footer">
+      <button type="button" class="button button--primary calendar-drawer__confirm sous-mobile-drawer-confirm" data-search-bar-calendar-confirm>
+        {{ 'sections.search_bar.select_date_action' | t | default: 'Select date' }}
+      </button>
+    </div>
+  </div>
+
+{%- else -%}
+  <div class="{{ popup_class }}" data-calendar-popup role="dialog" aria-modal="true" aria-label="{{ aria_label }}">
+    <div class="{{ header_class }}">
+      <button type="button" data-calendar-prev aria-label="{{ 'products.calendar.previous_month' | t | default: 'Previous month' }}">
+        <span class="{{ arrow_class }} {{ arrow_class }}--prev">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 6 9 12 15 18" />
+          </svg>
+        </span>
+      </button>
+      <span data-calendar-month></span>
+      <button type="button" data-calendar-next aria-label="{{ 'products.calendar.next_month' | t | default: 'Next month' }}">
+        <span class="{{ arrow_class }} {{ arrow_class }}--next">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 6 15 12 9 18" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <div class="{{ grid_class }}" data-calendar-grid{% if available_dates %} data-available-dates="{{ available_dates }}"{% endif %}></div>
+  </div>
+{%- endif -%}
+

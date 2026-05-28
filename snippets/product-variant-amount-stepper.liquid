@@ -1,0 +1,53 @@
+{% comment %}
+  Amount stepper for personen/variant count options.
+  [ - ] [ current value ] [ + ] cycles through available variant values (e.g. 4 → 8 → 12).
+  Accepts: product, option, block, product_form_id, section_id
+{% endcomment %}
+{%- liquid
+  assign product_form_id = product_form_id | default: 'product-form-' | append: section_id
+  assign selected_val = option.selected_value
+  if selected_val == blank
+    assign selected_val = option.values | first
+  endif
+-%}
+<fieldset class="product-form__input product-form__quantity" data-option-position="{{ option.position }}" data-amount-stepper>
+  <legend class="visually-hidden">{{ option.name }}</legend>
+  <div class="product-form__option-row">
+    <span class="form__label">
+      {%- if step_number != blank -%}
+        <span class="product-form-step-badge" aria-hidden="true">{{ step_number }}</span>
+      {%- endif -%}
+      <span class="form__label-leading">
+        {{- option.name -}}
+        {%- render 'tooltip',
+          tooltip_text: block.settings.amount_tooltip_text,
+          tooltip_id: 'amount-' | append: section_id
+        -%}
+      </span>
+    </span>
+    <div class="quantity">
+      <button type="button" class="quantity__button" name="minus" data-amount-prev aria-label="{{ 'products.product.quantity.decrease' | t: product: option.name | escape }}">
+        <span class="svg-wrapper">{{ 'icon-minus.svg' | inline_asset_content }}</span>
+      </button>
+      <span class="quantity__input" data-amount-display>{{ selected_val }}</span>
+      <button type="button" class="quantity__button" name="plus" data-amount-next aria-label="{{ 'products.product.quantity.increase' | t: product: option.name | escape }}">
+        <span class="svg-wrapper">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+      </button>
+    </div>
+  </div>
+  <div class="product-form__amount-radios" aria-hidden="true">
+    {%- for value in option.values -%}
+      <input
+        type="radio"
+        name="{{ option.name | escape }}-{{ option.position }}"
+        id="Amount-{{ section_id }}-{{ option.position }}-{{ forloop.index0 }}"
+        value="{{ value | escape }}"
+        form="{{ product_form_id }}"
+        {% if value.selected or value == selected_val %}checked{% endif %}
+        {% unless value.available %}class="disabled"{% endunless %}
+        data-product-url="{{ value.product_url }}"
+        data-option-value-id="{{ value.id }}"
+      >
+    {%- endfor -%}
+  </div>
+</fieldset>

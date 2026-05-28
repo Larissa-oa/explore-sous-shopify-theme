@@ -1,0 +1,163 @@
+{% comment %}
+  Experience card (merchant / grids). Mirrors product card structure: card-wrapper, card__information, card__heading, card-information, price.
+
+  Accepts:
+  - card_product: Product object (required for real data)
+  - show_avatar: Boolean (optional, default false)
+  - show_read_more: Boolean (optional, default true)
+  - see_more_label: String (optional, default "See more")
+  - see_less_label: String (optional, default "See less")
+  - price_prefix: String (optional, default "From")
+  - price_suffix: String (optional, default "p.p.")
+  - guests_suffix: String (optional, default "guests")
+  - class: String (optional additional classes)
+{% endcomment %}
+
+{%- if load_assets != false -%}
+  {{ 'component-card-experience.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'component-card-experience.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- liquid
+  assign product_item = card_product
+  assign enable_avatar = show_avatar | default: false
+  assign enable_read_more = show_read_more | default: true
+
+  assign see_more_text = see_more_label | default: 'See more'
+  assign see_less_text = see_less_label | default: 'See less'
+  assign price_prefix_text = price_prefix | default: 'From'
+  assign price_suffix_text = price_suffix | default: 'p.p.'
+  assign guests_suffix_text = guests_suffix | default: 'guests'
+
+  assign min_guests = 1
+  assign guest_option_found = false
+  if product_item != blank
+    for option in product_item.options_with_values
+      if option.name == 'Aantal personen'
+        assign min_guests = option.values[0] | plus: 0
+        assign guest_option_found = true
+        break
+      endif
+    endfor
+  endif
+  if min_guests < 1
+    assign min_guests = 1
+  endif
+
+  assign base_variant = product_item.selected_or_first_available_variant
+  assign price_per_person = base_variant.price
+  if guest_option_found
+    assign price_per_person = base_variant.price | divided_by: min_guests
+  endif
+
+  assign chef_collection = blank
+  assign avatar_image = blank
+  if product_item != blank
+    assign chef_collection = product_item.metafields.custom.culinaire_partner.value
+    if chef_collection != blank
+      assign avatar_image = chef_collection.image | default: chef_collection.featured_image
+    endif
+  endif
+
+  assign card_image = blank
+  if product_item != blank
+    assign card_image = product_item.featured_media | default: product_item.featured_image
+  endif
+
+  assign card_url = '#'
+  if product_item != blank
+    assign card_url = product_item.url
+  endif
+
+  assign card_description = ''
+  if product_item != blank
+    assign card_description = product_item.metafields.global.menu-intro | default: product_item.description
+  endif
+-%}
+
+<article
+  class="experience-card-item card-wrapper product-card-wrapper underline-links-hover{% if enable_avatar and avatar_image != blank %} experience-card-item--has-avatar{% endif %}{% if class != blank %} {{ class }}{% endif %}"
+  data-experience-card
+>
+  <div class="experience-card-item__media">
+    <a class="experience-card-item__media-link" href="{{ card_url }}">
+      {%- if card_image != blank -%}
+        {{
+          card_image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'lazy',
+            widths: '320, 480, 640, 800, 1000, 1200',
+            sizes: '(min-width: 990px) min(50vw, 60rem), (min-width: 750px) 50vw, min(92vw, 42rem)',
+            alt: card_image.alt | default: product_item.title | escape
+        }}
+      {%- else -%}
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </a>
+
+    {%- if enable_avatar and avatar_image != blank -%}
+      <div class="experience-card-item__avatar-wrap">
+        {{
+          avatar_image
+          | image_url: width: 320
+          | image_tag:
+            class: 'experience-card-item__avatar',
+            widths: '128, 160, 192, 240, 280, 320',
+            sizes: '(min-width: 750px) 128px, 112px',
+            loading: 'lazy',
+            alt: chef_collection.title | default: product_item.title | escape
+        }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="experience-card-item__content">
+    <div class="experience-card-item__information card__information">
+      <h3 class="card__heading experience-card-item__heading">
+        <a class="full-unstyled-link" href="{{ card_url }}">
+          {{ product_item.title | default: 'Experience title' | escape }}
+        </a>
+      </h3>
+
+      {%- if card_description != blank -%}
+        <div class="card-information experience-card-item__text">
+          <p class="experience-card-item__description" data-experience-card-description>
+            {{ card_description | strip_html }}
+          </p>
+          {%- if enable_read_more -%}
+            <button
+              type="button"
+              class="experience-card-item__read-toggle link underlined-link focus-inset"
+              data-experience-card-toggle
+              aria-expanded="false"
+              hidden
+            >
+              <span data-see-more>{{ see_more_text | escape }}</span>
+              <span data-see-less hidden>{{ see_less_text | escape }}</span>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="experience-card-item__meta">
+        <p class="caption experience-card-item__guests">
+          Min {{ min_guests }} {{ guests_suffix_text | escape }}
+        </p>
+        <div class="price price--end experience-card-item__price">
+          <div class="price__container">
+            <span class="price-item price-item--regular">
+              <span class="visually-hidden visually-hidden--inline">
+                {{- 'products.product.price.regular_price' | t -}}
+              </span>
+              {%- if price_prefix_text != blank -%}
+                {{- price_prefix_text | escape }} 
+              {%- endif -%}
+              {{- price_per_person | money -}}{% if price_suffix_text != blank %} {{ price_suffix_text | escape }}{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>

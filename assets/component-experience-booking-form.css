@@ -1,0 +1,839 @@
+/* ==========================================================================
+   Component: Experience Booking Form
+   Card layout aligned with theme tokens (--inputs-radius, --font-body-scale, etc.)
+   ========================================================================== */
+
+   :root {
+    --experience-mobile-side-padding: var(--mobile-sticky-footer-padding-x, max(2.8rem, calc(env(safe-area-inset-left, 0px) + 1.2rem)));
+    --experience-mobile-side-padding-right: var(--mobile-sticky-footer-padding-x-end, max(2.8rem, calc(env(safe-area-inset-right, 0px) + 1.2rem)));
+    --experience-mobile-bottom-padding: max(1.8rem, env(safe-area-inset-bottom));
+    --experience-mobile-top-radius: var(--ui-modal-mobile-sheet-radius, 1.8rem);
+    --experience-font-size-14: calc(var(--font-body-scale) * 1.4rem);
+  }
+  
+  .experience-form {
+    padding: 2.4rem 2rem;
+    background: rgb(var(--color-background));
+    border: 0.1rem solid rgba(var(--color-foreground), 0.08);
+    border-radius: var(--text-boxes-radius, 0.8rem);
+    box-shadow: 0 0.6rem 1rem rgba(var(--color-shadow), 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+  
+  .experience-form__mobile-top {
+    display: none;
+  }
+  
+  .experience-form__mobile-back {
+    display: none;
+  }
+  
+  @media screen and (max-width: 989px) {
+    body.experience-form-open::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: rgba(var(--color-foreground), var(--overlay-backdrop-opacity));
+      -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+      backdrop-filter: blur(var(--overlay-backdrop-blur));
+    }
+  
+    .experience-form {
+      padding: 2rem 1.5rem;
+      display: none;
+      gap: 1.6rem;
+    }
+  
+    .experience-form--mobile-open {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start !important;
+      align-items: stretch;
+      position: fixed;
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99;
+      width: 100vw;
+      max-width: 100vw;
+      min-height: 0;
+      max-height: min(95vh, 95dvh);
+      border-radius: var(--experience-mobile-top-radius) var(--experience-mobile-top-radius) 0 0;
+      border: 0.1rem solid rgba(var(--color-foreground), 0.08);
+      border-bottom: none;
+      padding-top: 1.2rem;
+      padding-left: var(--experience-mobile-side-padding);
+      padding-right: var(--experience-mobile-side-padding-right);
+      padding-bottom: var(--experience-mobile-bottom-padding);
+      background: rgb(var(--color-background));
+      /* Allow vertical scroll when content exceeds sheet (e.g. party panel open). Do not use overflow: hidden here — it overrides overflow-y and trapped CTAs off-screen. */
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+  
+    .experience-form--mobile-open > * {
+      flex: 0 0 auto;
+    }
+  
+    .experience-form--mobile-open .experience-form__mobile-top {
+      display: grid;
+      grid-template-columns: var(--mobile-modal-header-back-slot, 4rem) minmax(0, 1fr) 4.4rem;
+      align-items: center;
+      gap: 1.2rem;
+      padding-top: 0.4rem;
+      padding-bottom: 1.8rem;
+      margin-bottom: 1.8rem;
+      margin-left: calc(-1 * var(--experience-mobile-side-padding));
+      margin-right: calc(-1 * var(--experience-mobile-side-padding-right));
+      padding-left: var(--experience-mobile-side-padding);
+      padding-right: var(--experience-mobile-side-padding-right);
+      border-bottom: 0.05rem solid rgba(var(--color-foreground), 0.08);
+    }
+  
+    /* Match .product__configure-drawer__title (sheet header) */
+    .experience-form--mobile-open .experience-form__mobile-product-title {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      font-size: var(--font-size-body, 1.4rem);
+      font-weight: var(--font-weight-semibold, 600);
+      line-height: var(--line-height-tight, 1.25);
+      letter-spacing: 0;
+      color: rgb(var(--color-foreground));
+      min-width: 0;
+      text-align: start;
+      grid-column: 2;
+      justify-self: start;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      word-break: break-word;
+    }
+
+    .experience-form--mobile-open .experience-form__header {
+      margin-bottom: 0;
+      gap: 0.8rem;
+      padding-bottom: 1.7rem;
+    }
+  
+    .experience-form--mobile-open .experience-form__cta,
+    .experience-form--mobile-open .experience-form__whatsapp {
+      margin-top: 0.8rem;
+      --button-pad-y: var(--button-padding-y-l);
+      --button-pad-x: var(--button-padding-x-l);
+      --button-fs: var(--button-font-size-l);
+      --button-fw: var(--button-font-weight-l);
+      min-height: var(--mobile-sticky-primary-cta-min-height, 4.4rem);
+    }
+  
+    .experience-form--mobile-open .experience-form__actions {
+      padding-bottom: 1.2rem;
+    }
+  
+    .experience-form--mobile-open .experience-form__mobile-close.modal__close-button {
+      grid-column: 3;
+      justify-self: end;
+      align-self: center;
+      flex-shrink: 0;
+    }
+  
+    .experience-form--mobile-open .experience-form__mobile-back {
+      display: inline-flex;
+      width: var(--mobile-modal-header-back-slot, 4.4rem);
+      height: var(--mobile-modal-header-back-slot, 4.4rem);
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: none;
+      color: rgb(var(--color-foreground));
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      grid-column: 1;
+      visibility: hidden;
+    }
+  
+    .experience-form--mobile-open .experience-form__mobile-back svg {
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+  
+    .experience-form--mobile-open .experience-form__fieldset,
+    .experience-form--mobile-open .experience-form__party,
+    .experience-form--mobile-open .experience-form__summary {
+      margin-bottom: 0.7rem;
+    }
+  
+    .experience-form--mobile-open .experience-form__label,
+    .experience-form--mobile-open .experience-form__item-title {
+      font-size: var(--experience-font-size-14);
+    }
+  
+    .experience-form.is-date-step-open.experience-form--mobile-open {
+      min-height: auto;
+      max-height: min(95vh, 95dvh);
+    }
+  
+    @supports (height: 100svh) {
+      .experience-form--mobile-open {
+        min-height: 0;
+        max-height: min(95svh, 95dvh, 95vh);
+      }
+  
+      .experience-form.is-date-step-open.experience-form--mobile-open {
+        max-height: min(95svh, 95dvh, 95vh);
+      }
+    }
+  }
+    
+    .experience-form__mobile-close {
+      display: none;
+    }
+    
+  .experience-form__header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    
+    /* Match .product__configure-drawer__title (overrides global .h6 scale on this heading) */
+    .experience-form__title.h6,
+    .experience-form__title {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      font-size: var(--font-size-body, 1.4rem);
+      font-weight: var(--font-weight-semibold, 600);
+      line-height: var(--line-height-tight, 1.25);
+      letter-spacing: 0;
+      color: rgb(var(--color-foreground));
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      word-break: break-word;
+    }
+    
+    .experience-form__subtitle {
+      font-size: 1.3rem;
+      line-height: 1.45;
+      color: rgba(var(--color-foreground), 0.55);
+      margin: 0;
+    }
+    
+    /* Field layout: label above control (full width) */
+    .experience-form__fieldset {
+      margin: 0;
+      padding: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      position: relative;
+    }
+    
+    .experience-form__fieldset--plain {
+      gap: 0;
+    }
+    
+    .experience-form .product-form__input {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+    
+    .experience-form__label {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: rgb(var(--color-foreground));
+      line-height: 1.3;
+    }
+    
+    /* Shared bordered field (date, party size, postal) — same shell */
+    .experience-form__control {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: var(--input-control-min-height);
+      padding: 0 var(--input-field-padding-inline-end) 0 var(--input-field-padding-inline-start);
+      background: rgb(var(--color-background));
+      border: var(--input-border-width) solid var(--input-border-color);
+      border-radius: var(--input-border-radius);
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    
+    .experience-form__control:focus-within {
+      border-color: var(--input-border-color-hover);
+      box-shadow: none;
+    }
+    
+    .experience-form__control--trigger {
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    
+    button.experience-form__control--trigger {
+      appearance: none;
+      -webkit-appearance: none;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    
+    .experience-form__control--trigger[data-date-picker-trigger] {
+      cursor: pointer;
+    }
+    
+    /* Override global variant-picker date trigger sizing/background so date matches party size field */
+    .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger {
+      width: 100%;
+      max-width: none;
+      background: rgb(var(--color-background));
+      border: var(--input-border-width) solid var(--input-border-color);
+      border-radius: var(--input-border-radius);
+      overflow: visible;
+      padding: 0 var(--input-field-padding-inline-end) 0 var(--input-field-padding-inline-start);
+    }
+    
+    .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:focus,
+    .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:focus-visible,
+    .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:active,
+    .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:focus-within {
+      box-shadow: none !important;
+    }
+    
+    @media screen and (max-width: 749px) {
+      .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger {
+        background: rgb(var(--color-background)) !important;
+      }
+    }
+    
+    .experience-form__date-input {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      font-size: var(--input-font-size-compact);
+      line-height: var(--input-line-height);
+      font-weight: var(--input-font-weight);
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--input-text-color);
+      cursor: inherit;
+    }
+  
+  .experience-form__date-input::placeholder {
+    font-size: var(--input-font-size-compact);
+    line-height: var(--input-line-height);
+    color: var(--input-placeholder-color);
+    font-weight: var(--input-placeholder-font-weight);
+  }
+    
+    .experience-form__date-input:focus {
+      outline: none;
+    box-shadow: none;
+  }
+  
+  .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger {
+    outline: none;
+  }
+  
+  .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:focus,
+  .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:focus-visible,
+  .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:active,
+  .experience-form [data-date-picker] [data-date-picker-trigger].experience-form__control--trigger:focus-within {
+    outline: none;
+  border-color: var(--input-border-color-hover) !important;
+  box-shadow: none !important;
+    }
+    
+    /* Beat global variant-picker date input centering inside booking form */
+    .experience-form [data-date-picker] .product-form__date-input.experience-form__date-input {
+      font-family: var(--font-body-family);
+      font-size: var(--input-font-size-compact) !important;
+      font-weight: var(--input-font-weight) !important;
+      line-height: var(--input-line-height);
+      text-align: left;
+      color: var(--input-text-color) !important;
+      -webkit-text-fill-color: var(--input-text-color);
+      opacity: 1;
+    }
+    
+    .experience-form__icon-calendar {
+      flex-shrink: 0;
+      min-width: 2rem;
+      min-height: 2rem;
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgb(var(--color-foreground));
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 256 256' fill='%23000'%3E%3Cpath d='M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 2rem 2rem;
+    }
+
+    .experience-form__icon-calendar svg,
+    .experience-form__icon-calendar svg * {
+      display: none !important;
+    }
+    
+    .experience-form__select-value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      font-size: 1.4rem;
+      color: rgb(var(--color-foreground));
+    }
+    
+    .experience-form__icon-chevron {
+      flex-shrink: 0;
+      display: flex;
+      color: rgba(var(--color-foreground), 0.55);
+      transition: transform 0.2s ease;
+    }
+    
+    .experience-form__party.is-open .experience-form__icon-chevron {
+      transform: rotate(180deg);
+    }
+    
+    /* Date picker: calendar anchor */
+    .experience-form [data-date-picker] {
+      position: relative;
+      overflow: visible;
+    }
+    
+    .experience-form [data-calendar-popup] {
+      position: absolute !important;
+      top: calc(100% + 0.6rem) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 1200 !important;
+      overflow: auto;
+      max-height: min(32rem, 60vh);
+    }
+    
+    .experience-form .product-form__date-radios {
+      position: absolute;
+      clip: rect(0, 0, 0, 0);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+    }
+    
+    /* Party dropdown */
+    .experience-form__party {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    
+    .experience-form__party-panel {
+      margin-top: 0.2rem;
+      padding: 2rem 1.4rem;
+      background: rgb(var(--color-background));
+      border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+      border-radius: var(--inputs-radius);
+      box-shadow: 0 0.2rem 0.8rem rgba(var(--color-foreground), 0.04);
+      z-index: 15;
+    }
+    
+    .experience-form__party-panel[hidden] {
+      display: none !important;
+    }
+    
+    .experience-form__party-panel-section {
+      display: block;
+    }
+    
+    .experience-form__party-panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.6rem;
+      padding: 0.8rem 0;
+    }
+    
+    .experience-form__party-panel-text {
+      flex: 1;
+      min-width: 0;
+    }
+    
+  .experience-form__item-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: rgb(var(--color-foreground));
+  }
+  
+  .experience-form__meta-text {
+    font-size: var(--experience-font-size-14);
+    color: rgba(var(--color-foreground), 0.5);
+  }
+  
+  .experience-form__party-panel-title {
+    margin: 0;
+    font-size: var(--experience-font-size-14);
+    font-weight: 600;
+    color: rgb(var(--color-foreground));
+    line-height: 1.3;
+  }
+  
+  .experience-form__party-panel-meta {
+    margin: 0.2rem 0 0;
+    line-height: 1.35;
+  }
+    
+    /* Extra rhythm + divider when dropdown has multiple sections */
+    .experience-form__party-panel .experience-form__party-panel-section + .experience-form__party-panel-section {
+      margin-top: 1.2rem;
+      padding-top: 1.8rem;
+      border-top: 0.1rem solid rgba(var(--color-foreground), 0.14);
+    }
+    
+    /* Quantity steppers — match component-product-variant-picker (amount stepper): grey on +/- only */
+    .experience-form .quantity {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      overflow: visible;
+      width: calc(12rem / var(--font-body-scale, 1));
+      min-height: 3.6rem;
+    }
+    
+    .experience-form .quantity::before,
+    .experience-form .quantity::after {
+      content: none;
+    }
+    
+    .experience-form .quantity__button {
+      background: rgba(var(--color-foreground), 0.1);
+      border-radius: var(--buttons-radius, 1rem);
+      width: calc(3.6rem / var(--font-body-scale, 1));
+      padding: 0;
+    }
+    
+    .experience-form .quantity__input,
+    .experience-form .quantity [data-amount-display] {
+      background: transparent !important;
+      padding: 0;
+      min-width: 0;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+    
+    @media screen and (max-width: 749px) {
+      .experience-form .quantity__button {
+        background: rgba(var(--color-foreground), 0.1) !important;
+      }
+    }
+    
+    /* Wine + postal rows */
+    .experience-form__addon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2rem;
+      width: 100%;
+    }
+    
+    .experience-form__addon-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+      flex: 1;
+    }
+    
+  .experience-form__addon-meta {
+    color: rgba(var(--color-foreground), 0.5);
+  }
+    
+    .experience-form__control--postal-field .experience-form__postal-input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+    }
+    
+    /* Keep postal field focus aligned with global controls */
+    .experience-form__control--postal-field:focus-within {
+    border-color: var(--input-border-color-hover);
+    box-shadow: none;
+    }
+    
+    .experience-form__postal-input {
+      border: none;
+      background: transparent;
+      font: inherit;
+      font-size: var(--input-font-size-compact);
+      line-height: var(--input-line-height);
+      font-weight: var(--input-font-weight);
+      padding: 0;
+      margin: 0;
+      color: var(--input-text-color);
+      letter-spacing: 0.04rem;
+      text-transform: uppercase;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 0;
+    }
+    
+    .experience-form__postal-input::placeholder {
+      font-size: var(--input-font-size-compact);
+      color: var(--input-placeholder-color);
+      font-weight: var(--input-placeholder-font-weight);
+      text-transform: uppercase;
+    }
+    
+    .experience-form__postal-input:focus {
+      outline: none;
+      box-shadow: none;
+    }
+    
+    .experience-form__postal-input:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    
+    /* Price summary */
+    .experience-form__summary {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding-top: 0.4rem;
+    }
+    
+  .experience-form__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    font-size: var(--experience-font-size-14);
+    color: rgba(var(--color-foreground), 0.6);
+    padding: 0.8rem 0;
+  }
+    
+    .experience-form__summary > .experience-form__row:first-of-type {
+      border-top: 0.1rem solid rgba(var(--color-foreground), 0.08);
+    }
+    
+    .experience-form__row--hidden {
+      display: none;
+    }
+    
+    .experience-form__travel-detail {
+      font-size: 1.1rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+    
+  .experience-form__row--total {
+    font-weight: 600;
+    color: rgb(var(--color-foreground));
+    font-size: var(--experience-font-size-14);
+    padding: 1rem 0 0.2rem;
+    border-top: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  }
+    
+    /* CTAs */
+    .experience-form__cta,
+    .experience-form__whatsapp {
+      width: 100%;
+    }
+    
+    .experience-form__whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+    
+    .experience-form__whatsapp svg {
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+    }
+    
+    /* Mobile bottom bar */
+    .experience-form-mobile-bar {
+      display: none;
+    }
+    
+    @media screen and (max-width: 989px) {
+      .experience-form-mobile-bar {
+        display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+        gap: 1.2rem;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100vw;
+        max-width: 100vw;
+        z-index: 100;
+        padding-top: 1.2rem;
+        padding-left: var(--mobile-sticky-footer-padding-x, max(2.8rem, calc(env(safe-area-inset-left, 0px) + 1.2rem)));
+        padding-right: var(--mobile-sticky-footer-padding-x-end, max(2.8rem, calc(env(safe-area-inset-right, 0px) + 1.2rem)));
+        padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+        background: rgb(var(--color-background));
+        border-top: 0.1rem solid rgba(var(--color-foreground), 0.08);
+        box-shadow: 0 -0.2rem 1rem rgba(var(--color-foreground), 0.06);
+      }
+  
+    .experience-form-mobile-bar__btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      --button-pad-y: var(--button-padding-y-l);
+      --button-pad-x: var(--button-padding-x-l);
+      --button-fs: var(--button-font-size-l);
+      --button-fw: var(--button-font-weight-l);
+      min-height: var(--mobile-sticky-primary-cta-min-height, 4.4rem);
+    }
+    
+    .experience-form-mobile-bar__apps {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 4.8rem;
+    }
+    
+    .experience-form-mobile-bar__apps > .product__buy-buttons-apps {
+      display: flex;
+      align-items: center;
+    }
+    
+    .experience-form-mobile-bar__apps > .product__buy-buttons-apps:empty {
+      display: none;
+    }
+    
+      body.experience-fillout-open .experience-form-mobile-bar,
+      body.experience-form-open .experience-form-mobile-bar {
+        display: none;
+      }
+    }
+    
+    @media screen and (min-width: 990px) {
+      .experience-form-mobile-bar {
+        display: none;
+      }
+    }
+    
+    /* Fillout modal — overlay + surface from component-ui-modal.css */
+    .experience-modal.ui-modal-overlay {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .experience-modal.ui-modal-overlay.experience-modal--open {
+      z-index: 9999;
+    }
+
+    .experience-modal__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      padding: var(--modal-content-inner-padding-block) var(--modal-content-inner-padding-inline);
+      border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08);
+      background: rgb(var(--color-background));
+    }
+
+    .experience-modal__title {
+      font-size: calc(var(--font-heading-scale) * 1.5rem);
+      margin: 0;
+      padding-right: var(--space-16);
+    }
+
+    .experience-modal__close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.2rem;
+      height: 3.2rem;
+      padding: 0;
+      flex-shrink: 0;
+      background: none;
+      border: 0.1rem solid rgba(var(--color-foreground), 0.15);
+      border-radius: var(--radius-4);
+      cursor: pointer;
+      color: rgb(var(--color-foreground));
+      transition: background-color 0.15s ease;
+    }
+
+    .experience-modal__close:hover {
+      background-color: rgba(var(--color-foreground), 0.04);
+    }
+
+    .experience-modal__close svg {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+
+    .experience-modal__iframe {
+      flex: 1 1 auto;
+      min-height: min(68vh, 50dvh);
+      width: 100%;
+      border: none;
+      background: rgb(var(--color-background));
+      color-scheme: light;
+    }
+
+    @media screen and (max-width: 749px) {
+      .experience-modal__iframe {
+        min-height: min(50dvh, 55vh);
+      }
+    }
+  
+  .experience-form__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .experience-form.is-date-step-open .experience-form__header,
+  .experience-form.is-date-step-open .experience-form__party,
+  .experience-form.is-date-step-open [data-exp-postal],
+  .experience-form.is-date-step-open [data-exp-wine],
+  .experience-form.is-date-step-open .experience-form__summary,
+  .experience-form.is-date-step-open .experience-form__label {
+    display: none !important;
+  }
+  
+  .experience-form.is-date-step-open .experience-form__mobile-back {
+    visibility: visible;
+  }
+  
+  .experience-form.is-date-step-open .experience-form__mobile-close {
+    visibility: hidden;
+  }
+  
+  .experience-form.is-date-step-open [data-date-step-actions] .experience-form__cta,
+  .experience-form.is-date-step-open [data-date-step-actions] .experience-form__whatsapp {
+    display: none !important;
+  }
+    

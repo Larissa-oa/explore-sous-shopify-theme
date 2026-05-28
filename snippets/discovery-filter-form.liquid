@@ -1,0 +1,434 @@
+{% comment %}
+  Discovery filter form.
+  Inputs: form_type (menubox|shop|privatechef|pickup|dinein), collection, prefix.
+  Optional: michelin_star_image — passed to snippets/discovery-vendor-collection-filters.liquid (Discovery ui, part all).
+{% endcomment %}
+{{ 'component-discovery-filter-form.css' | asset_url | stylesheet_tag }}
+{%- assign menubox_cuisines = 'Shared dining,Fine dining,Michelin Star,Aziatsch,Europees,Fusion,Middle-Oosters,BBQ & Grill' | split: ',' -%}
+{%- assign menu_type_choices = 'Vlees,Vis,Vegetarisch,Vegan,Vlees/Vis combinatie' | split: ',' -%}
+
+<form class="discovery__filter-form"{% if form_type == 'menubox' %} id="{{ prefix }}-filter-menubox"{% endif %} data-discovery-filter-form data-discovery-filter-panel="{{ form_type }}">
+  <div class="discovery__filter-groups">
+    {%- if form_type == 'pickup' or form_type == 'dinein' -%}
+      {% render 'discovery-vendor-collection-filters', michelin_star_image: michelin_star_image %}
+    {%- endif -%}
+
+    {%- if form_type == 'menubox' and collection != blank -%}
+      {%- assign menubox_price_max_cents = 15000 -%}
+      {%- for f in collection.filters -%}
+        {%- if f.type == 'price_range' -%}
+          {%- assign _range_max = f.range_max | plus: 0 -%}
+          {%- if _range_max > menubox_price_max_cents -%}
+            {%- assign menubox_price_max_cents = _range_max -%}
+          {%- endif -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- assign menubox_price_max = menubox_price_max_cents | divided_by: 100 | round -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="more">
+        <span class="discovery__filter-label">{{ 'discovery.price_per_person' | t }}</span>
+        <div class="discovery__filter-price discovery__filter-price--slider" data-discovery-price-wrapper data-price-min="0" data-price-max="{{ menubox_price_max }}">
+          <div class="discovery__filter-price-range">
+            <span class="discovery__filter-price-bound">
+              <span class="discovery__filter-price-currency">€</span>
+              <span data-discovery-price-min-label>0</span>
+            </span>
+            <span class="discovery__filter-price-bound">
+              <span class="discovery__filter-price-currency">€</span>
+              <span data-discovery-price-max-label>{{ menubox_price_max }}</span>
+            </span>
+          </div>
+          <div class="discovery__price-slider-wrap">
+            <input
+              type="range"
+              min="0"
+              max="{{ menubox_price_max }}"
+              step="1"
+              value="0"
+              class="discovery__price-slider"
+              data-discovery-price-slider
+              data-price-role="min"
+              aria-label="{{ 'discovery.price_per_person' | t }}"
+            >
+            <input
+              type="range"
+              min="0"
+              max="{{ menubox_price_max }}"
+              step="1"
+              value="{{ menubox_price_max }}"
+              class="discovery__price-slider"
+              data-discovery-price-slider
+              data-price-role="max"
+              aria-label="{{ 'discovery.price_per_person' | t }}"
+            >
+          </div>
+          <input type="hidden" name="price_min" value="" data-discovery-filter="price-min">
+          <input type="hidden" name="price_max" value="" data-discovery-filter="price-max">
+        </div>
+      </div>
+
+      {%- assign vendor_filter = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.label contains 'Restaurant' or f.label contains 'Verkooppartner' -%}
+          {%- assign vendor_filter = f -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="discovery__filter-group discovery__filter-group--dropdown" data-discovery-filter-section="more">
+        <label for="{{ prefix }}-vendor-{{ form_type }}" class="discovery__filter-label">Verkooppartner</label>
+        <select id="{{ prefix }}-vendor-{{ form_type }}" name="vendor" class="discovery__filter-select" data-discovery-filter="vendor">
+          <option value="">Verkooppartner selecteren</option>
+          {%- if vendor_filter and vendor_filter.values.size > 0 -%}
+            {%- for v in vendor_filter.values -%}<option value="{{ v.value | escape }}">{{ v.label }}</option>{%- endfor -%}
+          {%- else -%}
+            {%- assign vendors = collection.products | map: 'vendor' | uniq -%}
+            {%- for v in vendors -%}{% if v != blank %}<option value="{{ v | escape }}">{{ v }}</option>{% endif %}{%- endfor -%}
+          {%- endif -%}
+        </select>
+      </div>
+
+      {%- assign aantal_filter = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.label == 'Aantal personen' and f.values.size > 0 -%}
+          {%- assign aantal_filter = f -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if aantal_filter -%}
+        <div class="discovery__filter-group discovery__filter-group--dropdown" data-discovery-filter-section="more">
+          <label for="{{ prefix }}-aantal-{{ form_type }}" class="discovery__filter-label">{{ aantal_filter.label }}</label>
+          <select id="{{ prefix }}-aantal-{{ form_type }}" name="aantal" class="discovery__filter-select" data-discovery-filter="aantal">
+            <option value="">Aantal selecteren</option>
+            {%- for v in aantal_filter.values -%}<option value="{{ v.value | escape }}">{{ v.label }}</option>{%- endfor -%}
+          </select>
+        </div>
+      {%- endif -%}
+
+      {%- assign niveau_filter = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.param_name contains 'menu_difficulty' and f.values.size > 0 -%}
+          {%- assign niveau_filter = f -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if niveau_filter -%}
+        <div class="discovery__filter-group" data-discovery-filter-section="more">
+          <span class="discovery__filter-label">{{ 'discovery.level' | t }}</span>
+          <div class="discovery__filter-options">
+            {%- for v in niveau_filter.values -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="niveau" value="{{ v.value | escape }}" data-discovery-filter>
+                <span>{{ v.label }}</span>
+              </label>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- assign menu_type_filter = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.param_name contains 'filter.type' and f.values.size > 0 -%}
+          {%- assign menu_type_filter = f -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="more">
+        <span class="discovery__filter-label">{{ 'discovery.menu_type' | t }}</span>
+        <div class="discovery__filter-options">
+          {%- if menu_type_filter -%}
+            {%- for v in menu_type_filter.values -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="menu_type" value="{{ v.value | escape }}" data-discovery-filter>
+                <span>{{ v.label }}</span>
+              </label>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for choice in menu_type_choices -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="menu_type" value="{{ choice | strip }}" data-discovery-filter>
+                <span>{{ choice | strip }}</span>
+              </label>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- assign cuisine_filter = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.param_name contains 'cuisine_type' and f.param_name contains 'custom' -%}
+          {%- if f.values.size > 0 -%}{%- assign cuisine_filter = f -%}{%- endif -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="cuisine">
+        <span class="discovery__filter-label">{{ 'discovery.cuisine_type' | t }}</span>
+        <div class="discovery__filter-options">
+          {%- if cuisine_filter -%}
+            {%- for v in cuisine_filter.values -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="cuisine" value="{{ v.value | downcase | escape }}" data-discovery-filter>
+                <span>{{ v.label }}</span>
+              </label>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for k in menubox_cuisines -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="cuisine" value="{{ k | strip | downcase | escape }}" data-discovery-filter>
+                <span>{{ k | strip }}</span>
+              </label>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- for f in collection.filters -%}
+        {%- if f.label contains 'Shop' or f.label == 'Bezorgdatum' or f.label == 'Beschikbaar' -%}{% continue %}{% endif -%}
+        {%- if f.label contains 'Restaurant' or f.label == 'Aantal personen' -%}{% continue %}{% endif -%}
+        {%- if f.param_name contains 'menu_difficulty' or f.param_name contains 'filter.type' or f.param_name contains 'cuisine_type' -%}{% continue %}{% endif -%}
+        {%- if f.type == 'list' or f.type == 'boolean' -%}
+          {%- if f.values.size > 0 -%}
+            <div class="discovery__filter-group" data-discovery-filter-section="more">
+              <span class="discovery__filter-label">{{ f.label }}</span>
+              <div class="discovery__filter-options">
+                {%- for v in f.values -%}
+                  <label class="discovery__filter-option">
+                    <input type="checkbox" name="filter-{{ f.param_name }}" value="{{ v.value | escape }}" data-discovery-filter>
+                    <span>{{ v.label }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- if form_type == 'shop' and collection != blank -%}
+      {%- assign shop_price = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.type == 'price_range' -%}
+          {%- assign shop_price = f -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- assign shop_price_max = shop_price.range_max | default: 50000 | divided_by: 100 | round -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="more">
+        <span class="discovery__filter-label">{{ 'discovery.price' | t }}</span>
+        <div class="discovery__filter-price discovery__filter-price--slider" data-discovery-price-wrapper data-price-min="0" data-price-max="{{ shop_price_max }}">
+          <div class="discovery__filter-price-range">
+            <span class="discovery__filter-price-bound">
+              <span class="discovery__filter-price-currency">€</span>
+              <span data-discovery-price-min-label>0</span>
+            </span>
+            <span class="discovery__filter-price-bound">
+              <span class="discovery__filter-price-currency">€</span>
+              <span data-discovery-price-max-label>{{ shop_price_max }}</span>
+            </span>
+          </div>
+          <div class="discovery__price-slider-wrap">
+            <input
+              type="range"
+              min="0"
+              max="{{ shop_price_max }}"
+              step="1"
+              value="0"
+              class="discovery__price-slider"
+              data-discovery-price-slider
+              data-price-role="min"
+              aria-label="{{ 'discovery.price' | t }}"
+            >
+            <input
+              type="range"
+              min="0"
+              max="{{ shop_price_max }}"
+              step="1"
+              value="{{ shop_price_max }}"
+              class="discovery__price-slider"
+              data-discovery-price-slider
+              data-price-role="max"
+              aria-label="{{ 'discovery.price' | t }}"
+            >
+          </div>
+          <input type="hidden" name="price_min" value="" data-discovery-filter="price-min">
+          <input type="hidden" name="price_max" value="" data-discovery-filter="price-max">
+        </div>
+      </div>
+
+      {%- assign shop_vendor = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if f.label contains 'Restaurant' or f.label contains 'Verkooppartner' -%}
+          {%- assign shop_vendor = f -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="discovery__filter-group discovery__filter-group--dropdown" data-discovery-filter-section="more">
+        <label for="{{ prefix }}-vendor-{{ form_type }}" class="discovery__filter-label">Verkooppartner</label>
+        <select id="{{ prefix }}-vendor-{{ form_type }}" name="vendor" class="discovery__filter-select" data-discovery-filter="vendor">
+          <option value="">Verkooppartner selecteren</option>
+          {%- if shop_vendor and shop_vendor.values.size > 0 -%}
+            {%- for v in shop_vendor.values -%}<option value="{{ v.value | escape }}">{{ v.label }}</option>{%- endfor -%}
+          {%- else -%}
+            {%- assign vendors = collection.products | map: 'vendor' | uniq -%}
+            {%- for v in vendors -%}{% if v != blank %}<option value="{{ v | escape }}">{{ v }}</option>{% endif %}{%- endfor -%}
+          {%- endif -%}
+        </select>
+      </div>
+
+    {%- endif -%}
+
+    {%- if form_type == 'privatechef' -%}
+      {%- assign pc_price_max_cents = 100000 -%}
+      {%- if collection != blank -%}
+        {%- for f in collection.filters -%}
+          {%- if f.type == 'price_range' -%}
+            {%- assign _pc_range_max = f.range_max | plus: 0 -%}
+            {%- if _pc_range_max > pc_price_max_cents -%}
+              {%- assign pc_price_max_cents = _pc_range_max -%}
+            {%- endif -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- assign pc_price_max = pc_price_max_cents | divided_by: 100 | round -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="more">
+        <span class="discovery__filter-label">{{ 'discovery.price_per_person' | t }}</span>
+        <div class="discovery__filter-price discovery__filter-price--slider" data-discovery-price-wrapper data-price-min="0" data-price-max="{{ pc_price_max }}">
+          <div class="discovery__filter-price-range">
+            <span class="discovery__filter-price-bound">
+              <span class="discovery__filter-price-currency">€</span>
+              <span data-discovery-price-min-label>0</span>
+            </span>
+            <span class="discovery__filter-price-bound">
+              <span class="discovery__filter-price-currency">€</span>
+              <span data-discovery-price-max-label>{{ pc_price_max }}</span>
+            </span>
+          </div>
+          <div class="discovery__price-slider-wrap">
+            <input
+              type="range"
+              min="0"
+              max="{{ pc_price_max }}"
+              step="1"
+              value="0"
+              class="discovery__price-slider"
+              data-discovery-price-slider
+              data-price-role="min"
+              aria-label="{{ 'discovery.price_per_person' | t }}"
+            >
+            <input
+              type="range"
+              min="0"
+              max="{{ pc_price_max }}"
+              step="1"
+              value="{{ pc_price_max }}"
+              class="discovery__price-slider"
+              data-discovery-price-slider
+              data-price-role="max"
+              aria-label="{{ 'discovery.price_per_person' | t }}"
+            >
+          </div>
+          <input type="hidden" name="price_min" value="" data-discovery-filter="price-min">
+          <input type="hidden" name="price_max" value="" data-discovery-filter="price-max">
+        </div>
+      </div>
+      {%- comment -%} Resolve cuisine and region filters from collection.filters. {%- endcomment -%}
+      {%- assign pc_cuisine_filter = nil -%}
+      {%- assign pc_region_filter = nil -%}
+      {%- for f in collection.filters -%}
+        {%- if pc_cuisine_filter == nil -%}
+          {%- if f.param_name contains 'cuisine_type_exp' or f.label == 'Soort keuken' or f.label contains 'Cuisine' -%}
+            {%- if f.values.size > 0 -%}{%- assign pc_cuisine_filter = f -%}{%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+        {%- if pc_region_filter == nil -%}
+          {%- if f.param_name contains '.place' or f.label == 'Regio' or f.label == 'Regio' or f.label == 'Plaats' or f.label == 'Region' -%}
+            {%- if f.values.size > 0 -%}{%- assign pc_region_filter = f -%}{%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- comment -%} Fallback: derive unique cuisine values from products. {%- endcomment -%}
+      {%- unless pc_cuisine_filter -%}
+        {%- assign pc_cuisines_raw = '' -%}
+        {%- for p in collection.products -%}
+          {%- for ci in p.metafields.custom.cuisine_type_experiences.value -%}
+            {%- assign cname = ci.display_name | default: ci.system.handle | default: '' | strip -%}
+            {%- if cname == blank -%}{%- assign cname = ci | strip -%}{%- endif -%}
+            {%- if cname != blank and cname != 'MetaobjectDrop' -%}
+              {%- assign needle = '|||' | append: cname | append: '|||' -%}
+              {%- unless pc_cuisines_raw contains needle -%}
+                {%- assign pc_cuisines_raw = pc_cuisines_raw | append: '|||' | append: cname -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- assign pc_cuisine_options = pc_cuisines_raw | split: '|||' -%}
+      {%- endunless -%}
+      {%- if pc_cuisine_filter or pc_cuisine_options.size > 0 -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="kitchen-type">
+        <span class="discovery__filter-label">{{ 'discovery.kitchen' | t }}</span>
+        <div class="discovery__filter-options">
+          {%- if pc_cuisine_filter -%}
+            {%- for v in pc_cuisine_filter.values -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="cuisine" value="{{ v.value | downcase | escape }}" data-discovery-filter>
+                <span>{{ v.label }}</span>
+              </label>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for c in pc_cuisine_options -%}
+              {%- if c != blank -%}
+                <label class="discovery__filter-option">
+                  <input type="checkbox" name="cuisine" value="{{ c | strip | downcase | escape }}" data-discovery-filter>
+                  <span>{{ c | strip }}</span>
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+      {%- endif -%}
+      {%- comment -%} Fallback: derive unique region values from custom.place. {%- endcomment -%}
+      {%- unless pc_region_filter -%}
+        {%- assign places_raw = '' -%}
+        {%- for p in collection.products -%}
+          {%- for pi in p.metafields.custom.place.value -%}
+            {%- assign pname = pi.display_name | default: pi.system.handle | default: '' | strip -%}
+            {%- if pname != blank -%}
+              {%- assign needle = '|||' | append: pname | append: '|||' -%}
+              {%- unless places_raw contains needle -%}
+                {%- assign places_raw = places_raw | append: '|||' | append: pname -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- assign pc_place_options = places_raw | split: '|||' -%}
+      {%- endunless -%}
+      <div class="discovery__filter-group" data-discovery-filter-section="more">
+        <span class="discovery__filter-label">{{ 'discovery.region' | t }}</span>
+        <div class="discovery__filter-options">
+          {%- if pc_region_filter -%}
+            {%- for v in pc_region_filter.values -%}
+              <label class="discovery__filter-option">
+                <input type="checkbox" name="region" value="{{ v.value | downcase | escape }}" data-discovery-filter>
+                <span>{{ v.label }}</span>
+              </label>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for r in pc_place_options -%}
+              {%- if r != blank -%}
+                <label class="discovery__filter-option">
+                  <input type="checkbox" name="region" value="{{ r | strip | downcase | escape }}" data-discovery-filter>
+                  <span>{{ r | strip }}</span>
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+  <div class="discovery__filter-footer">
+    <button type="button" class="discovery__filter-clear" data-discovery-filter-clear>{{ 'discovery.clear_filters' | t }}</button>
+    <button type="button" class="discovery__filter-apply button button--primary" data-discovery-filter-apply>{{ 'discovery.apply_filters' | t }}</button>
+  </div>
+</form>

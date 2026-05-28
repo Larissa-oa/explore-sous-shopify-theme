@@ -1,0 +1,379 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+ {
+  "sections": {
+    "hero_floating_search_VaUeLU": {
+      "type": "hero-floating-search",
+      "name": "Hero floating search",
+      "settings": {
+        "enable_section": true,
+        "disable_on_templates": "none",
+        "heading": "Find your next Culinary Experience",
+        "subheading": "Start with your favorites. Stay for what's next.",
+        "explore_text": "Explore SOUS",
+        "color_scheme": "scheme-2",
+        "full_width": true,
+        "image_size": "medium",
+        "search_bar_discovery_url": "shopify://pages/discovery-page",
+        "search_bar_use_discovery": true,
+        "search_bar_placeholder_location": "",
+        "search_bar_city_options": "",
+        "search_bar_show_category": true,
+        "search_bar_show_date": true,
+        "search_bar_show_location": true,
+        "enable_animation": true,
+        "animation_intensity": "high",
+        "mobile_image_count": 6,
+        "mobile_min_height": 400,
+        "image_1": "shopify://shop_images/194-nenibetter2.webp",
+        "image_1_alt": "Decorative food image",
+        "image_2": "shopify://shop_images/172-Rainarai_Classic_Vega2.png",
+        "image_2_alt": "Decorative food image",
+        "image_3": "shopify://shop_images/69-Tarte_Tatin_3330f940-1a88-4327-929a-5b3d946a64e5.jpg",
+        "image_3_alt": "Decorative food image",
+        "image_4": "shopify://shop_images/107-FS_Products_1080x1350_30-1_aa426e7a-eb16-41d1-b32f-7df933c4ee39.png",
+        "image_4_alt": "Decorative food image",
+        "image_5": "shopify://shop_images/SOUS_CHIQUE_DeniseValkPhotography25.jpg",
+        "image_5_alt": "Decorative food image",
+        "image_6": "shopify://shop_images/140-NZ3_9134_Large_db2fa8b4-d91e-4a3c-b94d-41a7dbfd5706.jpg",
+        "image_6_alt": "Decorative food image",
+        "image_7": "shopify://shop_images/194-neni_better1.webp",
+        "image_7_alt": "Decorative food image",
+        "image_8": "shopify://shop_images/140-SOUS_Shaksuk_50_van_60_9b13b0ef-9ff3-440e-bd27-c56cd90deec5.jpg",
+        "image_8_alt": "Decorative food image",
+        "image_9": "shopify://shop_images/web_chillichans_arugulastudio-12_1688f9c4-2dd8-41ed-9daa-f1253ec0462e.jpg",
+        "image_9_alt": "Decorative food image",
+        "image_10": "shopify://shop_images/14-14-IMG_5406_eb12c0fa-5050-4a60-aa80-b20dff29f3b0.webp",
+        "image_10_alt": "Decorative food image",
+        "image_11": "shopify://shop_images/9-onno_holidays_2025__282_kopie.jpg",
+        "image_11_alt": "Decorative food image",
+        "image_12": "shopify://shop_images/lipssfeer.jpg",
+        "image_12_alt": "Decorative food image",
+        "padding_top": 84,
+        "padding_bottom": 84
+      }
+    },
+    "image_cards_48Bd3h": {
+      "type": "image-cards",
+      "blocks": {
+        "card_GanjVr": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Overall_Dimsum.jpg",
+            "title": "Delivery",
+            "link": "https://eatsous.com/en"
+          }
+        },
+        "card_wUF8hK": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/neni_better1.jpg",
+            "title": "Reservations",
+            "link": "https://eatsous.com/en/pages/discovery-page?type=dinein"
+          }
+        },
+        "card_KmkV9h": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/194-nenibetter2.webp",
+            "title": "Pickup",
+            "link": "https://eatsous.com/en/pages/discovery-page?type=pickup"
+          }
+        },
+        "card_a4LYnr": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-02-20_at_17.12.31.png",
+            "title": "Private chef",
+            "link": "https://eatsous.com/en/pages/discovery-page?type=privatechef"
+          }
+        }
+      },
+      "block_order": [
+        "card_GanjVr",
+        "card_wUF8hK",
+        "card_KmkV9h",
+        "card_a4LYnr"
+      ],
+      "custom_css": [],
+      "name": "t:sections.image_cards.presets.name",
+      "settings": {
+        "title": "",
+        "heading_size": "h1",
+        "columns_desktop": 4,
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "gap": 12,
+        "full_width": false,
+        "image_ratio": "portrait",
+        "image_min_height": 240,
+        "image_max_height": 360,
+        "title_position": "overlay",
+        "color_scheme": "scheme-6",
+        "card_title_size": 22,
+        "card_title_bold": true,
+        "card_width_mobile": 520,
+        "card_width_desktop": 300,
+        "card_radius_mobile": 0,
+        "card_radius_desktop": 0,
+        "section_margin_top_mobile": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_top_desktop": 64,
+        "section_margin_bottom_desktop": 0,
+        "padding_top": 24,
+        "padding_bottom": 0
+      }
+    },
+    "featured_collection_dERQaz": {
+      "type": "featured-collection",
+      "custom_css": [],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "display_mode": "products",
+        "collection": "homepage-collection",
+        "products_to_show": 14,
+        "title": "Your favorite menus",
+        "heading_size": "h1",
+        "description": "<p>Have a look a what everyone seems to be liking at this moment.</p>",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": true,
+        "contained_carousel": true,
+        "carousel_max_width": 1300,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-6",
+        "horizontal_card_color_scheme": "scheme-1",
+        "card_layout": "default",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "card_show_border": false,
+        "show_vendor": true,
+        "show_rating": true,
+        "simple_rating": true,
+        "quick_add": "none",
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "mobile_rows": "1",
+        "padding_top": 8,
+        "padding_bottom": 16
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "blocks": {
+        "featured_collection_BnRp6q": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "blendhouse"
+          }
+        },
+        "featured_collection_g6gP9U": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "brasserie-van-dam"
+          }
+        },
+        "featured_collection_3mXxHw": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "neni-1"
+          }
+        },
+        "featured_collection_kP8qM6": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "brut172"
+          }
+        },
+        "featured_collection_LTet3U": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "dijk-9"
+          }
+        },
+        "featured_collection_dBpwtr": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "restaurant-fris"
+          }
+        },
+        "featured_collection_rd4VrG": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "the-lebanese-sajeria"
+          }
+        },
+        "featured_collection_aUDXja": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "umami-by-han"
+          }
+        },
+        "featured_collection_iLz7An": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "restaurant-sinne"
+          }
+        }
+      },
+      "block_order": [
+        "featured_collection_BnRp6q",
+        "featured_collection_g6gP9U",
+        "featured_collection_3mXxHw",
+        "featured_collection_kP8qM6",
+        "featured_collection_LTet3U",
+        "featured_collection_dBpwtr",
+        "featured_collection_rd4VrG",
+        "featured_collection_aUDXja",
+        "featured_collection_iLz7An"
+      ],
+      "settings": {
+        "display_mode": "collections",
+        "collection": "",
+        "products_to_show": 16,
+        "title": "Featured partners",
+        "heading_size": "h1",
+        "description": "<p>Have a look a what everyone seems to be liking at this moment.</p>",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 3,
+        "enable_desktop_slider": false,
+        "contained_carousel": true,
+        "carousel_max_width": 1200,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-5",
+        "horizontal_card_color_scheme": "scheme-1",
+        "card_layout": "horizontal",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "card_show_border": true,
+        "show_vendor": true,
+        "show_rating": false,
+        "simple_rating": true,
+        "quick_add": "none",
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "mobile_rows": "2",
+        "padding_top": 36,
+        "padding_bottom": 80
+      }
+    },
+    "featured_collection_a4PbiW": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "display_mode": "products",
+        "collection": "homepage-slider-chef-aan-huis",
+        "products_to_show": 10,
+        "title": "Boek een private chef",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": true,
+        "contained_carousel": true,
+        "carousel_max_width": 1300,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "link",
+        "color_scheme": "scheme-6",
+        "horizontal_card_color_scheme": "scheme-1",
+        "card_layout": "default",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "card_show_border": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "simple_rating": true,
+        "quick_add": "none",
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "mobile_rows": "1",
+        "padding_top": 24,
+        "padding_bottom": 0
+      }
+    },
+    "featured_collection_NKjxmN": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "display_mode": "products",
+        "collection": "sous-shop",
+        "products_to_show": 13,
+        "title": "Exclusief Culinaire Producten",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": true,
+        "contained_carousel": true,
+        "carousel_max_width": 1300,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-1",
+        "horizontal_card_color_scheme": "",
+        "card_layout": "default",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "card_show_border": false,
+        "show_vendor": true,
+        "show_rating": true,
+        "simple_rating": true,
+        "quick_add": "none",
+        "columns_mobile": "1",
+        "swipe_on_mobile": true,
+        "mobile_rows": "1",
+        "padding_top": 12,
+        "padding_bottom": 24
+      }
+    },
+    "image_with_text_option_2_9EH9mE": {
+      "type": "image-with-text-2",
+      "name": "Image with text",
+      "settings": {
+        "image_position": "left",
+        "full_width": false,
+        "image_aspect_ratio": "auto",
+        "subheading": "NEW FEATURES",
+        "heading": "Did you know we've also got this other thing?",
+        "heading_size": "h1",
+        "text": "<p>Besides all your favorites SOUS now has more features lorem ipsum.</p>",
+        "button_label": "Start Exploring",
+        "button_link": "https://eatsous.com/en/pages/discovery-page",
+        "button_style_secondary": false,
+        "image": "shopify://shop_images/web_chillichans_arugulastudio-12_1688f9c4-2dd8-41ed-9daa-f1253ec0462e.jpg",
+        "color_scheme": "scheme-2",
+        "padding_top": 24,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "hero_floating_search_VaUeLU",
+    "image_cards_48Bd3h",
+    "featured_collection_dERQaz",
+    "featured_collection",
+    "featured_collection_a4PbiW",
+    "featured_collection_NKjxmN",
+    "image_with_text_option_2_9EH9mE"
+  ]
+}

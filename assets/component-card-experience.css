@@ -1,0 +1,204 @@
+/* Experience card — aligned with component-card / product cards (card__information, card__heading, price) */
+
+.experience-card-item {
+  --experience-card-description-lines: 2;
+  --experience-avatar-size: 7rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: rgb(var(--color-foreground));
+  border-radius: var(--radius-12, 1.2rem);
+  border: 0;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0.4rem 2rem rgba(var(--color-foreground), 0.07), 0 0.1rem 0.4rem rgba(var(--color-foreground), 0.04);
+}
+
+/* Avatar sits on the seam — must not clip the half that overlaps the info panel */
+.experience-card-item--has-avatar {
+  overflow: visible;
+}
+
+.experience-card-item__media {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.experience-card-item__media-link {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgba(var(--color-foreground), 0.08);
+  border-top-left-radius: var(--radius-12, 1.2rem);
+  border-top-right-radius: var(--radius-12, 1.2rem);
+}
+
+/* Only the hero image fills the media area (avatar was wrongly inheriting 100% × 100%) */
+.experience-card-item__media-link > img,
+.experience-card-item__media-link > .placeholder-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Right: ~60% of circle on image, ~40% on info (translateY(40%) below seam) */
+.experience-card-item__avatar-wrap {
+  position: absolute;
+  right: var(--space-12);
+  bottom: 0;
+  width: var(--experience-avatar-size);
+  height: var(--experience-avatar-size);
+  transform: translateY(40%);
+  border-radius: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 0.25rem solid #fff;
+  box-shadow: 0 0.15rem 0.6rem rgba(var(--color-foreground), 0.12);
+  pointer-events: none;
+}
+
+.experience-card-item__avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+}
+
+@media screen and (min-width: 750px) {
+  .experience-card-item {
+    --experience-avatar-size: 8rem;
+  }
+}
+
+.experience-card-item__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  background-color: #fff;
+  border-bottom-left-radius: var(--radius-12, 1.2rem);
+  border-bottom-right-radius: var(--radius-12, 1.2rem);
+}
+
+/* Generous inner padding (mock); flex stacks title → text → meta */
+.experience-card-item .experience-card-item__information.card__information {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  text-align: var(--text-alignment, left);
+  padding: var(--space-16) var(--space-16) var(--space-16);
+}
+
+@media screen and (min-width: 750px) {
+  .experience-card-item .experience-card-item__information.card__information {
+    padding: var(--space-24) var(--space-24) var(--space-16);
+  }
+}
+
+/* After base padding: 40% of avatar on info strip + clear of circle (must follow padding shorthand above) */
+.experience-card-item--has-avatar .experience-card-item .experience-card-item__information.card__information {
+  padding-top: calc(var(--space-16) + var(--experience-avatar-size) * 0.4 - 0.25rem);
+  padding-right: calc(var(--experience-avatar-size) + var(--space-12));
+}
+
+@media screen and (min-width: 750px) {
+  .experience-card-item--has-avatar .experience-card-item .experience-card-item__information.card__information {
+    padding-top: calc(var(--space-24) + var(--experience-avatar-size) * 0.4 - 0.25rem);
+    padding-right: calc(var(--experience-avatar-size) + var(--space-16));
+  }
+}
+
+/* Title: .product-card-wrapper .card__heading from component-card — only layout tweaks */
+.experience-card-item .experience-card-item__heading.card__heading {
+  position: relative;
+}
+
+.experience-card-item__text {
+  width: 100%;
+}
+
+.experience-card-item__description {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: calc(1 + 0.4 / var(--font-body-scale));
+  color: rgba(var(--color-foreground), 0.75);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--experience-card-description-lines);
+  line-clamp: var(--experience-card-description-lines);
+  overflow: hidden;
+}
+
+.experience-card-item__description.is-expanded {
+  display: block;
+}
+
+/* Same pattern as merchant-info-card read toggle: underlined text link, left-aligned with description */
+.experience-card-item__read-toggle.link.underlined-link {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  font-weight: inherit;
+  line-height: var(--line-height-body);
+  letter-spacing: inherit;
+  color: rgb(var(--color-foreground));
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  text-decoration-thickness: 0.1rem;
+  transition: text-decoration-thickness ease 100ms;
+}
+
+.experience-card-item__read-toggle.link.underlined-link:hover {
+  color: rgb(var(--color-foreground));
+  text-decoration-thickness: 0.2rem;
+}
+
+.experience-card-item__meta {
+  margin-top: auto;
+  padding-top: var(--space-32);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.experience-card-item__guests {
+  margin: 0;
+  min-width: 0;
+  color: rgba(var(--color-foreground), 0.75);
+  font-size: var(--font-size-small);
+}
+
+/* Price: inherits .price + .card__information .price__container .price-item from component-price / component-card */
+.experience-card-item__price {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.price-item.price-item--regular {
+  font-size: var(--font-size-small) !important;
+}
+
+/* Fill each grid cell / slider slide — do not cap width (e.g. 35vw made mobile cards tiny vs. slide) */
+.merchant-section__grid--experience .experience-card-item {
+  max-width: 100%;
+  width: 100%;
+  margin-inline: 0;
+  box-shadow: none;
+}

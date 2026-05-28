@@ -1,0 +1,326 @@
+/* ==========================================================================
+   Discovery filter form
+   Styles for .discovery__filter-* and the price range slider.
+   Loaded by snippets/discovery-filter-form.liquid.
+   ========================================================================== */
+
+/* Stacked form: groups scroll on mobile / when sidebar is full-height (section-discovery.css). */
+.discovery__filter-form {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.discovery__filter-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-inline: var(--space-md, 1.2rem);
+  padding-bottom: var(--space-md, 1.2rem);
+  box-sizing: border-box;
+}
+
+.discovery__filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Desktop: split primary filter (cuisine / keukentype) vs rest (discovery.js). */
+@media screen and (min-width: 750px) {
+  .discovery__filter-form[data-discovery-filters-mode="more"] [data-discovery-filter-section="cuisine"],
+  .discovery__filter-form[data-discovery-filters-mode="more"] [data-discovery-filter-section="kitchen-type"] {
+    display: none !important;
+  }
+  .discovery__filter-form[data-discovery-filters-mode="cuisine"] [data-discovery-filter-section="more"],
+  .discovery__filter-form[data-discovery-filters-mode="cuisine"] [data-discovery-filter-section="kitchen-type"] {
+    display: none !important;
+  }
+  .discovery__filter-form[data-discovery-filters-mode="kitchen-type"] [data-discovery-filter-section="more"],
+  .discovery__filter-form[data-discovery-filters-mode="kitchen-type"] [data-discovery-filter-section="cuisine"] {
+    display: none !important;
+  }
+}
+
+.discovery__filter-label {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+/* --------------------------------------------------------------------------
+   Price range slider
+   -------------------------------------------------------------------------- */
+
+.discovery__filter-price {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-lg);
+}
+
+.discovery__filter-price--slider {
+  --price-min-pct: 0%;
+  --price-max-pct: 100%;
+}
+
+.discovery__filter-price-range {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.85);
+}
+
+.discovery__filter-price-bound {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.discovery__filter-price-currency {
+  font-weight: 400;
+}
+
+.discovery__price-slider-wrap {
+  position: relative;
+  height: 2.6rem;
+}
+
+.discovery__price-slider-wrap::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.7rem;
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    #E0E4FF 0 var(--price-min-pct),
+    #2F5BFF var(--price-min-pct) var(--price-max-pct),
+    #E0E4FF var(--price-max-pct) 100%
+  );
+}
+
+.discovery__price-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: transparent;
+  outline: none;
+  pointer-events: none;
+}
+.discovery__price-slider::-webkit-slider-runnable-track {
+  height: 0.4rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.discovery__price-slider::-moz-range-track {
+  height: 0.4rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.discovery__price-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: #2F5BFF;
+  border: none;
+  box-shadow: 0 0 0 0.18rem rgba(47, 91, 255, 0.25);
+  cursor: pointer;
+  margin-top: calc(-0.7rem);
+  pointer-events: auto;
+}
+.discovery__price-slider::-moz-range-thumb {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: #2F5BFF;
+  border: none;
+  box-shadow: 0 0 0 0.18rem rgba(47, 91, 255, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Inputs, select, checkboxes
+   -------------------------------------------------------------------------- */
+
+.discovery__filter-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--input-control-min-height);
+  padding: var(--input-padding-block-standalone) var(--input-field-padding-inline-end)
+    var(--input-padding-block-standalone) var(--input-field-padding-inline-start);
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight);
+  font-size: var(--input-font-size);
+  line-height: var(--input-line-height);
+  border: var(--input-border-width) solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  box-sizing: border-box;
+  transition: border-color var(--duration-short) ease, box-shadow var(--duration-short) ease;
+}
+.discovery__filter-input:hover {
+  border-color: var(--input-border-color-hover);
+}
+.discovery__filter-input::placeholder {
+  color: rgba(var(--color-foreground), var(--opacity-text-muted-body));
+}
+.discovery__filter-input:focus,
+.discovery__filter-input:focus-visible {
+  outline: none;
+  border-color: var(--input-border-color-focus);
+  box-shadow: var(--input-control-focus-ring);
+}
+
+.discovery__filter-select {
+  width: 100%;
+  min-height: var(--input-control-min-height);
+  padding: var(--input-padding-block-standalone) calc(var(--input-border-width) + var(--input-select-end-padding))
+    var(--input-padding-block-standalone) var(--input-field-padding-inline-start);
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight);
+  font-size: var(--input-font-size);
+  line-height: var(--input-line-height);
+  color: rgba(var(--color-foreground), 0.75);
+  border: var(--input-border-width) solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background-color: rgb(var(--color-background));
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M2.5 4.5L6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--input-field-padding-inline-start) center;
+  transition: border-color var(--duration-short) ease, box-shadow var(--duration-short) ease;
+}
+.discovery__filter-select:hover {
+  border-color: var(--input-border-color-hover);
+}
+.discovery__filter-select:focus,
+.discovery__filter-select:focus-visible {
+  outline: none;
+  border-color: var(--input-border-color-focus);
+  box-shadow: var(--input-control-focus-ring);
+}
+
+.discovery__filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.discovery__filter-options--two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-xl);
+  row-gap: var(--space-sm);
+}
+
+.discovery__filter-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 1.45rem;
+  line-height: 1.4;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+  padding: 0.25rem 0;
+}
+.discovery__filter-option input {
+  margin: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex-shrink: 0;
+  accent-color: #2F5BFF;
+}
+
+/* --------------------------------------------------------------------------
+   Footer (clear + apply buttons)
+   -------------------------------------------------------------------------- */
+
+.discovery__filter-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  flex-shrink: 0;
+  margin-top: 0;
+  padding-top: 2rem;
+  padding-inline: var(--space-md, 1.2rem);
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  background: rgb(var(--color-background));
+}
+
+.discovery__filter-clear {
+  padding: 0.6rem 1.2rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.1rem;
+  line-height: calc(1 + 0.2 / var(--font-body-scale));
+  border: none;
+  background: transparent;
+  color: rgba(var(--color-foreground), 0.8);
+  cursor: pointer;
+}
+.discovery__filter-clear:hover { color: rgb(var(--color-foreground)); }
+
+.discovery__filter-apply {
+  margin-left: auto;
+  box-shadow: none;
+}
+.discovery__filter-apply::before,
+.discovery__filter-apply::after {
+  box-shadow: none !important;
+}
+
+/* Hidden filtered items */
+.discovery__filter-hidden { display: none !important; }
+
+/* Pickup / dine-in: Michelin star icons (snippets/discovery-vendor-collection-filters.liquid) */
+.discovery-vendor-filters__michelin-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1;
+  min-height: 1.4rem;
+}
+.discovery-vendor-filters__michelin-stars .discovery-vendor-filters__michelin-img,
+.discovery-vendor-filters__michelin-stars img,
+.discovery-vendor-filters__michelin-stars svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.discovery-vendor-filters__michelin-star-asset {
+  color: rgb(var(--color-foreground));
+}

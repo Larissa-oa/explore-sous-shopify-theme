@@ -1,0 +1,1038 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-rating.css' | asset_url | stylesheet_tag }}
+
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'template-collection.css' | asset_url | stylesheet_tag }}
+
+{%- if section.settings.show_chef_avatar -%}
+  {{ 'component-product-chef-avatar.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+{% if section.settings.display_mode == 'collections' %}
+  {{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% if section.settings.image_shape == 'blob' %}
+  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+{%- unless section.settings.quick_add == 'none' -%}
+  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endunless -%}
+
+{%- if section.settings.quick_add == 'standard' -%}
+  <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- if section.settings.quick_add == 'bulk' -%}
+  <script src="{{ 'quick-add-bulk.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'price-per-item.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'quick-order-list.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- liquid
+  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
+  assign columns_desktop_int = section.settings.columns_desktop | plus: 0
+  assign tablet_columns_int = columns_desktop_int
+  if tablet_columns_int > 2
+    assign tablet_columns_int = tablet_columns_int | minus: 1
+  endif
+  if tablet_columns_int < columns_mobile_int
+    assign tablet_columns_int = columns_mobile_int
+  endif
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  /* Use section spacing settings for all collection grid calculations (dynamic per section instance) */
+  #collection-{{ section.id }} {
+    --carousel-cols-desktop: {{ columns_desktop_int }};
+    --carousel-cols-stepdown: {{ tablet_columns_int }};
+    --carousel-cols-mobile: {{ columns_mobile_int }};
+    --carousel-mobile-visible-cards: {% if columns_mobile_int == 1 %}1.5{% else %}2.25{% endif %};
+    --carousel-gap-desktop: {{ section.settings.card_gap_desktop }}px;
+    --carousel-gap-mobile: {{ section.settings.card_gap_mobile }}px;
+    --grid-desktop-horizontal-spacing: {{ section.settings.card_gap_desktop }}px;
+    --grid-mobile-horizontal-spacing: {{ section.settings.card_gap_mobile }}px;
+    --featured-contained-max-width: var(--page-width);
+    --featured-contained-padding-inline-mobile: var(--space-24);
+    --featured-contained-padding-inline-desktop: 5rem;
+    --featured-contained-card-width-base: {% if section.settings.carousel_space_right %}calc((100% - {{ section.settings.card_gap_desktop }}px * ({{ section.settings.columns_desktop }} - 1)) / {{ section.settings.columns_desktop }}){% else %}calc((100% - {{ section.settings.card_gap_desktop }}px * {{ section.settings.columns_desktop }}) / ({{ section.settings.columns_desktop }} + 0.5)){% endif %};
+  }
+
+  #collection-{{ section.id }} .grid {
+    column-gap: {{ section.settings.card_gap_desktop }}px;
+    row-gap: {{ section.settings.card_gap_desktop }}px;
+  }
+
+  #collection-{{ section.id }} .collection__cta-card-collage {
+    opacity: 0.5;
+  }
+
+  @media screen and (max-width: 989px) {
+    #collection-{{ section.id }} .grid {
+      column-gap: {{ section.settings.card_gap_mobile }}px;
+      row-gap: {{ section.settings.card_gap_mobile }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #collection-{{ section.id }} .slider--tablet.grid--peek .grid__item {
+      width: calc(
+        (100% - var(--carousel-gap-mobile, var(--grid-mobile-horizontal-spacing)) * (var(--carousel-mobile-visible-cards) - 1))
+          / var(--carousel-mobile-visible-cards)
+      );
+      max-width: calc(
+        (100% - var(--carousel-gap-mobile, var(--grid-mobile-horizontal-spacing)) * (var(--carousel-mobile-visible-cards) - 1))
+          / var(--carousel-mobile-visible-cards)
+      );
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+{%- endstyle -%}
+
+{%- liquid
+  assign display_mode = section.settings.display_mode | default: 'products'
+  assign show_collections = false
+  if display_mode == 'collections' and section.blocks.size > 0
+    assign show_collections = true
+  endif
+
+  if show_collections
+    assign items_to_display = section.blocks.size
+  else
+    assign products_to_display = section.settings.collection.all_products_count
+    if section.settings.collection.all_products_count > section.settings.products_to_show
+      assign products_to_display = section.settings.products_to_show
+      assign more_in_collection = true
+    endif
+    assign items_to_display = products_to_display
+  endif
+
+  assign show_end_cta_card = false
+  if section.settings.enable_end_cta_card and section.settings.end_cta_link != blank
+    assign show_end_cta_card = true
+    assign items_to_display = items_to_display | plus: 1
+  endif
+
+  assign show_mobile_slider = false
+  if section.settings.swipe_on_mobile and items_to_display > columns_mobile_int
+    assign show_mobile_slider = true
+  endif
+
+  assign max_columns_to_show = columns_mobile_int
+  if columns_desktop_int > columns_mobile_int
+    assign max_columns_to_show = columns_desktop_int
+  endif
+
+  assign show_desktop_slider = false
+  if section.settings.enable_desktop_slider and items_to_display > section.settings.columns_desktop
+    assign show_desktop_slider = true
+  endif
+
+  assign contained_carousel = false
+  if section.settings.contained_carousel and show_desktop_slider
+    assign contained_carousel = true
+  endif
+
+  assign local_card_style = section.settings.card_style_local | default: settings.card_style
+  assign local_card_color_scheme = section.settings.card_color_scheme_local | default: settings.card_color_scheme
+  assign end_cta_side_left_image_ids = 'end_cta_image_1|end_cta_image_2|end_cta_image_3' | split: '|'
+  assign end_cta_center_image_ids = 'end_cta_image_4|end_cta_image_5' | split: '|'
+  assign end_cta_side_right_image_ids = 'end_cta_image_6|end_cta_image_7|end_cta_image_8' | split: '|'
+  assign collection_title_size_class = 'h5'
+  case section.settings.heading_size
+    when 'small'
+      assign collection_title_size_class = 'h6'
+    when 'medium'
+      assign collection_title_size_class = 'h5'
+    when 'large'
+      assign collection_title_size_class = 'h4'
+    when 'xlarge'
+      assign collection_title_size_class = 'h3'
+    when 'hero'
+      assign collection_title_size_class = 'h2'
+  endcase
+
+  assign collection_description_class = 'collection__description rte text-body-md text-body-md--regular'
+  if section.settings.description_style == 'body_medium'
+    assign collection_description_class = 'collection__description rte text-body-md text-body-md--medium'
+  endif
+-%}
+
+<div
+  class="color-{{ section.settings.color_scheme }} isolate gradient"
+>
+  <div
+    class="collection collection--featured carousel-unified{% if section.settings.quick_add == 'bulk' %} collection-quick-add-bulk{% endif %} section-{{ section.id }}-padding{% if section.settings.full_width %} collection--full-width{% endif %}{% if section.settings.card_show_border == false %} collection--no-card-border{% endif %}{% if section.settings.heading_alignment_mobile == 'center' %} collection--heading-mobile-center{% endif %}{% if section.settings.heading_alignment_desktop == 'center' %} collection--heading-desktop-center{% endif %}{% if section.settings.enable_desktop_slider == false %} collection--desktop-slider-disabled{% endif %}{% if section.settings.carousel_space_right == false %} collection--carousel-right-edge{% endif %}"
+    id="collection-{{ section.id }}"
+    data-id="{{ section.id }}"
+  >
+    <div class="collection__title title-wrapper title-wrapper--no-top-margin page-width{% if show_mobile_slider %} title-wrapper--self-padded-tablet-down{% endif %}{% if show_desktop_slider %} collection__title--desktop-slider{% endif %}{% if show_mobile_slider or show_desktop_slider %} collection__title--has-arrows{% endif %}" id="CollectionTitle-{{ section.id }}"{% if show_mobile_slider or show_desktop_slider %} data-slider-controls-target{% endif %}>
+      <div class="collection__title-heading">
+        {%- if section.settings.title != blank -%}
+          <h2 class="title inline-richtext {{ collection_title_size_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {{ section.settings.title }}
+          </h2>
+        {%- endif -%}
+        {%- if section.settings.description != blank
+          or section.settings.show_description
+          and section.settings.collection.description != empty
+          and show_collections == false
+        -%}
+          <div class="{{ collection_description_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {%- if section.settings.show_description -%}
+              {{ section.settings.collection.description }}
+            {%- else -%}
+              {{ section.settings.description -}}
+            {%- endif %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+    {%- if contained_carousel -%}<div class="collection__contained-wrapper">{%- endif -%}
+    <slider-component class="slider-mobile-gutter{% if section.settings.full_width %} slider-component-full-width{% endif %}{% if show_mobile_slider == false and section.settings.full_width != true %} page-width{% endif %}{% if show_desktop_slider == false and section.settings.full_width != true %} page-width-desktop{% endif %}{% if show_desktop_slider %} slider-component-desktop{% endif %}{% if contained_carousel %} slider--contained{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" data-mobile-pagination-style="{{ section.settings.mobile_pagination_style }}">
+      <ul
+        id="Slider-{{ section.id }}"
+        data-id="{{ section.id }}"
+        class="grid {% if show_collections %}collection-list contains-card contains-card--collection{% else %}product-grid contains-card contains-card--product{% endif %}{% if local_card_style == 'standard' %} contains-card--standard{% endif %}{% if show_collections %} collection-list--{{ section.blocks.size }}-items{% endif %} grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down{% if show_mobile_slider or show_desktop_slider %} slider{% if show_desktop_slider %} slider--desktop{% endif %}{% if show_mobile_slider %} slider--tablet grid--peek{% endif %}{% if contained_carousel %} slider--contained-grid{% endif %}{% endif %}"
+        role="list"
+        aria-label="{{ 'general.slider.name' | t }}"
+      >
+        {%- if show_collections -%}
+          {%- liquid
+            assign columns = section.blocks.size
+            if columns > 3
+              assign columns = 3
+            endif
+          -%}
+          {%- for block in section.blocks -%}
+            <li
+              id="Slide-{{ section.id }}-{{ forloop.index }}"
+              class="collection-list__item grid__item{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}{% if block.settings.collection.featured_image == nil %} collection-list__item--no-media{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+              {{ block.shopify_attributes }}
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: {{ forloop.index }};"
+              {% endif %}
+            >
+              {%- assign placeholder_image_index = forloop.index0 | modulo: 4 | plus: 1 -%}
+              {%- assign placeholder_image = 'collection-apparel-' | append: placeholder_image_index -%}
+              {% render 'card-collection',
+                card_collection: block.settings.collection,
+                media_aspect_ratio: section.settings.image_ratio,
+                columns: columns,
+                placeholder_image: placeholder_image,
+                card_style: local_card_style,
+                card_color_scheme: local_card_color_scheme,
+                wrapper_class: 'collection-card-wrapper collection-card-wrapper--featured',
+                show_heading_arrow: true
+              %}
+            </li>
+          {%- endfor -%}
+        {%- elsif section.settings.collection.products.size > 0 -%}
+          {% assign lazy_load = false %}
+          {% paginate section.settings.collection.products by section.settings.products_to_show %}
+            {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+              {% if lazy_load == false and forloop.index > max_columns_to_show %}
+                {% assign lazy_load = true %}
+              {% endif %}
+              <li
+                id="Slide-{{ section.id }}-{{ forloop.index }}"
+                class="grid__item{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                {% render 'card-product',
+                  card_product: product,
+                  media_aspect_ratio: section.settings.image_ratio,
+                  image_shape: section.settings.image_shape,
+                  lazy_load: lazy_load,
+                  show_secondary_image: section.settings.show_secondary_image,
+                  show_vendor: section.settings.show_vendor,
+                  show_rating: section.settings.show_rating,
+                  skip_styles: forloop.index > 1,
+                  section_id: section.id,
+                  quick_add: section.settings.quick_add,
+                  card_style: local_card_style,
+                  card_color_scheme: local_card_color_scheme,
+                  show_chef_avatar: section.settings.show_chef_avatar,
+                  link_image_to_product: local_card_style == 'standard'
+                %}
+              </li>
+            {%- endfor -%}
+          {% endpaginate %}
+        {%- else -%}
+          {%- for i in (1..section.settings.columns_desktop) -%}
+            <li
+              class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: {{ forloop.index }};"
+              {% endif %}
+            >
+              {% liquid
+                assign ridx = forloop.rindex
+                case ridx
+                  when 5
+                    assign ridx = 1
+                  when 6
+                    assign ridx = 2
+                endcase
+              %}
+              {%- assign placeholder_image = 'product-apparel-' | append: ridx -%}
+              {% render 'card-product',
+                show_vendor: section.settings.show_vendor,
+                media_aspect_ratio: section.settings.image_ratio,
+                image_shape: section.settings.image_shape,
+                lazy_load: false,
+                card_style: local_card_style,
+                card_color_scheme: local_card_color_scheme,
+                placeholder_image: placeholder_image
+              %}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if show_end_cta_card -%}
+          <li
+            id="Slide-{{ section.id }}-cta"
+            class="grid__item collection__cta-slide{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ items_to_display }};"
+            {% endif %}
+          >
+            {%- liquid
+              assign end_cta_ratio = 1
+              if section.settings.image_ratio == 'portrait'
+                assign end_cta_ratio = 0.8
+              endif
+            -%}
+            <a class="card-wrapper collection-card-wrapper collection-card-wrapper--featured collection__cta-card-wrapper animate-arrow full-unstyled-link" href="{{ section.settings.end_cta_link }}">
+              <div class="card card--{{ local_card_style }} card--media{% if local_card_style == 'card' %} color-{{ section.settings.end_cta_card_color_scheme }} gradient{% endif %}" style="--ratio-percent: {{ 1 | divided_by: end_cta_ratio | times: 100 }}%;">
+                <div class="card__inner {% if local_card_style == 'standard' %}color-{{ section.settings.end_cta_card_color_scheme }} gradient{% endif %} ratio collection__cta-card collection__cta-card--collage" style="--ratio-percent: {{ 1 | divided_by: end_cta_ratio | times: 100 }}%;">
+                  <div class="card__media collection__cta-card-media-shell" aria-hidden="true">
+                    <div class="collection__cta-card-collage">
+                      <div class="collection__cta-card-column collection__cta-card-column--left">
+                        {%- for image_setting_id in end_cta_side_left_image_ids -%}
+                          {%- assign image_picker = section.settings[image_setting_id] -%}
+                          <div class="collection__cta-card-image">
+                            {%- if image_picker != blank -%}
+                              {{ image_picker | image_url: width: 480 | image_tag: loading: 'lazy', sizes: '140px', widths: '120, 160, 240, 320, 480' }}
+                            {%- else -%}
+                              {{ 'image' | placeholder_svg_tag: 'collection__cta-card-image-placeholder' }}
+                            {%- endif -%}
+                          </div>
+                        {%- endfor -%}
+                      </div>
+                      <div class="collection__cta-card-column collection__cta-card-column--center">
+                        {%- for image_setting_id in end_cta_center_image_ids -%}
+                          {%- assign image_picker = section.settings[image_setting_id] -%}
+                          <div class="collection__cta-card-image">
+                            {%- if image_picker != blank -%}
+                              {{ image_picker | image_url: width: 720 | image_tag: loading: 'lazy', sizes: '280px', widths: '160, 220, 320, 480, 640, 720' }}
+                            {%- else -%}
+                              {{ 'image' | placeholder_svg_tag: 'collection__cta-card-image-placeholder' }}
+                            {%- endif -%}
+                          </div>
+                        {%- endfor -%}
+                      </div>
+                      <div class="collection__cta-card-column collection__cta-card-column--right">
+                        {%- for image_setting_id in end_cta_side_right_image_ids -%}
+                          {%- assign image_picker = section.settings[image_setting_id] -%}
+                          <div class="collection__cta-card-image">
+                            {%- if image_picker != blank -%}
+                              {{ image_picker | image_url: width: 480 | image_tag: loading: 'lazy', sizes: '140px', widths: '120, 160, 240, 320, 480' }}
+                            {%- else -%}
+                              {{ 'image' | placeholder_svg_tag: 'collection__cta-card-image-placeholder' }}
+                            {%- endif -%}
+                          </div>
+                        {%- endfor -%}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card__content">
+                  <div class="card__information">
+                    <h3 class="card__heading">
+                      <span class="collection__cta-card-link">
+                        <span class="collection__cta-card-label">{{ section.settings.end_cta_label | escape }}</span>
+                        <span class="collection__cta-card-arrow" aria-hidden="true">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-arrow" viewBox="0 0 256 256" aria-hidden="true">
+                            <path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path>
+                          </svg>
+                        </span>
+                      </span>
+                    </h3>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </li>
+        {%- endif -%}
+      </ul>
+      {%- if show_mobile_slider or show_desktop_slider -%}
+        <div class="slider-buttons no-js-hidden">
+          <button
+            type="button"
+            class="slider-button slider-button--prev"
+            name="previous"
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-controls="Slider-{{ section.id }}"
+          >
+            <span class="svg-wrapper">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="slider-button slider-button--next"
+            name="next"
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-controls="Slider-{{ section.id }}"
+          >
+            <span class="svg-wrapper">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </button>
+        </div>
+      {%- endif -%}
+    </slider-component>
+    {%- if contained_carousel -%}</div>{%- endif -%}
+
+    {%- if section.settings.show_view_all -%}
+      {%- if show_collections -%}
+        <div class="center collection__view-all{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+          <a
+            href="{{ routes.collections_url }}"
+            class="{% if section.settings.view_all_style == 'link' %}button button--link button--m{% elsif section.settings.view_all_style == 'solid' %}button button--primary button--m{% else %}button button--secondary button--m{% endif %}"
+            aria-label="{{ 'sections.collection_list.view_all' | t }}"
+          >
+            <span>{{ 'sections.collection_list.view_all' | t }}</span>
+            <span class="icon-wrap" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-arrow" viewBox="0 0 256 256" aria-hidden="true">
+                <path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      {%- elsif more_in_collection -%}
+        <div class="center collection__view-all{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+          <a
+            href="{{ section.settings.collection.url }}"
+            class="{% if section.settings.view_all_style == 'link' %}button button--link button--m{% elsif section.settings.view_all_style == 'solid' %}button button--primary button--m{% else %}button button--secondary button--m{% endif %}"
+            aria-label="{{ 'sections.featured_collection.view_all_label' | t: collection_name: section.settings.collection.title | escape }}"
+          >
+            {{ 'sections.featured_collection.view_all' | t }}
+          </a>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+    {% if section.settings.image_shape == 'arch' %}
+      {{ 'mask-arch.svg' | inline_asset_content }}
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if contained_carousel and section.settings.enable_desktop_slider and section.settings.carousel_space_right == false -%}
+  <script>
+    (function () {
+      const sectionRoot = document.querySelector('#collection-{{ section.id }}');
+      const slider = document.querySelector('#Slider-{{ section.id }}');
+
+      if (!sectionRoot || !slider) return;
+
+      const setFixedCardWidth = function () {
+        if (window.innerWidth < 990) return;
+        const firstCard = slider.querySelector('.slider__slide');
+        if (!firstCard) return;
+        sectionRoot.style.setProperty('--featured-contained-card-width', firstCard.getBoundingClientRect().width + 'px');
+        sectionRoot.style.setProperty('--featured-contained-left-offset', slider.getBoundingClientRect().left + 'px');
+      };
+
+      const syncExpandedState = function () {
+        sectionRoot.classList.toggle('collection--carousel-expanded', slider.scrollLeft > 2);
+      };
+
+      setFixedCardWidth();
+      slider.addEventListener('scroll', syncExpandedState, { passive: true });
+      window.addEventListener('resize', setFixedCardWidth);
+      syncExpandedState();
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.featured-collection.name",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 15,
+  "settings": [
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "t:sections.featured-collection.settings.display_mode.label",
+      "default": "products",
+      "options": [
+        {
+          "value": "products",
+          "label": "t:sections.featured-collection.settings.display_mode.options__1.label"
+        },
+        {
+          "value": "collections",
+          "label": "t:sections.featured-collection.settings.display_mode.options__2.label"
+        }
+      ],
+      "info": "t:sections.featured-collection.settings.display_mode.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_chef_avatar",
+      "label": "t:sections.featured-collection.settings.show_chef_avatar.label",
+      "default": false,
+      "info": "t:sections.featured-collection.settings.show_chef_avatar.info"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.featured-collection.settings.collection.label"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 25,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.featured-collection.settings.products_to_show.label"
+    },     
+    {
+      "type": "header",
+      "content": "t:sections.featured-collection.settings.header_text.content"
+    },   
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "default": "t:sections.featured-collection.settings.title.default",
+      "label": "t:sections.featured-collection.settings.title.label"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small (H6)"
+        },
+        {
+          "value": "medium",
+          "label": "Medium (H5)"
+        },
+        {
+          "value": "large",
+          "label": "Large (H4)"
+        },
+        {
+          "value": "xlarge",
+          "label": "Extra Large (H3)"
+        },
+        {
+          "value": "hero",
+          "label": "Hero (H2)"
+        }
+      ],
+      "default": "medium",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:sections.featured-collection.settings.description.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:sections.featured-collection.settings.show_description.label",
+      "default": false   
+    },
+    {
+      "type": "select",
+      "id": "description_style",
+      "label": "t:sections.featured-collection.settings.description_style.label",
+      "options": [
+        {
+          "value": "body_regular",
+          "label": "Body regular"
+        },
+        {
+          "value": "body_medium",
+          "label": "Body medium"
+        }
+      ],
+      "default": "body_regular"
+    },
+    {
+      "type": "header",
+      "content": "Title and subtitle alignment"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment_desktop",
+      "label": "Desktop alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment_mobile",
+      "label": "Mobile alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured-collection.settings.header_collection.content"
+    },    
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.featured-collection.settings.columns_desktop.label"
+    },
+    {
+      "type": "header",
+      "content": "Card spacing"
+    },
+    {
+      "type": "range",
+      "id": "card_gap_desktop",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Card spacing (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_gap_mobile",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Card spacing (mobile)",
+      "default": 16
+    },
+        {
+      "type": "checkbox",
+      "id": "enable_desktop_slider",
+      "label": "t:sections.featured-collection.settings.enable_desktop_slider.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "contained_carousel",
+      "label": "Contained carousel",
+      "default": false,
+      "info": "When desktop slider is on: show only the selected number of columns with spacing, fit within max width."
+    },
+    {
+      "type": "checkbox",
+      "id": "carousel_space_right",
+      "label": "Keep side spacing (contained carousel)",
+      "default": true,
+      "info": "Turn off to remove right spacing and align the contained carousel to the right edge."
+    },
+    {
+      "type": "range",
+      "id": "carousel_max_width",
+      "min": 800,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "label": "Carousel max width",
+      "default": 1200,
+      "info": "Used when \"Contained carousel\" is enabled."
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.full_width.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "default": true,
+      "label": "t:sections.featured-collection.settings.show_view_all.label",
+      "info": "t:sections.featured-collection.settings.show_view_all.info"
+    },
+    {
+      "type": "select",
+      "id": "view_all_style",
+      "label": "t:sections.featured-collection.settings.view_all_style.label",
+      "options": [
+        {
+          "value": "link",
+          "label": "t:sections.featured-collection.settings.view_all_style.options__1.label"
+        },
+        {
+          "value": "outline",
+          "label": "t:sections.featured-collection.settings.view_all_style.options__2.label"
+        },
+        {
+          "value": "solid",
+          "label": "t:sections.featured-collection.settings.view_all_style.options__3.label"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "header",
+      "content": "Slider end card"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_end_cta_card",
+      "label": "Show end card in slider",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "end_cta_label",
+      "label": "End card label",
+      "default": "View all collections"
+    },
+    {
+      "type": "url",
+      "id": "end_cta_link",
+      "label": "End card link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "end_cta_card_color_scheme",
+      "label": "End card color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "End card collage images"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_1",
+      "label": "Left column image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_2",
+      "label": "Left column image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_3",
+      "label": "Left column image 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_4",
+      "label": "Center column image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_5",
+      "label": "Center column image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_6",
+      "label": "Right column image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_7",
+      "label": "Right column image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "end_cta_image_8",
+      "label": "Right column image 3"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "info": "t:sections.all.colors.has_cards_info",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured-collection.settings.header.content"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.featured-collection.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.featured-collection.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.featured-collection.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.featured-collection.settings.image_ratio.label"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.all.image_shape.options__1.label"
+        },
+        {
+          "value": "arch",
+          "label": "t:sections.all.image_shape.options__2.label"
+        },
+        {
+          "value": "blob",
+          "label": "t:sections.all.image_shape.options__3.label"
+        },
+        {
+          "value": "chevronleft",
+          "label": "t:sections.all.image_shape.options__4.label"
+        },
+        {
+          "value": "chevronright",
+          "label": "t:sections.all.image_shape.options__5.label"
+        },
+        {
+          "value": "diamond",
+          "label": "t:sections.all.image_shape.options__6.label"
+        },
+        {
+          "value": "parallelogram",
+          "label": "t:sections.all.image_shape.options__7.label"
+        },
+        {
+          "value": "round",
+          "label": "t:sections.all.image_shape.options__8.label"
+        }
+      ],
+      "default": "default",
+      "label": "t:sections.all.image_shape.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.show_secondary_image.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "card_show_border",
+      "default": true,
+      "label": "Show card border"
+    },
+    {
+      "type": "select",
+      "id": "card_style_local",
+      "label": "Card style (this section)",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "card",
+          "label": "Card"
+        }
+      ]
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_color_scheme_local",
+      "label": "Card color scheme (this section)",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.show_vendor.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.show_rating.label",
+      "info": "t:sections.featured-collection.settings.show_rating.info"
+    },
+    {
+      "type": "select",
+      "id": "quick_add",
+      "default": "none",
+      "label": "t:sections.main-collection-product-grid.settings.quick_add.label",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.main-collection-product-grid.settings.quick_add.options.option_1"
+        },
+        {
+          "value": "standard",
+          "label": "t:sections.main-collection-product-grid.settings.quick_add.options.option_2"
+        },
+        {
+          "value": "bulk",
+          "label": "t:sections.main-collection-product-grid.settings.quick_add.options.option_3"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured-collection.settings.header_mobile.content"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "t:sections.featured-collection.settings.columns_mobile.label",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.featured-collection.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.featured-collection.settings.columns_mobile.options__2.label"
+        }
+      ]
+    },    
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.swipe_on_mobile.label"
+    },
+    {
+      "type": "select",
+      "id": "mobile_pagination_style",
+      "label": "Mobile slider controls",
+      "default": "dots",
+      "options": [
+        { "value": "dots", "label": "Bullet points" },
+        { "value": "arrows", "label": "Chevron arrows" },
+        { "value": "none", "label": "None" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "featured_collection",
+      "name": "t:sections.collection-list.blocks.featured_collection.name",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:sections.collection-list.blocks.featured_collection.settings.collection.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured-collection.presets.name"
+    },
+    {
+      "name": "t:sections.featured-collection.presets.collections.name",
+      "settings": {
+        "display_mode": "collections"
+      },
+      "blocks": [
+        {
+          "type": "featured_collection"
+        },
+        {
+          "type": "featured_collection"
+        },
+        {
+          "type": "featured_collection"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

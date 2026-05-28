@@ -1,0 +1,180 @@
+{%- comment -%}
+  Icons: icon-merchant-share.svg, icon-map-pin.svg, icon-fork-knife.svg
+{%- endcomment -%}
+{{ 'component-merchant-info-card.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-merchant-info-card.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign merchant_collection = merchant_collection | default: collection
+
+  assign title_text = merchant_collection.title | default: 'Merchant'
+  assign description_text = merchant_collection.description
+
+  assign vendor_url = merchant_collection.metafields.custom.vendor_url.value | default: merchant_collection.metafields.custom.vendor_url
+  if vendor_url == blank
+    assign vendor_url = merchant_collection.url
+  endif
+
+  assign vendor_address = merchant_collection.metafields.custom.vendor_address.value | default: merchant_collection.metafields.custom.vendor_address | strip
+
+  assign cuisine_meta = merchant_collection.metafields.custom.cuisine_type
+  assign cuisine_has_items = false
+  if cuisine_meta.value != blank
+    if cuisine_meta.value.first
+      for item in cuisine_meta.value
+        if item != blank
+          assign cuisine_has_items = true
+          break
+        endif
+      endfor
+    else
+      assign cuisine_list_probe = cuisine_meta.value | split: ','
+      for item in cuisine_list_probe
+        assign piece = item | strip
+        if piece != blank
+          assign cuisine_has_items = true
+          break
+        endif
+      endfor
+    endif
+  elsif cuisine_meta != blank
+    assign cuisine_list_probe = cuisine_meta | split: ','
+    for item in cuisine_list_probe
+      assign piece = item | strip
+      if piece != blank
+        assign cuisine_has_items = true
+        break
+      endif
+    endfor
+  endif
+
+  assign primary_label = primary_label | default: 'Book table'
+  assign secondary_label = secondary_label | default: 'Pickup orders'
+  assign share_label = share_label | default: 'Share'
+
+  assign unique_id = 'MerchantInfoCard-' | append: section.id | append: '-' | append: merchant_collection.id
+
+  assign show_meta_row = false
+  if vendor_address != blank or cuisine_has_items
+    assign show_meta_row = true
+  endif
+-%}
+
+{%- if merchant_collection != blank -%}
+  <div
+    id="{{ unique_id }}"
+    class="merchant-info-card{% if class != blank %} {{ class }}{% endif %}"
+    data-merchant-info-card
+  >
+    <div class="merchant-info-card__content">
+      <div class="merchant-info-card__head">
+        <div class="product__title merchant-info-card__title-block">
+          <h2>{{ title_text | escape }}</h2>
+        </div>
+        <div class="merchant-info-card__toolbar">
+          <button
+            type="button"
+            class="merchant-info-card__icon-btn focus-inset"
+            data-merchant-share
+            data-share-url="{{ vendor_url | escape }}"
+            data-share-title="{{ title_text | escape }}"
+            data-share-label="{{ share_label | escape }}"
+            data-share-success-label="{{ 'general.share.success_short' | t | escape }}"
+            aria-label="{{ share_label | escape }}"
+            title="{{ share_label | escape }}"
+          >
+            <span class="svg-wrapper">{{ 'icon-merchant-share.svg' | inline_asset_content }}</span>
+          </button>
+        </div>
+      </div>
+
+      {%- if show_meta_row -%}
+        <div class="merchant-info-card__meta">
+          {%- if vendor_address != blank -%}
+            <span class="merchant-info-card__meta-group">
+              <span class="merchant-info-card__meta-icon" aria-hidden="true">{{ 'icon-map-pin.svg' | inline_asset_content }}</span>
+              <span class="merchant-info-card__meta-text">{{ vendor_address | escape }}</span>
+            </span>
+          {%- endif -%}
+
+          {%- if cuisine_has_items -%}
+            <span class="merchant-info-card__meta-group merchant-info-card__meta-group--cuisine">
+              <span class="merchant-info-card__meta-icon" aria-hidden="true">{{ 'icon-fork-knife.svg' | inline_asset_content }}</span>
+              <span class="merchant-info-card__meta-tags">
+                {%- assign cuisine_tag_idx = 0 -%}
+                {%- if cuisine_meta.value != blank -%}
+                  {%- if cuisine_meta.value.first -%}
+                    {%- for item in cuisine_meta.value -%}
+                      {%- assign piece = item | strip -%}
+                      {%- if piece != blank -%}
+                        {%- if cuisine_tag_idx > 0 -%}
+                          <span class="merchant-info-card__meta-tag-sep" aria-hidden="true"></span>
+                        {%- endif -%}
+                        <span class="merchant-info-card__meta-tag">{{ piece | escape }}</span>
+                        {%- assign cuisine_tag_idx = cuisine_tag_idx | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- else -%}
+                    {%- assign cuisine_split = cuisine_meta.value | split: ',' -%}
+                    {%- for item in cuisine_split -%}
+                      {%- assign piece = item | strip -%}
+                      {%- if piece != blank -%}
+                        {%- if cuisine_tag_idx > 0 -%}
+                          <span class="merchant-info-card__meta-tag-sep" aria-hidden="true"></span>
+                        {%- endif -%}
+                        <span class="merchant-info-card__meta-tag">{{ piece | escape }}</span>
+                        {%- assign cuisine_tag_idx = cuisine_tag_idx | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- elsif cuisine_meta != blank -%}
+                  {%- assign cuisine_split = cuisine_meta | split: ',' -%}
+                  {%- for item in cuisine_split -%}
+                    {%- assign piece = item | strip -%}
+                    {%- if piece != blank -%}
+                      {%- if cuisine_tag_idx > 0 -%}
+                        <span class="merchant-info-card__meta-tag-sep" aria-hidden="true"></span>
+                      {%- endif -%}
+                      <span class="merchant-info-card__meta-tag">{{ piece | escape }}</span>
+                      {%- assign cuisine_tag_idx = cuisine_tag_idx | plus: 1 -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              </span>
+            </span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if description_text != blank -%}
+        <div
+          class="merchant-info-card__description rte merchant-info-card__description--clamped"
+          data-merchant-description
+        >
+          {{ description_text }}
+        </div>
+      {%- endif -%}
+
+      <div class="merchant-info-card__footer-row{% if description_text == blank %} merchant-info-card__footer-row--actions-only{% endif %}">
+        {%- if description_text != blank -%}
+          <div class="merchant-info-card__footer-start">
+            <button
+              type="button"
+              class="merchant-info-card__read-toggle link underlined-link"
+              data-merchant-toggle
+              aria-expanded="false"
+              hidden
+            >
+              <span data-see-more>{{ 'general.read_more' | t }}</span>
+              <span data-see-less hidden>{{ 'general.read_less' | t }}</span>
+            </button>
+          </div>
+        {%- endif -%}
+        <div class="merchant-info-card__footer-actions">
+          <a href="{{ vendor_url }}" target="_blank" rel="noopener noreferrer" class="button button--primary">{{ primary_label | escape }}</a>
+          <a href="{{ vendor_url }}" target="_blank" rel="noopener noreferrer" class="button button--secondary">{{ secondary_label | escape }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

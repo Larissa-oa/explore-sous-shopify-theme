@@ -1,0 +1,842 @@
+<link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
+{{ 'component-menu-drawer.css' | asset_url | stylesheet_tag }}
+{{ 'section-header.css' | asset_url | stylesheet_tag }}
+{{ 'component-breadcrumb.css' | asset_url | stylesheet_tag }}
+<link
+  rel="stylesheet"
+  href="{{ 'component-cart-notification.css' | asset_url }}"
+  media="print"
+  onload="this.media='all'"
+>
+
+{%- if settings.predictive_search_enabled -%}
+  <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- endif -%}
+
+{%- if section.settings.menu_type_desktop == 'mega' -%}
+  {{ 'component-mega-menu.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+{%- if section.settings.sticky_header_type == 'reduce-logo-size' -%}
+  {%- style -%}
+    .scrolled-past-header .header__heading-logo-wrapper {
+      width: 75%;
+    }
+  {%- endstyle -%}
+{%- endif -%}
+
+{%- style -%}
+  .header {
+    padding: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px 3rem {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px 3rem;
+  }
+
+  .section-header {
+    position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
+    margin-bottom: {{ section.settings.margin_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-header {
+      margin-bottom: {{ section.settings.margin_bottom }}px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .header {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+  #shopify-section-{{ section.id }} .header__heading-logo-wrapper {
+    max-width: {{ section.settings.mobile_logo_width }}px;
+  }
+  @media screen and (min-width: 990px) {
+    #shopify-section-{{ section.id }} .header__heading-logo-wrapper {
+      max-width: {{ section.settings.desktop_logo_width }}px;
+    }
+  }
+{%- endstyle -%}
+
+<script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'header-search-modal.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'header.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  for block in section.blocks
+    if block.type == '@app'
+      assign has_app_block = true
+    endif
+  endfor
+-%}
+
+{%- liquid
+  assign custom_nav_blocks = section.blocks | where: 'type', 'custom_nav_item'
+  assign use_custom_nav = false
+  if custom_nav_blocks != blank
+    assign use_custom_nav = true
+  endif
+-%}
+
+{% liquid
+  assign header_tag = 'div'
+
+  if section.settings.sticky_header_type != 'none'
+    assign header_tag = 'sticky-header'
+  endif
+
+  assign partners_scheme = false
+  assign index_top_scroll = false
+  assign header_default_color_scheme = section.settings.color_scheme
+  assign header_partners_color_scheme = 'scheme-3'
+  assign header_homepage_top_color_scheme = section.settings.homepage_top_color_scheme | default: 'scheme-2'
+  assign scroll_top_bar_alt_scheme = header_partners_color_scheme
+  assign header_color_scheme = header_default_color_scheme
+  if request.page_type == 'page'
+    assign partners_path = request.path | downcase
+    if partners_path contains 'culinaire-partners' or partners_path contains 'culinary-partners'
+      assign partners_scheme = true
+    elsif page.handle == 'culinaire-partners' or page.handle == 'culinary-partners'
+      assign partners_scheme = true
+    endif
+    if partners_scheme
+      assign header_color_scheme = header_partners_color_scheme
+    endif
+  elsif request.page_type == 'index'
+    assign index_top_scroll = true
+    assign scroll_top_bar_alt_scheme = header_homepage_top_color_scheme
+    assign header_color_scheme = header_homepage_top_color_scheme
+  endif
+
+  # Menu surfaces (mega / dropdown / drawer): always section default; bar-only scroll swap in header.js
+  assign drawer_menu_color_scheme = header_default_color_scheme
+%}
+
+<{{ header_tag }}
+  {% if header_tag == 'sticky-header' %}
+    data-sticky-type="{{ section.settings.sticky_header_type }}"
+  {% endif %}
+  data-default-color-class="color-{{ header_default_color_scheme }}"
+  data-partners-color-class="color-{{ scroll_top_bar_alt_scheme }}"
+  {% if index_top_scroll %}
+    data-header-scroll-end="hero"
+  {% endif %}
+  class="header-wrapper color-{{ header_color_scheme }} gradient{% if partners_scheme or index_top_scroll %} header-wrapper--partners-scroll header-wrapper--partners-scheme{% endif %}{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}"
+>
+  {%- liquid
+    assign social_links = false
+    assign localization_forms = false
+
+    if settings.social_twitter_link != blank or settings.social_facebook_link != blank or settings.social_pinterest_link != blank or settings.social_instagram_link != blank or settings.social_linkedin_link != blank or settings.social_youtube_link != blank or settings.social_vimeo_link != blank or settings.social_tiktok_link != blank or settings.social_tumblr_link != blank or settings.social_snapchat_link != blank
+      assign social_links = true
+    endif
+
+    if localization.available_countries.size > 1 and section.settings.enable_country_selector or section.settings.enable_language_selector and localization.available_languages.size > 1
+      assign localization_forms = true
+    endif
+  -%}
+  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank or use_custom_nav %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}">
+    {%- if request.page_type == 'index' -%}
+      <h1 class="header__heading">
+    {%- endif -%}
+    <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
+      {%- liquid
+        assign logo_alt = settings.logo.alt | default: shop.name | escape
+      -%}
+      {%- if partners_scheme -%}
+        {%- liquid
+          if settings.logo != blank
+            assign white_logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio
+          else
+            assign white_logo_height = settings.logo_width | times: 0.32 | round
+          endif
+        -%}
+        <div class="header__heading-logo-wrapper">
+          <img
+            src="{{ 'logo_white.png' | file_url }}"
+            class="header__heading-logo header__heading-logo--partners-white motion-reduce"
+            alt="{{ logo_alt }}"
+            width="{{ settings.logo_width }}"
+            height="{{ white_logo_height }}"
+            loading="eager"
+            decoding="async"
+            style="width: {{ settings.logo_width }}px; max-width: 100%; height: auto;"
+          >
+          {%- if settings.logo != blank -%}
+            {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
+            {% capture sizes %}(max-width: {{ settings.logo_width | times: 2 }}px) 50vw, {{ settings.logo_width }}px{% endcapture %}
+            {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
+            {{
+              settings.logo
+              | image_url: width: 600
+              | image_tag:
+                class: 'header__heading-logo header__heading-logo--partners-default motion-reduce',
+                widths: widths,
+                height: logo_height,
+                width: settings.logo_width,
+                alt: logo_alt,
+                sizes: sizes,
+                preload: true
+            }}
+          {%- endif -%}
+        </div>
+      {%- elsif settings.logo != blank -%}
+        <div class="header__heading-logo-wrapper">
+          {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
+          {% capture sizes %}(max-width: {{ settings.logo_width | times: 2 }}px) 50vw, {{ settings.logo_width }}px{% endcapture %}
+          {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
+          {{
+            settings.logo
+            | image_url: width: 600
+            | image_tag:
+              class: 'header__heading-logo motion-reduce',
+              widths: widths,
+              height: logo_height,
+              width: settings.logo_width,
+              alt: logo_alt,
+              sizes: sizes,
+              preload: true
+          }}
+        </div>
+      {%- else -%}
+        <span class="h2">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+    {%- if request.page_type == 'index' -%}
+      </h1>
+    {%- endif -%}
+
+    <div class="header__right">
+    <div class="header__nav">
+      <div class="desktop-localization-wrapper">
+        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+          <localization-form class="small-hide medium-hide" data-prevent-hide>
+            {%- form 'localization', id: 'HeaderCountryForm', class: 'localization-form' -%}
+              <div>
+                <h2 class="visually-hidden" id="HeaderCountryLabel">{{ 'localization.country_label' | t }}</h2>
+                {%- render 'country-localization', localPosition: 'HeaderCountry' -%}
+              </div>
+            {%- endform -%}
+          </localization-form>
+        {% endif %}
+        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+          <localization-form class="small-hide medium-hide" data-prevent-hide>
+            {%- form 'localization', id: 'HeaderLanguageForm', class: 'localization-form' -%}
+              <div>
+                <h2 class="visually-hidden" id="HeaderLanguageLabel">{{ 'localization.language_label' | t }}</h2>
+                {%- render 'language-localization', localPosition: 'HeaderLanguage' -%}
+              </div>
+            {%- endform -%}
+            </localization-form>
+        {%- endif -%}
+      </div>
+      {%- if use_custom_nav -%}
+        {%- render 'header-custom-menu', menu_color_scheme: drawer_menu_color_scheme -%}
+      {%- elsif section.settings.menu != blank -%}
+        {%- if section.settings.menu_type_desktop == 'dropdown' -%}
+          {%- render 'header-dropdown-menu', menu_color_scheme: drawer_menu_color_scheme -%}
+        {%- elsif section.settings.menu_type_desktop != 'drawer' -%}
+          {%- render 'header-mega-menu', menu_color_scheme: drawer_menu_color_scheme -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}" class="header__icon header__icon--account link focus-inset" rel="nofollow">
+          {%- if section.settings.enable_customer_avatar -%}
+            <account-icon>
+              {%- if customer and customer.has_avatar? -%}{{ customer | avatar }}{%- else -%}<span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>{%- endif -%}
+            </account-icon>
+          {%- else -%}
+            <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+          {%- endif -%}
+          <span class="visually-hidden">{%- if customer -%}{{ 'customer.account_fallback' | t }}{%- else -%}{{ 'customer.log_in' | t }}{%- endif -%}</span>
+        </a>
+      {%- endif -%}
+    </div>
+    <div class="header__icons header__icons--cart-only{% if section.settings.enable_country_selector or section.settings.enable_language_selector %} header__icons--localization header-localization{% endif %}">
+      {% render 'header-search', input_id: 'Search-In-Modal' %}
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
+      {%- endfor -%}
+      <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
+        {% if cart == empty %}<span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>{% else %}<span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>{% endif %}
+        <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
+        {%- if cart != empty -%}
+          <div class="cart-count-bubble">
+            {%- if cart.item_count < 100 -%}<span aria-hidden="true">{{ cart.item_count }}</span>{%- endif -%}
+            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+          </div>
+        {%- endif -%}
+      </a>
+      {%- if section.settings.menu != blank or use_custom_nav -%}
+        {%- render 'header-drawer', menu_color_scheme: drawer_menu_color_scheme -%}
+      {%- endif -%}
+    </div>
+    </div>
+
+  </header>
+</{{ header_tag }}>
+
+{%- if template.name != 'index' -%}
+  <div class="section-header__breadcrumb color-{{ header_color_scheme }} gradient">
+    {% render 'breadcrumb' %}
+  </div>
+{%- endif -%}
+
+{%- if settings.cart_type == 'notification' -%}
+  {%- render 'cart-notification',
+    color_scheme: header_color_scheme,
+    desktop_menu_type: section.settings.menu_type_desktop
+  -%}
+{%- endif -%}
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    {% if settings.logo %}
+      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% endif %}
+    "sameAs": [
+      {{ settings.social_twitter_link | json }},
+      {{ settings.social_facebook_link | json }},
+      {{ settings.social_pinterest_link | json }},
+      {{ settings.social_instagram_link | json }},
+      {{ settings.social_linkedin_link | json }},
+      {{ settings.social_tiktok_link | json }},
+      {{ settings.social_tumblr_link | json }},
+      {{ settings.social_snapchat_link | json }},
+      {{ settings.social_youtube_link | json }},
+      {{ settings.social_vimeo_link | json }}
+    ],
+    "url": {{ request.origin | append: page.url | json }}
+  }
+</script>
+
+{%- if request.page_type == 'index' -%}
+  {% assign potential_action_target = request.origin | append: routes.search_url | append: '?q={search_term_string}' %}
+  <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ potential_action_target | json }},
+        "query-input": "required name=search_term_string"
+      },
+      "url": {{ request.origin | append: page.url | json }}
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "select",
+      "id": "logo_position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "t:sections.header.settings.logo_position.options__2.label"
+        },
+        {
+          "value": "top-center",
+          "label": "t:sections.header.settings.logo_position.options__3.label"
+        },
+        {
+          "value": "middle-left",
+          "label": "t:sections.header.settings.logo_position.options__1.label"
+        },
+        {
+          "value": "middle-center",
+          "label": "t:sections.header.settings.logo_position.options__4.label"
+        }
+      ],
+      "default": "middle-left",
+      "label": "t:sections.header.settings.logo_position.label",
+      "info": "t:sections.header.settings.logo_help.content"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:sections.header.settings.mobile_logo_position.options__1.label"
+        },
+        {
+          "value": "left",
+          "label": "t:sections.header.settings.mobile_logo_position.options__2.label"
+        }
+      ],
+      "default": "center",
+      "label": "t:sections.header.settings.mobile_logo_position.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.logo_size_header.content"
+    },
+    {
+      "type": "range",
+      "id": "desktop_logo_width",
+      "min": 40,
+      "max": 400,
+      "step": 5,
+      "default": 100,
+      "unit": "px",
+      "label": "t:sections.header.settings.desktop_logo_width.label"
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "min": 30,
+      "max": 200,
+      "step": 5,
+      "default": 80,
+      "unit": "px",
+      "label": "t:sections.header.settings.mobile_logo_width.label"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "t:sections.header.settings.menu.label",
+      "info": "t:sections.header.settings.menu.info_pill"
+    },
+    {
+      "type": "range",
+      "id": "nav_links_limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.header.settings.nav_links_limit.label",
+      "info": "t:sections.header.settings.nav_links_limit.info"
+    },
+    {
+      "type": "select",
+      "id": "menu_type_desktop",
+      "options": [
+        {
+          "value": "dropdown",
+          "label": "t:sections.header.settings.menu_type_desktop.options__1.label"
+        },
+        {
+          "value": "mega",
+          "label": "t:sections.header.settings.menu_type_desktop.options__2.label"
+        },
+        {
+          "value": "drawer",
+          "label": "t:sections.header.settings.menu_type_desktop.options__3.label"
+        }
+      ],
+      "default": "dropdown",
+      "label": "t:sections.header.settings.menu_type_desktop.label"
+    },
+    {
+      "type": "select",
+      "id": "sticky_header_type",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.header.settings.sticky_header_type.options__1.label"
+        },
+        {
+          "value": "on-scroll-up",
+          "label": "t:sections.header.settings.sticky_header_type.options__2.label"
+        },
+        {
+          "value": "always",
+          "label": "t:sections.header.settings.sticky_header_type.options__3.label"
+        },
+        {
+          "value": "reduce-logo-size",
+          "label": "t:sections.header.settings.sticky_header_type.options__4.label"
+        }
+      ],
+      "default": "always",
+      "label": "t:sections.header.settings.sticky_header_type.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "default": true,
+      "label": "t:sections.header.settings.show_line_separator.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header__1.content"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "menu_color_scheme",
+      "label": "t:sections.header.settings.menu_color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "homepage_top_color_scheme",
+      "label": "t:sections.header.settings.homepage_top_color_scheme.label",
+      "info": "t:sections.header.settings.homepage_top_color_scheme.info",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header__utilities.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "default": true,
+      "label": "t:sections.header.settings.enable_country_selector.label",
+      "info": "t:sections.header.settings.enable_country_selector.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector_mobile",
+      "default": true,
+      "label": "Show currency selector on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "t:sections.header.settings.enable_language_selector.label",
+      "info": "t:sections.header.settings.enable_language_selector.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_customer_avatar",
+      "default": true,
+      "label": "t:sections.header.settings.enable_customer_avatar.label",
+      "info": "t:sections.header.settings.enable_customer_avatar.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.spacing"
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.header.settings.margin_bottom.label",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 36,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 36,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "custom_nav_item",
+      "name": "Custom nav item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label",
+          "default": "Menu item"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link (used when no menu selected)"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Open link in new tab",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "arrow_diagonal", "label": "Diagonal arrow" }
+          ]
+        },
+        {
+          "type": "link_list",
+          "id": "submenu_menu",
+          "label": "Optional menu (dropdown / mega menu)"
+        },
+        {
+          "type": "header",
+          "content": "Mega menu columns (optional)"
+        },
+        {
+          "type": "text",
+          "id": "mega_menu_1_title",
+          "label": "Column 1 title"
+        },
+        {
+          "type": "link_list",
+          "id": "mega_menu_1",
+          "label": "Column 1 menu"
+        },
+        {
+          "type": "text",
+          "id": "mega_menu_2_title",
+          "label": "Column 2 title"
+        },
+        {
+          "type": "link_list",
+          "id": "mega_menu_2",
+          "label": "Column 2 menu"
+        },
+        {
+          "type": "text",
+          "id": "mega_menu_3_title",
+          "label": "Column 3 title"
+        },
+        {
+          "type": "link_list",
+          "id": "mega_menu_3",
+          "label": "Column 3 menu"
+        },
+        {
+          "type": "select",
+          "id": "submenu_style",
+          "label": "Menu style",
+          "default": "dropdown",
+          "options": [
+            { "value": "dropdown", "label": "Dropdown (drawer)" },
+            { "value": "mega", "label": "Mega menu" }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Desktop submenu promo block"
+        },
+        {
+          "type": "paragraph",
+          "content": "Configure up to 4 promo tiles for a 2x2 image grid."
+        },
+        {
+          "type": "image_picker",
+          "id": "submenu_promo_image",
+          "label": "Tile 1 image (legacy)"
+        },
+        {
+          "type": "text",
+          "id": "submenu_promo_heading",
+          "label": "Tile 1 title (legacy)",
+          "default": "The best restaurants, delivered to your home"
+        },
+        {
+          "type": "url",
+          "id": "submenu_promo_link",
+          "label": "Tile 1 link (legacy)"
+        },
+        {
+          "type": "header",
+          "content": "Promo tile 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "submenu_promo_1_image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "submenu_promo_1_heading",
+          "label": "Title",
+          "default": "Delivery"
+        },
+        {
+          "type": "url",
+          "id": "submenu_promo_1_link",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "Promo tile 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "submenu_promo_2_image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "submenu_promo_2_heading",
+          "label": "Title",
+          "default": "Pickup"
+        },
+        {
+          "type": "url",
+          "id": "submenu_promo_2_link",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "Promo tile 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "submenu_promo_3_image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "submenu_promo_3_heading",
+          "label": "Title",
+          "default": "Reservations"
+        },
+        {
+          "type": "url",
+          "id": "submenu_promo_3_link",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "Promo tile 4"
+        },
+        {
+          "type": "image_picker",
+          "id": "submenu_promo_4_image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "submenu_promo_4_heading",
+          "label": "Title",
+          "default": "Private chef"
+        },
+        {
+          "type": "url",
+          "id": "submenu_promo_4_link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "submenu_promo_cta_text",
+          "label": "Promo button text (legacy)",
+          "default": "View all"
+        },
+        {
+          "type": "header",
+          "content": "Mega menu layout"
+        },
+        {
+          "type": "text",
+          "id": "mega_promo_overline",
+          "label": "Label above promo tiles",
+          "info": "Shown on mobile and desktop. Short uppercase label (e.g. ORDER AND EXPERIENCES)."
+        },
+        {
+          "type": "text",
+          "id": "mega_links_overline",
+          "label": "Label above right-hand links",
+          "info": "Shown on mobile and desktop. When set, column titles below are hidden (e.g. POPULAR NOW)."
+        },
+        {
+          "type": "text",
+          "id": "mega_view_all_label",
+          "label": "Bottom link label (optional)"
+        },
+        {
+          "type": "url",
+          "id": "mega_view_all_url",
+          "label": "Bottom link URL"
+        },
+        {
+          "type": "text",
+          "id": "mega_how_it_works_label",
+          "label": "Link beside trust row (label)"
+        },
+        {
+          "type": "url",
+          "id": "mega_how_it_works_url",
+          "label": "Link beside trust row (URL)"
+        },
+        {
+          "type": "header",
+          "content": "Trust builder (mega menu, desktop only)"
+        },
+        {
+          "type": "image_picker",
+          "id": "mega_trust_avatar_1",
+          "label": "Trust avatar 1"
+        },
+        {
+          "type": "text",
+          "id": "mega_trust_avatar_1_alt",
+          "label": "Trust avatar 1 alt text"
+        },
+        {
+          "type": "image_picker",
+          "id": "mega_trust_avatar_2",
+          "label": "Trust avatar 2"
+        },
+        {
+          "type": "text",
+          "id": "mega_trust_avatar_2_alt",
+          "label": "Trust avatar 2 alt text"
+        },
+        {
+          "type": "image_picker",
+          "id": "mega_trust_avatar_3",
+          "label": "Trust avatar 3"
+        },
+        {
+          "type": "text",
+          "id": "mega_trust_avatar_3_alt",
+          "label": "Trust avatar 3 alt text"
+        },
+        {
+          "type": "text",
+          "id": "mega_trust_title",
+          "label": "Trust heading"
+        },
+        {
+          "type": "textarea",
+          "id": "mega_trust_subtitle",
+          "label": "Trust subheading"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,91 @@
+/* Tooltip component — hover + click, responsive, theme-aware */
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.tooltip__trigger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  color: rgba(var(--color-foreground), 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: color var(--duration-short, 0.1s) ease;
+}
+
+.tooltip__trigger:hover,
+.tooltip__trigger:focus-visible {
+  color: rgb(var(--color-foreground));
+  outline: none;
+}
+
+.tooltip__trigger svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+}
+
+/* Tooltip bubble */
+.tooltip__content {
+  position: absolute;
+  bottom: calc(100% + 0.8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+  padding: 0.8rem 1.2rem;
+  border-radius: var(--popup-corner-radius, var(--radius-12));
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.5;
+  width: max-content;
+  max-width: 22rem;
+  z-index: 20;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--duration-short, 0.1s) ease,
+    visibility var(--duration-short, 0.1s) ease;
+}
+
+/* Arrow pointing down */
+.tooltip__content::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0.5rem solid transparent;
+  border-top-color: rgb(var(--color-foreground));
+}
+
+/* Shown states: hover, focus-within, or JS-added data-open */
+.tooltip:hover .tooltip__content,
+.tooltip:focus-within .tooltip__content,
+.tooltip[data-open] .tooltip__content {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Mobile: anchor left to prevent viewport overflow, cap width */
+@media screen and (max-width: 749px) {
+  .tooltip__content {
+    left: 0;
+    transform: none;
+    max-width: min(22rem, calc(100vw - 3.2rem));
+  }
+
+  /* Arrow under center of trigger icon (matches .tooltip__trigger svg 1.4rem width) */
+  .tooltip__content::after {
+    left: 0.7rem;
+    transform: translateX(-50%);
+  }
+}

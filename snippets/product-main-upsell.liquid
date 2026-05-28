@@ -1,0 +1,105 @@
+{% comment %}
+  Main upsell add-on component.
+  Renders an upsell product from product.metafields.custom.main_upsell.
+  Card layout: image left, title/price/description, quantity stepper right.
+  Add to cart adds both main product and upsell (when qty > 0) with main product's delivery date.
+  Accepts: product, block, product_form_id, section_id
+{% endcomment %}
+{%- liquid
+  assign product_type_lower = product.type | downcase
+  assign show_for = block.settings.show_for | default: 'all'
+  assign date_property_name = 'main_upsell.delivery_date_property' | t | default: 'Bezorgdatum'
+  assign should_show = false
+  if show_for == 'all'
+    assign should_show = true
+  elsif show_for == 'premium' and product_type_lower == 'premium'
+    assign should_show = true
+  elsif show_for == 'market' and product_type_lower == 'market'
+    assign should_show = true
+  endif
+
+  assign upsell_ref_raw = product.metafields.custom.main_upsell
+  assign upsell_ref = upsell_ref_raw.value | default: upsell_ref_raw
+  assign upsell_intro = upsell_ref.metafields.global.menu-intro
+-%}
+{%- if should_show and upsell_ref != blank -%}
+  {%- assign upsell_variant = upsell_ref.selected_or_first_available_variant -%}
+
+  {%- if upsell_ref and upsell_ref.title and upsell_variant and upsell_variant.price -%}
+    {{ 'component-product-main-upsell.css' | asset_url | stylesheet_tag }}
+    <div class="product-main-upsell" {{ block.shopify_attributes }}
+      data-product-form-id="{{ product_form_id }}"
+      data-section-id="{{ section_id }}"
+      data-upsell-variant-id="{{ upsell_variant.id }}"
+      data-upsell-price="{{ upsell_variant.price }}"
+      data-date-property-name="{{ date_property_name }}"
+      data-currency="{{ shop.currency }}"
+      data-locale="{{ request.locale.iso_code }}"
+    >
+      <input type="hidden" name="properties[Upsell Product ID]" value="{{ upsell_ref.id }}" data-upsell-field>
+      <input type="hidden" name="properties[Upsell Product]" value="{{ upsell_ref.title }}" data-upsell-field>
+      <input type="hidden" name="properties[Upsell Quantity]" value="0" data-upsell-qty-input>
+      <input type="hidden" name="properties[Upsell Price]" value="0" data-upsell-field>
+      <div class="upsell-box">
+        <div class="upsell-box__media">
+          {%- if upsell_ref.featured_image != blank -%}
+            <img
+              src="{{ upsell_ref.featured_image | image_url: width: 120 }}"
+              alt="{{ upsell_ref.featured_image.alt | default: upsell_ref.title | escape }}"
+              class="image-cover"
+              loading="lazy"
+              width="120"
+              height="{{ 120 | divided_by: upsell_ref.featured_image.aspect_ratio | ceil }}"
+            >
+          {%- endif -%}
+        </div>
+        <div class="upsell-box__content">
+          <div class="upsell-box__info">
+            <div class="upsell-box__title-row">
+              <p class="upsell-box__title text-body-md text-body-md--semibold">{{ upsell_ref.title }}</p>
+            </div>
+            <p class="upsell-box__price text-body-md text-body-md--semibold">{{ upsell_variant.price | money }}</p>
+            {%- if upsell_intro != blank -%}
+              <div class="upsell-box__desc-wrap">
+                <p class="upsell-box__desc upsell-box__desc--truncated text-body-sm text-body-sm--regular text-secondary" id="upsellDesc-{{ section_id }}" data-upsell-description>
+                  {{ upsell_intro }}
+                </p>
+                <button type="button" class="upsell-box__read-more link link--text" data-upsell-read-more
+                  data-more="{{ 'main_upsell.read_more' | t }}"
+                  data-less="{{ 'main_upsell.read_less' | t }}"
+                  aria-expanded="false"
+                >
+                  {{ 'main_upsell.read_more' | t }}
+                </button>
+              </div>
+            {%- endif -%}
+          </div>
+          <div class="upsell-box__quantity">
+            <div class="quantity" data-upsell-qty-stepper role="group" aria-label="{{ 'products.product.quantity.label' | t }}">
+              <button
+                type="button"
+                class="quantity__button disabled"
+                name="minus"
+                data-upsell-minus
+                disabled
+                aria-label="{{ 'products.product.quantity.decrease' | t: product: upsell_ref.title | escape }}"
+              >
+                <span class="svg-wrapper">{{ 'icon-minus.svg' | inline_asset_content }}</span>
+              </button>
+              <span class="quantity__input" data-upsell-quantity data-section-id="{{ section_id }}">0</span>
+              <button
+                type="button"
+                class="quantity__button"
+                name="plus"
+                data-upsell-plus
+                aria-label="{{ 'products.product.quantity.increase' | t: product: upsell_ref.title | escape }}"
+              >
+                <span class="svg-wrapper">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+{%- endif -%}

@@ -1,0 +1,219 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+ {
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "announcement-bar-0": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to our store",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "announcement-bar-0"
+      ],
+      "disabled": true,
+      "settings": {
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "color_scheme": "scheme-3",
+        "show_line_separator": true,
+        "show_social": false,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "swish_wishlist_king_wishlist_link_block_HkdML7": {
+          "type": "shopify://apps/swish-wishlist-king/blocks/wishlist-link-block/194f5011-a43c-4b22-b12e-eaf20dc4506a",
+          "settings": {
+            "icon_color": "#000000",
+            "icon_size": 21,
+            "icon_stroke_width": 1.2,
+            "counter_style": "solid_accent_2",
+            "counter_mode": "hide_when_zero",
+            "counter_position": "bottom-end",
+            "counter_offset_vertical": 5,
+            "counter_offset_horizontal": 0,
+            "counter_size": 17,
+            "counter_font_size": 9,
+            "counter_border_width": 0
+          }
+        },
+        "custom_nav_item_GdqAzX": {
+          "type": "custom_nav_item",
+          "settings": {
+            "title": "Explore",
+            "url": "",
+            "open_in_new_tab": false,
+            "icon": "none",
+            "submenu_menu": "",
+            "mega_menu_1_title": "",
+            "mega_menu_1": "",
+            "mega_menu_2_title": "Popular now",
+            "mega_menu_2": "menus-1",
+            "mega_menu_3_title": "",
+            "mega_menu_3": "",
+            "submenu_style": "mega",
+            "submenu_promo_heading": "The best restaurants, delivered to your home",
+            "submenu_promo_link": "shopify://collections/menus",
+            "submenu_promo_1_image": "shopify://shop_images/DELIVERY.jpg",
+            "submenu_promo_1_heading": "Delivery",
+            "submenu_promo_1_link": "https://eatsous.com/en/pages/discovery-page?type=delivery",
+            "submenu_promo_2_image": "shopify://shop_images/PICKUP.jpg",
+            "submenu_promo_2_heading": "Pickup",
+            "submenu_promo_2_link": "https://eatsous.com/en/pages/discovery-page?type=pickup",
+            "submenu_promo_3_image": "shopify://shop_images/RESERVATIONS.jpg",
+            "submenu_promo_3_heading": "Reservations",
+            "submenu_promo_3_link": "https://eatsous.com/en/pages/discovery-page?type=dinein",
+            "submenu_promo_4_image": "shopify://shop_images/PRIVATE-CHEF.jpg",
+            "submenu_promo_4_heading": "Private chef",
+            "submenu_promo_4_link": "https://eatsous.com/en/pages/discovery-page?type=privatechef",
+            "submenu_promo_cta_text": "View all",
+            "mega_promo_overline": "",
+            "mega_links_overline": "",
+            "mega_view_all_label": "",
+            "mega_view_all_url": "",
+            "mega_how_it_works_label": "",
+            "mega_how_it_works_url": "",
+            "mega_trust_avatar_1": "shopify://shop_images/171-chefsinne.jpg",
+            "mega_trust_avatar_1_alt": "",
+            "mega_trust_avatar_2": "shopify://shop_images/Screenshot_2025-06-03_at_11.13.00.png",
+            "mega_trust_avatar_2_alt": "",
+            "mega_trust_avatar_3": "shopify://shop_images/Chef.jpg",
+            "mega_trust_avatar_3_alt": "",
+            "mega_trust_title": "180+ culinary experiences",
+            "mega_trust_subtitle": "Selected by chefs and food experts"
+          }
+        },
+        "custom_nav_item_3nrGLJ": {
+          "type": "custom_nav_item",
+          "settings": {
+            "title": "Partners",
+            "url": "https://eatsous.com/en/pages/culinary-partners",
+            "open_in_new_tab": false,
+            "icon": "none",
+            "submenu_menu": "",
+            "mega_menu_1_title": "",
+            "mega_menu_1": "",
+            "mega_menu_2_title": "",
+            "mega_menu_2": "",
+            "mega_menu_3_title": "",
+            "mega_menu_3": "",
+            "submenu_style": "dropdown",
+            "submenu_promo_heading": "The best restaurants, delivered to your home",
+            "submenu_promo_link": "",
+            "submenu_promo_1_heading": "Delivery",
+            "submenu_promo_1_link": "",
+            "submenu_promo_2_heading": "Pickup",
+            "submenu_promo_2_link": "",
+            "submenu_promo_3_heading": "Reservations",
+            "submenu_promo_3_link": "",
+            "submenu_promo_4_heading": "Private chef",
+            "submenu_promo_4_link": "",
+            "submenu_promo_cta_text": "View all",
+            "mega_promo_overline": "",
+            "mega_links_overline": "",
+            "mega_view_all_label": "",
+            "mega_view_all_url": "",
+            "mega_how_it_works_label": "",
+            "mega_how_it_works_url": "",
+            "mega_trust_avatar_1_alt": "",
+            "mega_trust_avatar_2_alt": "",
+            "mega_trust_avatar_3_alt": "",
+            "mega_trust_title": "",
+            "mega_trust_subtitle": ""
+          }
+        },
+        "custom_nav_item_9McAkG": {
+          "type": "custom_nav_item",
+          "settings": {
+            "title": "Get powered by SOUS",
+            "url": "https://poweredbysous.com/",
+            "open_in_new_tab": true,
+            "icon": "arrow_diagonal",
+            "submenu_menu": "",
+            "mega_menu_1_title": "",
+            "mega_menu_1": "",
+            "mega_menu_2_title": "",
+            "mega_menu_2": "",
+            "mega_menu_3_title": "",
+            "mega_menu_3": "",
+            "submenu_style": "dropdown",
+            "submenu_promo_heading": "The best restaurants, delivered to your home",
+            "submenu_promo_link": "",
+            "submenu_promo_1_heading": "Delivery",
+            "submenu_promo_1_link": "",
+            "submenu_promo_2_heading": "Pickup",
+            "submenu_promo_2_link": "",
+            "submenu_promo_3_heading": "Reservations",
+            "submenu_promo_3_link": "",
+            "submenu_promo_4_heading": "Private chef",
+            "submenu_promo_4_link": "",
+            "submenu_promo_cta_text": "View all",
+            "mega_promo_overline": "",
+            "mega_links_overline": "",
+            "mega_view_all_label": "",
+            "mega_view_all_url": "",
+            "mega_how_it_works_label": "",
+            "mega_how_it_works_url": "",
+            "mega_trust_avatar_1_alt": "",
+            "mega_trust_avatar_2_alt": "",
+            "mega_trust_avatar_3_alt": "",
+            "mega_trust_title": "",
+            "mega_trust_subtitle": ""
+          }
+        }
+      },
+      "block_order": [
+        "swish_wishlist_king_wishlist_link_block_HkdML7",
+        "custom_nav_item_GdqAzX",
+        "custom_nav_item_3nrGLJ",
+        "custom_nav_item_9McAkG"
+      ],
+      "custom_css": [
+        ".wk-counter.wk-bubble {background-color: #2f5bff; color: #ffffff;}",
+        ".wk-icon path {stroke-width: 1.6 !important;}"
+      ],
+      "settings": {
+        "logo_position": "middle-left",
+        "mobile_logo_position": "center",
+        "desktop_logo_width": 140,
+        "mobile_logo_width": 95,
+        "menu": "",
+        "nav_links_limit": 4,
+        "menu_type_desktop": "mega",
+        "sticky_header_type": "on-scroll-up",
+        "show_line_separator": false,
+        "color_scheme": "scheme-1",
+        "menu_color_scheme": "scheme-3",
+        "enable_country_selector": false,
+        "enable_country_selector_mobile": false,
+        "enable_language_selector": false,
+        "enable_customer_avatar": true,
+        "margin_bottom": 0,
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

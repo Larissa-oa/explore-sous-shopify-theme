@@ -1,0 +1,78 @@
+{% comment %}
+  Date picker for delivery/date variants.
+  Renders a readonly input + calendar popup. Only product's delivery dates are selectable; others are faded.
+  Accepts: product, option, block, product_form_id, section_id
+{% endcomment %}
+{%- liquid
+  assign product_form_id = product_form_id | default: 'product-form-' | append: section_id
+  assign date_values = option.values
+  assign available_dates = ''
+  for v in date_values
+    assign available_dates = available_dates | append: v
+    unless forloop.last
+      assign available_dates = available_dates | append: '|'
+    endunless
+  endfor
+  assign selected_val = option.selected_value
+  if selected_val == blank
+    for v in date_values
+      if v.available
+        assign selected_val = v
+        break
+      endif
+    endfor
+    if selected_val == blank
+      assign selected_val = date_values | first
+    endif
+  endif
+-%}
+<fieldset class="product-form__input product-form__quantity" data-option-position="{{ option.position }}" data-date-picker>
+  <legend class="visually-hidden">{{ option.name }}</legend>
+  <div class="product-form__option-row">
+    <span class="form__label">
+      {%- if step_number != blank -%}
+        <span class="product-form-step-badge" aria-hidden="true">{{ step_number }}</span>
+      {%- endif -%}
+      <span class="form__label-leading">
+        {{- option.name -}}
+        {%- render 'tooltip',
+          tooltip_text: block.settings.date_tooltip_text,
+          tooltip_id: 'date-' | append: section_id
+        -%}
+      </span>
+    </span>
+    <div class="quantity" data-date-picker-trigger role="button" tabindex="0">
+      <span class="quantity__button product-form__date-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      <input
+        type="text"
+        class="product-form__date-input"
+        readonly
+        value="{{ selected_val }}"
+        aria-label="{{ option.name }}"
+        aria-haspopup="dialog"
+      >
+    </div>
+  </div>
+  {% render 'calendar-popup',
+    context: 'product',
+    aria_label: option.name,
+    available_dates: available_dates
+  %}
+  <div class="product-form__date-radios" aria-hidden="true">
+    {%- for value in option.values -%}
+      <input
+        type="radio"
+        name="{{ option.name | escape }}-{{ option.position }}"
+        id="Date-{{ section_id }}-{{ option.position }}-{{ forloop.index0 }}"
+        value="{{ value | escape }}"
+        form="{{ product_form_id }}"
+        {% if value.selected or value == selected_val %}checked{% endif %}
+        {% unless value.available %}class="disabled"{% endunless %}
+        data-product-url="{{ value.product_url }}"
+        data-option-value-id="{{ value.id }}"
+      >
+    {%- endfor -%}
+  </div>
+</fieldset>

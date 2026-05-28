@@ -1,0 +1,488 @@
+{% comment %}
+  Renders a header drawer menu for mobile and desktop.
+
+  Usage:
+  {% render 'header-drawer', menu_color_scheme: section.settings.menu_color_scheme %}
+{% endcomment %}
+{%- liquid
+  assign menu_scheme = menu_color_scheme | default: section.settings.menu_color_scheme
+-%}
+
+<header-drawer
+  data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}"
+  data-accordion-submenu="true"
+>
+  <details id="Details-menu-drawer-container" class="menu-drawer-container">
+    <summary
+      class="header__icon header__icon--menu header__icon--summary link focus-inset"
+      aria-label="{{ 'sections.header.menu' | t }}"
+    >
+      <span>
+        {{- 'icon-hamburger.svg' | inline_asset_content -}}
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </span>
+    </summary>
+    <div id="menu-drawer" class="gradient menu-drawer motion-reduce color-{{ menu_scheme }}">
+      <div class="menu-drawer__inner-container">
+        <div class="menu-drawer__navigation-container">
+          <nav class="menu-drawer__navigation">
+            <div class="menu-drawer__search">
+              {%- if settings.predictive_search_enabled -%}
+                <predictive-search class="menu-drawer__search-form" data-loading-text="{{ 'accessibility.loading' | t }}">
+              {%- else -%}
+                <search-form class="menu-drawer__search-form">
+              {%- endif -%}
+              <form action="{{ routes.search_url }}" method="get" role="search" class="search menu-drawer__search-form">
+                <div class="field">
+                  <input
+                    class="search__input field__input"
+                    id="Search-In-Drawer-{{ section.id }}"
+                    type="search"
+                    name="q"
+                    value="{{ search.terms | escape }}"
+                    placeholder=" "
+                    {%- if settings.predictive_search_enabled -%}
+                      role="combobox"
+                      aria-expanded="false"
+                      aria-owns="predictive-search-results"
+                      aria-controls="predictive-search-results"
+                      aria-haspopup="listbox"
+                      aria-autocomplete="list"
+                      autocorrect="off"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                    {%- endif -%}
+                  >
+                  <label class="field__label" for="Search-In-Drawer-{{ section.id }}">{{ 'general.search.search' | t }}</label>
+                  <input type="hidden" name="options[prefix]" value="last">
+                  <input type="hidden" name="type" value="product,page,collection">
+                  <button
+                    type="reset"
+                    class="reset__button field__button{% if search.terms == blank %} hidden{% endif %}"
+                    aria-label="{{ 'general.search.reset' | t }}"
+                  >
+                    <span class="svg-wrapper">
+                      {{- 'icon-reset.svg' | inline_asset_content -}}
+                    </span>
+                  </button>
+                  <button class="search__button field__button" aria-label="{{ 'general.search.search' | t }}">
+                    <span class="svg-wrapper">
+                      {{- 'icon-search.svg' | inline_asset_content -}}
+                    </span>
+                  </button>
+                </div>
+                {%- if settings.predictive_search_enabled -%}
+                  <div class="predictive-search predictive-search--header" tabindex="-1" data-predictive-search>
+                    {%- render 'loading-spinner', class: 'predictive-search__loading-state' -%}
+                  </div>
+                  <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
+                {%- endif -%}
+              </form>
+              {%- if settings.predictive_search_enabled -%}
+                </predictive-search>
+              {%- else -%}
+                </search-form>
+              {%- endif -%}
+            </div>
+            {%- liquid
+              assign custom_nav_blocks = section.blocks | where: 'type', 'custom_nav_item'
+              assign drawer_promo_block = custom_nav_blocks | first
+              assign show_drawer_top_promo = false
+              if drawer_promo_block != blank
+                for i in (1..4)
+                  assign promo_image_key = 'submenu_promo_' | append: i | append: '_image'
+                  if drawer_promo_block.settings[promo_image_key] != blank
+                    assign show_drawer_top_promo = true
+                    break
+                  endif
+                endfor
+                if show_drawer_top_promo == false and drawer_promo_block.settings.submenu_promo_image != blank
+                  assign show_drawer_top_promo = true
+                endif
+              endif
+            -%}
+            {%- if section.settings.menu == blank and show_drawer_top_promo -%}
+              <div class="menu-drawer__top-promo">
+                {%- render 'header-menu-promo',
+                  class_prefix: 'menu-drawer',
+                  promo_block: drawer_promo_block
+                -%}
+              </div>
+            {%- endif -%}
+            <ul class="menu-drawer__menu has-submenu list-menu" role="list">
+              {%- if section.settings.menu != blank -%}
+                {%- for link in section.settings.menu.links -%}
+                  <li>
+                    {%- if link.links != blank -%}
+                      <details
+                        id="Details-menu-drawer-menu-item-{{ forloop.index }}"
+                        {% if link.handle == 'explore' %}
+                          open
+                          data-always-open="true"
+                        {% endif %}
+                      >
+                        <summary
+                          id="HeaderDrawer-{{ link.handle }}"
+                          class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.child_active %} menu-drawer__menu-item--active{% endif %}{% if link.handle == 'explore' %} menu-drawer__menu-item--always-open{% endif %}"
+                        >
+                          <span class="menu-drawer__summary-label">{{ link.title | escape }}</span>
+                          <span class="svg-wrapper">
+                            {{- 'icon-caret.svg' | inline_asset_content -}}
+                          </span>
+                        </summary>
+                        <div
+                          id="link-{{ link.handle | escape }}"
+                          class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                          tabindex="-1"
+                        >
+                          <div class="menu-drawer__inner-submenu">
+                            <button class="menu-drawer__close-button link link--text focus-inset" aria-expanded="true">
+                              <span class="svg-wrapper">
+                                {{- 'icon-arrow.svg' | inline_asset_content -}}
+                              </span>
+                              {{ link.title | escape }}
+                            </button>
+                            <ul class="menu-drawer__menu list-menu" role="list" tabindex="-1">
+                              {%- for childlink in link.links -%}
+                                <li>
+                                  {%- if childlink.links == blank -%}
+                                    <a
+                                      id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
+                                      href="{{ childlink.url }}"
+                                      class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                      {% if childlink.current %}
+                                        aria-current="page"
+                                      {% endif %}
+                                    >
+                                      {{ childlink.title | escape }}
+                                    </a>
+                                  {%- else -%}
+                                    <details id="Details-menu-drawer-{{ link.handle }}-{{ childlink.handle }}">
+                                      <summary
+                                        id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
+                                        class="menu-drawer__menu-item link link--text list-menu__item focus-inset"
+                                      >
+                                        <span class="menu-drawer__summary-label">{{ childlink.title | escape }}</span>
+                                        <span class="svg-wrapper">
+                                          {{- 'icon-caret.svg' | inline_asset_content -}}
+                                        </span>
+                                      </summary>
+                                      <div
+                                        id="childlink-{{ childlink.handle | escape }}"
+                                        class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                                      >
+                                        <button
+                                          class="menu-drawer__close-button link link--text focus-inset"
+                                          aria-expanded="true"
+                                        >
+                                          <span class="svg-wrapper">
+                                            {{- 'icon-arrow.svg' | inline_asset_content -}}
+                                          </span>
+                                          {{ childlink.title | escape }}
+                                        </button>
+                                        <ul
+                                          class="menu-drawer__menu list-menu"
+                                          role="list"
+                                          tabindex="-1"
+                                        >
+                                          {%- for grandchildlink in childlink.links -%}
+                                            <li>
+                                              <a
+                                                id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                                href="{{ grandchildlink.url }}"
+                                                class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                                {% if grandchildlink.current %}
+                                                  aria-current="page"
+                                                {% endif %}
+                                              >
+                                                {{ grandchildlink.title | escape }}
+                                              </a>
+                                            </li>
+                                          {%- endfor -%}
+                                        </ul>
+                                      </div>
+                                    </details>
+                                  {%- endif -%}
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          </div>
+                        </div>
+                      </details>
+                    {%- else -%}
+                      <a
+                        id="HeaderDrawer-{{ link.handle }}"
+                        href="{{ link.url }}"
+                        class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
+                        {% if link.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{ link.title | escape }}
+                      </a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              {%- else -%}
+                {%- for block in custom_nav_blocks -%}
+                  {%- liquid
+                    assign item_title = block.settings.title | default: ''
+                    assign item_handle = item_title | handle
+                    assign submenu_menu = block.settings.submenu_menu
+                    assign mega_1 = block.settings.mega_menu_1
+                    assign mega_2 = block.settings.mega_menu_2
+                    assign mega_3 = block.settings.mega_menu_3
+                    assign has_mega_columns = false
+                    if mega_1 != blank or mega_2 != blank or mega_3 != blank
+                      assign has_mega_columns = true
+                    endif
+                    assign has_submenu = false
+                    if submenu_menu != blank and submenu_menu.links != blank
+                      assign has_submenu = true
+                    endif
+                  -%}
+                  <li {{ block.shopify_attributes }}>
+                    {%- if has_mega_columns or has_submenu -%}
+                      <details
+                        id="Details-menu-drawer-custom-item-{{ block.id }}"
+                        {% if has_mega_columns %}
+                          open
+                          data-always-open="true"
+                        {% endif %}
+                      >
+                        <summary
+                          id="HeaderDrawerCustom-{{ item_handle }}-{{ block.id }}"
+                          class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if has_mega_columns %} menu-drawer__menu-item--always-open{% endif %}"
+                        >
+                          <span class="menu-drawer__summary-label">{{ item_title | escape }}</span>
+                          <span class="svg-wrapper">
+                            {{- 'icon-caret.svg' | inline_asset_content -}}
+                          </span>
+                        </summary>
+                        <div
+                          id="link-custom-{{ block.id }}"
+                          class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                          tabindex="-1"
+                        >
+                          <div class="menu-drawer__inner-submenu">
+                            <button class="menu-drawer__close-button link link--text focus-inset" aria-expanded="true">
+                              <span class="svg-wrapper">
+                                {{- 'icon-arrow.svg' | inline_asset_content -}}
+                              </span>
+                              {{ item_title | escape }}
+                            </button>
+                            {%- if has_mega_columns -%}
+                              <div class="menu-drawer__columns" role="list" tabindex="-1">
+                                {%- for i in (1..3) -%}
+                                  {%- liquid
+                                    assign menu_key = 'mega_menu_' | append: i
+                                    assign title_key = 'mega_menu_' | append: i | append: '_title'
+                                    assign col_menu = block.settings[menu_key]
+                                    assign col_title = block.settings[title_key]
+                                  -%}
+                                  {%- if col_menu != blank -%}
+                                    <div class="menu-drawer__column" role="listitem">
+                                      {%- if col_title != blank -%}
+                                        <p class="menu-drawer__column-title">{{ col_title | escape }}</p>
+                                      {%- endif -%}
+                                      <ul class="menu-drawer__menu list-menu" role="list">
+                                        {%- for link in col_menu.links -%}
+                                          {%- liquid
+                                            assign collection_image = blank
+                                            assign collection_excerpt = blank
+                                            if link.type == 'collection_link' and link.object
+                                              assign collection_image = link.object.image | default: link.object.featured_image
+                                              if link.object.description != blank
+                                                assign collection_excerpt = link.object.description | strip_html | truncatewords: 7
+                                              endif
+                                            endif
+                                          -%}
+                                          <li>
+                                            <a
+                                              id="HeaderDrawerCustom-{{ item_handle }}-{{ block.id }}-col{{ i }}-{{ link.handle }}"
+                                              href="{{ link.url }}"
+                                              class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}{% if collection_image != blank %} menu-drawer__menu-item--collection{% endif %}"
+                                              {% if link.current %}
+                                                aria-current="page"
+                                              {% endif %}
+                                            >
+                                              {%- if collection_image != blank -%}
+                                                {{
+                                                  collection_image
+                                                  | image_url: width: 160, height: 160, crop: 'center'
+                                                  | image_tag:
+                                                    class: 'menu-drawer__collection-link-image',
+                                                    loading: 'lazy',
+                                                    widths: '80,120,160',
+                                                    sizes: '96px',
+                                                    alt: link.title
+                                                }}
+                                                <span class="menu-drawer__collection-link-content">
+                                                  <span class="menu-drawer__collection-link-title">{{ link.title | escape }}</span>
+                                                  {%- if collection_excerpt != blank -%}
+                                                    <span class="menu-drawer__collection-link-meta">{{ collection_excerpt }}</span>
+                                                  {%- endif -%}
+                                                </span>
+                                                <span class="menu-drawer__collection-link-caret" aria-hidden="true">
+                                                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                                                </span>
+                                              {%- else -%}
+                                                {{ link.title | escape }}
+                                              {%- endif -%}
+                                            </a>
+                                          </li>
+                                        {%- endfor -%}
+                                      </ul>
+                                    </div>
+                                  {%- endif -%}
+                                {%- endfor -%}
+                              </div>
+                            {%- else -%}
+                              <ul class="menu-drawer__menu list-menu" role="list" tabindex="-1">
+                                {%- for childlink in submenu_menu.links -%}
+                                  <li>
+                                    {%- if childlink.links == blank -%}
+                                      <a
+                                        id="HeaderDrawerCustom-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}"
+                                        href="{{ childlink.url }}"
+                                        class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                        {% if childlink.current %}
+                                          aria-current="page"
+                                        {% endif %}
+                                      >
+                                        {{ childlink.title | escape }}
+                                      </a>
+                                    {%- else -%}
+                                      <details id="Details-menu-drawer-custom-{{ block.id }}-{{ childlink.handle }}">
+                                        <summary
+                                          id="HeaderDrawerCustom-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}"
+                                          class="menu-drawer__menu-item link link--text list-menu__item focus-inset"
+                                        >
+                                          <span class="menu-drawer__summary-label">{{ childlink.title | escape }}</span>
+                                          <span class="svg-wrapper">
+                                            {{- 'icon-caret.svg' | inline_asset_content -}}
+                                          </span>
+                                        </summary>
+                                        <div
+                                          id="childlink-custom-{{ block.id }}-{{ childlink.handle | escape }}"
+                                          class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                                        >
+                                          <button
+                                            class="menu-drawer__close-button link link--text focus-inset"
+                                            aria-expanded="true"
+                                          >
+                                            <span class="svg-wrapper">
+                                              {{- 'icon-arrow.svg' | inline_asset_content -}}
+                                            </span>
+                                            {{ childlink.title | escape }}
+                                          </button>
+                                          <ul class="menu-drawer__menu list-menu" role="list" tabindex="-1">
+                                            {%- for grandchildlink in childlink.links -%}
+                                              <li>
+                                                <a
+                                                  id="HeaderDrawerCustom-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                                  href="{{ grandchildlink.url }}"
+                                                  class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                                  {% if grandchildlink.current %}
+                                                    aria-current="page"
+                                                  {% endif %}
+                                                >
+                                                  {{ grandchildlink.title | escape }}
+                                                </a>
+                                              </li>
+                                            {%- endfor -%}
+                                          </ul>
+                                        </div>
+                                      </details>
+                                    {%- endif -%}
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            {%- endif -%}
+                          </div>
+                        </div>
+                      </details>
+                    {%- else -%}
+                      <a
+                        id="HeaderDrawerCustom-{{ item_handle }}-{{ block.id }}"
+                        href="{{ block.settings.url | default: '#' }}"
+                        class="menu-drawer__menu-item list-menu__item link link--text focus-inset"
+                        {%- if block.settings.open_in_new_tab -%}
+                          target="_blank" rel="noopener noreferrer"
+                        {%- endif -%}
+                      >
+                        {{ item_title | escape }}
+                      </a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              {%- endif -%}
+            </ul>
+          </nav>
+          <div class="menu-drawer__utility-links">
+            {%- if shop.customer_accounts_enabled -%}
+              <a
+                href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+                class="menu-drawer__account link focus-inset h5 medium-hide large-up-hide"
+                rel="nofollow"
+              >
+                {%- if section.settings.enable_customer_avatar -%}
+                  <account-icon>
+                    {%- if customer and customer.has_avatar? -%}
+                      {{ customer | avatar }}
+                    {%- else -%}
+                      <span class="svg-wrapper">
+                        {{- 'icon-account.svg' | inline_asset_content -}}
+                      </span>
+                    {%- endif -%}
+                  </account-icon>
+                {%- else -%}
+                  <span class="svg-wrapper">
+                    {{- 'icon-account.svg' | inline_asset_content -}}
+                  </span>
+                {%- endif -%}
+                {%- liquid
+                  if customer
+                    echo 'customer.account_fallback' | t
+                  else
+                    echo 'customer.log_in' | t
+                  endif
+                -%}
+              </a>
+            {%- endif -%}
+            {%- if localization.available_countries or localization.available_languages -%}
+              <div class="menu-drawer__localization header-localization">
+                {%- if section.settings.enable_country_selector and section.settings.enable_country_selector_mobile and localization.available_countries and localization.available_countries.size > 1 -%}
+                  <localization-form>
+                    {%- form 'localization', id: 'HeaderCountryMobileForm', class: 'localization-form' -%}
+                      <div>
+                        <h2 class="visually-hidden" id="HeaderCountryMobileLabel">
+                          {{ 'localization.country_label' | t }}
+                        </h2>
+                        {%- render 'country-localization', localPosition: 'HeaderCountryMobile' -%}
+                      </div>
+                    {%- endform -%}
+                  </localization-form>
+                {% endif %}
+
+                {%- if section.settings.enable_language_selector and localization.available_languages and localization.available_languages.size > 1 -%}
+                  <localization-form>
+                    {%- form 'localization', id: 'HeaderLanguageMobileForm', class: 'localization-form' -%}
+                      <div>
+                        <h2 class="visually-hidden" id="HeaderLanguageMobileLabel">
+                          {{ 'localization.language_label' | t }}
+                        </h2>
+                        {%- render 'language-localization', localPosition: 'HeaderLanguageMobile' -%}
+                      </div>
+                    {%- endform -%}
+                  </localization-form>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+</header-drawer>

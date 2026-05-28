@@ -1,0 +1,126 @@
+.list-menu--right {
+  right: 0;
+}
+
+.list-menu--disclosure {
+  position: absolute;
+  min-width: 100%;
+  width: 20rem;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  z-index: 11;
+}
+
+.header__inline-menu .list-menu--disclosure {
+  border: 0;
+}
+
+.header__inline-menu .header__submenu.global-settings-popup {
+  border-width: 0;
+  box-shadow: none;
+}
+
+.header__inline-menu .mega-menu__content.global-settings-popup {
+  border-width: 0;
+}
+
+.section-header .header-wrapper--border-bottom {
+  border-bottom: 0;
+}
+
+.list-menu--disclosure-custom {
+  width: min(90rem, calc(100vw - 6rem));
+  padding: var(--space-24);
+}
+
+.list-menu__disclosure-layout {
+  display: grid;
+  grid-template-columns: minmax(52rem, 58rem) 1fr;
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.list-menu__promo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+
+.list-menu__promo-item {
+  position: relative;
+  display: block;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(var(--color-foreground), 0.06);
+  color: rgb(var(--color-background));
+  text-decoration: none;
+}
+
+.list-menu__promo-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list-menu__promo-heading {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  max-width: 20ch;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.list-menu__promo-heading-wrap {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--space-12);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #000;
+  text-shadow: none;
+}
+
+.list-menu__promo-heading-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  display: inline-flex;
+}
+
+.list-menu__promo-heading-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.list-menu__disclosure-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(15rem, 1fr));
+  gap: 0 var(--space-12);
+}
+
+.list-menu--disclosure:focus {
+  outline: none;
+}
+
+.list-menu__item--active {
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+.list-menu__item--active:hover {
+  text-decoration-thickness: 0.2rem;
+}
+
+.list-menu--disclosure.localization-selector {
+  max-height: 18rem;
+  overflow: auto;
+  width: 10rem;
+  padding: var(--space-8);
+}

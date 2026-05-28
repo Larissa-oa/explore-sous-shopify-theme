@@ -1,0 +1,293 @@
+/**
+ * Centered modal system — shared layout, padding, backdrop, and max dimensions.
+ * Not used by: cart-drawer, menu-drawer / header-drawer, pickup-availability-drawer (side panel).
+ *
+ * Tokens live in base.css :root (--modal-host-padding, --modal-content-max-width, etc.).
+ *
+ * Patterns:
+ * - modal-dialog: add classes `ui-modal` + `product-popup-modal` (or `modal-video` for collage).
+ * - Native <dialog>: class `ui-modal-native` (+ optional section-specific BEM).
+ * - Div overlay (e.g. fillout): `ui-modal-overlay` on host; `ui-modal__surface` on panel.
+ *
+ * Mobile bottom sheet (matches experience-form--mobile-open radius / full width):
+ * - Cross-sell: modal-dialog.product-cross-sell-modal
+ * - Sample menu: dialog.experience-menu-modal.ui-modal-native
+ */
+
+:root {
+  --ui-modal-mobile-sheet-radius: 1.8rem;
+  --ui-modal-mobile-sheet-max-height: min(95vh, 95dvh);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Host — custom element modal-dialog                                         */
+/* -------------------------------------------------------------------------- */
+
+modal-dialog.product-popup-modal,
+modal-dialog.ui-modal,
+modal-dialog.modal-video {
+  box-sizing: border-box;
+  opacity: 0;
+  position: fixed;
+  visibility: hidden;
+  z-index: -1;
+  margin: 0;
+  inset: 0;
+  overflow: auto;
+  width: 100%;
+  height: 100%;
+  padding: var(--modal-host-padding);
+  background: rgba(var(--color-foreground), var(--modal-backdrop-opacity));
+  -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+  backdrop-filter: blur(var(--overlay-backdrop-blur));
+}
+
+modal-dialog.product-popup-modal[open],
+modal-dialog.ui-modal[open],
+modal-dialog.modal-video[open] {
+  opacity: 1;
+  visibility: visible;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Surface — card / panel                                                     */
+/* -------------------------------------------------------------------------- */
+
+.product-popup-modal__content,
+.ui-modal__surface,
+.modal-video__content {
+  position: relative;
+  box-sizing: border-box;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: 0 auto;
+  width: min(var(--modal-content-max-width), calc(100% - var(--space-16)));
+  max-height: var(--modal-content-max-height);
+  height: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--modal-content-radius);
+  background-color: rgb(var(--color-background));
+  border-color: rgba(var(--color-foreground), var(--popup-border-opacity));
+  border-style: solid;
+  border-width: var(--popup-border-width);
+  box-shadow: var(--popup-shadow-horizontal-offset) var(--popup-shadow-vertical-offset) var(--popup-shadow-blur-radius)
+    rgba(var(--color-shadow), var(--popup-shadow-opacity));
+  padding: 0;
+}
+
+.product-popup-modal__content.focused,
+.ui-modal__surface.focused {
+  box-shadow: 0 0 0 0.3rem rgb(var(--color-background)), 0 0 0.5rem 0.4rem rgba(var(--color-foreground), 0.3),
+    var(--popup-shadow-horizontal-offset) var(--popup-shadow-vertical-offset) var(--popup-shadow-blur-radius)
+      rgba(var(--color-shadow), var(--popup-shadow-opacity));
+}
+
+.product-popup-modal__content:focus-visible,
+.ui-modal__surface:focus-visible {
+  box-shadow: 0 0 0 0.3rem rgb(var(--color-background)), 0 0 0.5rem 0.4rem rgba(var(--color-foreground), 0.3),
+    var(--popup-shadow-horizontal-offset) var(--popup-shadow-vertical-offset) var(--popup-shadow-blur-radius)
+      rgba(var(--color-shadow), var(--popup-shadow-opacity));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scrollable body                                                            */
+/* -------------------------------------------------------------------------- */
+
+.product-popup-modal__content-info,
+.ui-modal__body,
+.modal-video__content-info {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: calc(var(--modal-content-inner-padding-block) + var(--space-40))
+    var(--modal-content-inner-padding-inline) var(--modal-content-inner-padding-block);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Close — default (absolute on surface)                                      */
+/* -------------------------------------------------------------------------- */
+
+.product-popup-modal__toggle,
+.ui-modal__close {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  z-index: 2;
+  flex-shrink: 0;
+  background-color: rgb(var(--color-background));
+  border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  border-radius: 50%;
+  color: rgba(var(--color-foreground), 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: var(--space-12);
+  width: 4rem;
+  margin: 0;
+}
+
+.modal-video__toggle {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  z-index: 2;
+  flex-shrink: 0;
+  background-color: rgb(var(--color-background));
+  border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  border-radius: 50%;
+  color: rgba(var(--color-foreground), 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: var(--space-12);
+  width: 4rem;
+  margin: 0;
+}
+
+.product-popup-modal__toggle:hover,
+.ui-modal__close:hover,
+.modal-video__toggle:hover {
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.product-popup-modal__toggle .icon,
+.modal-video__toggle .icon {
+  height: auto;
+  margin: 0;
+  width: 2.2rem;
+}
+
+@media screen and (min-width: 750px) {
+  modal-dialog.product-popup-modal,
+  modal-dialog.ui-modal,
+  modal-dialog.modal-video {
+    padding: var(--space-24);
+  }
+
+  .product-popup-modal__content,
+  .ui-modal__surface,
+  .modal-video__content {
+    width: min(var(--modal-content-max-width), calc(100% - var(--space-32)));
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Native <dialog> (e.g. experience sample menu)                              */
+/* -------------------------------------------------------------------------- */
+/*
+ * Never set display:flex on dialog without [open] — it overrides UA display:none
+ * and keeps the dialog visible on the page before showModal().
+ */
+
+dialog.ui-modal-native {
+  box-sizing: border-box;
+}
+
+dialog.ui-modal-native:not([open]) {
+  display: none;
+}
+
+dialog.ui-modal-native[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--modal-content-max-height);
+  width: min(var(--modal-content-max-width), calc(100vw - 2 * var(--modal-host-padding)));
+  max-width: calc(100vw - 2 * var(--modal-host-padding));
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--modal-content-radius);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  overflow: hidden;
+  box-shadow: var(--popup-shadow-horizontal-offset) var(--popup-shadow-vertical-offset) var(--popup-shadow-blur-radius)
+    rgba(var(--color-shadow), var(--popup-shadow-opacity));
+}
+
+dialog.ui-modal-native::backdrop {
+  background: rgba(var(--color-foreground), var(--modal-backdrop-opacity));
+  -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+  backdrop-filter: blur(var(--overlay-backdrop-blur));
+}
+
+@media screen and (min-width: 750px) {
+  dialog.ui-modal-native[open] {
+    width: min(var(--modal-content-max-width), calc(100% - var(--space-32)));
+    max-width: min(var(--modal-content-max-width), calc(100% - var(--space-32)));
+  }
+}
+
+/* Mobile bottom sheet — sample menu (native dialog) */
+@media screen and (max-width: 749px) {
+  dialog.experience-menu-modal.ui-modal-native[open] {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: var(--ui-modal-mobile-sheet-max-height);
+    border-radius: var(--ui-modal-mobile-sheet-radius) var(--ui-modal-mobile-sheet-radius) 0 0;
+  }
+}
+
+/* Mobile bottom sheet — cross-sell (modal-dialog) */
+@media screen and (max-width: 749px) {
+  modal-dialog.product-cross-sell-modal.product-popup-modal[open] {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .product-cross-sell-modal .product-popup-modal__content {
+    width: 100%;
+    max-width: 100%;
+    margin-top: auto;
+    margin-bottom: 0;
+    max-height: var(--ui-modal-mobile-sheet-max-height);
+    border-radius: var(--ui-modal-mobile-sheet-radius) var(--ui-modal-mobile-sheet-radius) 0 0;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Div-based overlay (iframe / custom open state)                             */
+/* -------------------------------------------------------------------------- */
+
+.ui-modal-overlay {
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  position: fixed;
+  z-index: -1;
+  margin: 0;
+  inset: 0;
+  overflow: auto;
+  width: 100%;
+  height: 100%;
+  padding: var(--modal-host-padding);
+  background: rgba(var(--color-foreground), var(--modal-backdrop-opacity));
+  -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+  backdrop-filter: blur(var(--overlay-backdrop-blur));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-modal-overlay.is-open,
+.ui-modal-overlay.experience-modal--open {
+  opacity: 1;
+  visibility: visible;
+  z-index: 101;
+}

@@ -1,0 +1,338 @@
+.merchant-section {
+  display: block;
+}
+
+/*
+  base.css sets .grid--peek .grid__item { min-width: 35% }, which caps how narrow slides get and hides peek.
+  Merchant section drives --slider-peek-inset from section settings; let width calcs win.
+*/
+@media screen and (max-width: 749px) {
+  .merchant-section .grid--peek .grid__item {
+    min-width: 0;
+  }
+}
+
+/* Carousels: flush to viewport right (undo .page-width padding); zero desktop slider end spacer */
+.merchant-section .merchant-section__slider {
+  --desktop-margin-right-last-item: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .merchant-section .merchant-section__group .merchant-section__slider {
+    width: calc(100% + 1.5rem);
+    max-width: none;
+    margin-right: -1.5rem;
+    box-sizing: border-box;
+  }
+
+  .merchant-section__group--experiences .merchant-section__slider--experiences {
+    width: calc(100% + 1.5rem);
+    max-width: none;
+    margin-right: -1.5rem;
+    margin-left: 0;
+    box-sizing: border-box;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section .merchant-section__group:not(.merchant-section__group--experiences) .merchant-section__slider {
+    width: calc(100% + 5rem);
+    max-width: none;
+    margin-right: -5rem;
+    box-sizing: border-box;
+  }
+
+  .merchant-section__group--experiences .merchant-section__slider--experiences {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+  }
+}
+
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .merchant-section .merchant-section__slider .slider--tablet:after {
+    content: none;
+    display: none;
+    padding: 0;
+    width: 0;
+    margin: 0;
+  }
+}
+
+.merchant-section__top {
+  display: grid;
+  gap: var(--space-24);
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__top {
+    gap: var(--space-32);
+  }
+}
+
+/* Location map: break out of page inset like product groups, inner block uses custom max-width */
+.merchant-section__location {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  box-sizing: border-box;
+}
+
+.merchant-section__groups {
+  margin-top: var(--space-40);
+  display: grid;
+  gap: var(--space-32);
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__groups {
+    margin-top: var(--space-48);
+    gap: var(--space-40);
+  }
+}
+
+.merchant-section__group {
+  /* Full-viewport background band; inner .page-width keeps headings and grids aligned */
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  box-sizing: border-box;
+  padding-top: var(--space-32);
+  padding-bottom: var(--space-32);
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__group {
+    padding-top: var(--space-48);
+    padding-bottom: var(--space-48);
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .merchant-section__group {
+    padding-top: var(--space-64);
+    padding-bottom: var(--space-64);
+  }
+}
+
+.merchant-section__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-bottom: var(--space-24);
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__heading {
+    margin-bottom: var(--space-32);
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .merchant-section__heading {
+    margin-bottom: var(--space-40);
+  }
+}
+
+.merchant-section__title-wrap {
+  min-width: 0;
+}
+
+.merchant-section__title {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+}
+
+.merchant-section__description {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-body);
+  color: rgba(var(--color-foreground), var(--opacity-text-muted));
+  line-height: var(--line-height-body);
+}
+
+.merchant-section__view-all {
+  white-space: nowrap;
+  font-size: var(--font-size-small);
+}
+
+.merchant-section__slider.slider-component-desktop {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/*
+  Mobile-only slider: controls stay in the DOM for tablet/phone. On desktop the grid is not a carousel,
+  so hide arrows/dots. (If controls were moved into the heading via data-slider-controls-target, they would
+  ignore component-slider.css’s sibling rule — desktop-only headings avoid that; this covers edge cases.)
+*/
+@media screen and (min-width: 990px) {
+  .merchant-section__slider:not(:has(ul.slider--desktop)) .slider-buttons {
+    display: none !important;
+  }
+}
+
+/* Bookable Experiences — centered header + footer link; inset slider so two cards read large with side air (mock) */
+.merchant-section__experiences-header {
+  text-align: center;
+  margin-bottom: var(--space-32);
+  max-width: 52rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__experiences-header {
+    margin-bottom: var(--space-40);
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .merchant-section__experiences-header {
+    margin-bottom: var(--space-48);
+  }
+}
+
+.merchant-section__title--experiences {
+  font-size: clamp(var(--font-size-h4), 2.4vw, var(--font-size-h2));
+}
+
+.merchant-section__description--experiences {
+  margin: var(--space-8) 0 0;
+}
+
+.merchant-section__experiences-view-all {
+  margin: var(--space-32) 0 0;
+  text-align: center;
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__experiences-view-all {
+    margin-top: var(--space-40);
+  }
+}
+
+.merchant-section__view-all--experiences {
+  white-space: normal;
+  color: rgba(var(--color-foreground), 0.55);
+}
+
+.merchant-section__grid {
+  margin: 0;
+}
+
+@media screen and (min-width: 990px) {
+  .merchant-section__grid.slider--desktop.slider--contained-grid {
+    scroll-padding-left: 0;
+    margin-left: 0;
+    margin-right: 0;
+    gap: 0 var(--grid-desktop-horizontal-spacing);
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid:after {
+    display: none;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid .slider__slide {
+    margin-left: 0 !important;
+    scroll-margin-left: 0;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid.grid--6-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 5) / 6) !important;
+    max-width: none;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid.grid--5-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 4) / 5) !important;
+    max-width: none;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid.grid--4-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 3) / 4) !important;
+    max-width: none;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid.grid--3-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 2) / 3) !important;
+    max-width: none;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid.grid--2-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing)) / 2) !important;
+    max-width: none;
+  }
+
+  .merchant-section__grid.slider--desktop.slider--contained-grid.grid--1-col-desktop .grid__item {
+    width: 100% !important;
+    max-width: none;
+  }
+}
+
+.merchant-section__group .slider-buttons {
+  margin-top: var(--space-16);
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-section__group .slider-buttons {
+    margin-top: var(--space-24);
+  }
+}
+
+/* Bookable Experiences: fluid columns from theme grid; no fixed card width */
+.merchant-section__grid--experience .grid__item {
+  min-width: 0;
+}
+
+/* Desktop static grid: centre cards when there are fewer products than columns (1 of 3, 2 of 3, etc.) */
+@media screen and (min-width: 990px) {
+  .merchant-section__grid--experience:not(.slider--desktop) {
+    justify-content: center;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  /*
+    Experience carousel: one full card + hint of next. Overrides section --slider-peek-inset for this grid only
+    so the active card stays large; theme default (72px) was tuned for product grids, not single-column cards.
+  */
+  .merchant-section .merchant-section__grid--experience.slider.slider--tablet.grid--peek {
+    --slider-peek-inset: clamp(1.5rem, 5vw, 2.75rem);
+  }
+
+  .merchant-section__grid--experience {
+    row-gap: var(--space-16);
+  }
+
+  .merchant-section__groups {
+    margin-top: var(--space-40);
+    gap: var(--space-32);
+  }
+
+  .merchant-section__group {
+    padding-top: var(--space-32);
+    padding-bottom: var(--space-32);
+  }
+
+  .merchant-section__experiences-header {
+    margin-bottom: var(--space-32);
+  }
+
+  .merchant-section__heading {
+    margin-bottom: var(--space-24);
+  }
+
+  .merchant-section__title {
+    font-size: var(--font-size-h1-product);
+  }
+
+  .merchant-section__title.merchant-section__title--experiences {
+    font-size: clamp(var(--font-size-h4), 5vw, var(--font-size-h2));
+  }
+}

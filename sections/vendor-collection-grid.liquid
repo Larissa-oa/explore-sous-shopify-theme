@@ -1,0 +1,243 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+{{ 'section-discovery.css' | asset_url | stylesheet_tag }}
+{{ 'section-discovery-header.css' | asset_url | stylesheet_tag }}
+{{ 'component-discovery-filter-form.css' | asset_url | stylesheet_tag }}
+{{ 'section-vendor-collection-grid.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_id = 'VendorGrid-' | append: section.id
+  assign handles_joined = ''
+  for slot in (1..3)
+    assign col_key = 'collections_' | append: slot
+    for collection_ref in section.settings[col_key]
+      if collection_ref != blank
+        assign handles_joined = handles_joined | append: collection_ref.handle | append: '|'
+      endif
+    endfor
+  endfor
+  assign selected_handles = handles_joined | split: '|'
+  assign pad_bottom_mobile = section.settings.padding_bottom | times: 0.75 | round: 0
+-%}
+
+<section
+  id="{{ section_id }}"
+  class="color-{{ section.settings.color_scheme }} gradient vendor-grid discovery"
+  data-vendor-grid-section
+  data-items-per-page="{{ section.settings.items_per_page | default: 24 }}"
+  data-i18n-pagination-prev="{{ 'general.pagination.previous' | t | escape }}"
+  data-i18n-pagination-next="{{ 'general.pagination.next' | t | escape }}"
+  style="--vendor-grid-margin-top: {{ section.settings.margin_top }}px; --vendor-grid-pad-bottom-mobile: {{ pad_bottom_mobile }}px; --vendor-grid-pad-bottom: {{ section.settings.padding_bottom }}px; --vendor-grid-columns: {{ section.settings.columns_desktop }}; --vendor-grid-columns-mobile: {{ section.settings.columns_mobile }};"
+>
+  <div class="vendor-grid__inner page-width">
+    <div class="vendor-grid__toolbar">
+      <div class="vendor-grid__chips">
+        <button class="vendor-grid__chip discovery__header-chip discovery__header-filter-btn discovery__header-filter-btn--secondary" type="button" data-filter-chip="cuisine" aria-expanded="false">
+          <span class="discovery__header-filter-label">{{ section.settings.cuisine_label }}</span>
+          <span class="discovery__header-filter-count" data-chip-count="cuisine" hidden></span>
+        </button>
+
+        <button class="vendor-grid__chip discovery__header-chip discovery__header-filter-btn discovery__header-filter-btn--more" type="button" data-filter-chip="more" aria-expanded="false">
+          <span class="discovery__header-filter-icon" aria-hidden="true">{{ 'icon-filter.svg' | inline_asset_content }}</span>
+          <span class="discovery__header-filter-label">{{ section.settings.more_filters_label }}</span>
+          <span class="discovery__header-filter-count" data-chip-count="more" hidden></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="vendor-grid__filters-backdrop" data-filters-backdrop></div>
+
+    <div class="vendor-grid__popover vendor-grid__popover--filters-root" data-popover="more">
+      <div
+        class="vendor-grid__popover-panel discovery__filters-sidebar"
+        role="dialog"
+        aria-modal="true"
+        aria-label="{{ section.settings.more_filters_label }}"
+      >
+        <div class="discovery__filters-sidebar-inner">
+          <div class="discovery__filters-sidebar-head">
+            <h3 class="discovery__filters-sidebar-title">{{ section.settings.more_modal_title }}</h3>
+            <button type="button" class="discovery__filters-sidebar-close" data-modal-close aria-label="{{ 'accessibility.close' | t }}">
+              {{ 'icon-close.svg' | inline_asset_content }}
+            </button>
+          </div>
+          <form class="discovery__filter-form" data-filters-form="more">
+            <div class="discovery__filter-groups">
+              {% render 'discovery-vendor-collection-filters',
+                ui: 'vendor_grid',
+                part: 'price_michelin',
+                michelin_star_image: section.settings.michelin_star_image,
+                price_label: section.settings.price_filter_label,
+                michelin_label: section.settings.michelin_filter_label
+              %}
+            </div>
+            <div class="discovery__filter-footer">
+              <button type="button" class="discovery__filter-clear" data-filters-clear="more">{{ 'discovery.clear_filters' | t }}</button>
+              <button type="button" class="discovery__filter-apply button button--primary" data-filters-apply="more">{{ 'discovery.apply_filters' | t }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="vendor-grid__panel">
+      <div class="vendor-grid__summary">
+        <div class="vendor-grid__search-wrap">
+          <div class="field vendor-grid__search-field">
+            <span class="vendor-grid__search-field-icon" aria-hidden="true">
+              <span class="svg-wrapper">{{ 'icon-search.svg' | inline_asset_content }}</span>
+            </span>
+            <input
+              id="VendorSearch-{{ section.id }}"
+              class="field__input vendor-grid__search-input"
+              type="search"
+              name="vendor-search"
+              placeholder="{{ section.settings.search_placeholder }}"
+              autocomplete="off"
+              data-filter-search
+            >
+            <label class="visually-hidden" for="VendorSearch-{{ section.id }}">{{ section.settings.search_placeholder }}</label>
+          </div>
+        </div>
+        <div class="vendor-grid__head discovery__panel-bar">
+          <h2 class="vendor-grid__title discovery__panel-title">{{ section.settings.heading }}</h2>
+        </div>
+        <p class="vendor-grid__count" data-filter-count-text>0 vendors</p>
+      </div>
+
+      <div class="vendor-grid__popover" data-popover="cuisine">
+        <div
+          class="vendor-grid__popover-panel discovery__filters-sidebar"
+          role="dialog"
+          aria-modal="true"
+          aria-label="{{ section.settings.cuisine_label }}"
+        >
+          <div class="discovery__filters-sidebar-inner">
+            <div class="discovery__filters-sidebar-head">
+              <h3 class="discovery__filters-sidebar-title">{{ section.settings.cuisine_modal_title }}</h3>
+              <button type="button" class="discovery__filters-sidebar-close" data-modal-close aria-label="{{ 'accessibility.close' | t }}">
+                {{ 'icon-close.svg' | inline_asset_content }}
+              </button>
+            </div>
+            <form class="discovery__filter-form" data-filters-form="cuisine">
+              <div class="discovery__filter-groups">
+                {% render 'discovery-vendor-collection-filters', ui: 'vendor_grid', part: 'cuisine' %}
+              </div>
+              <div class="discovery__filter-footer">
+                <button type="button" class="discovery__filter-clear" data-filters-clear="cuisine">{{ 'discovery.clear_filters' | t }}</button>
+                <button type="button" class="discovery__filter-apply button button--primary" data-filters-apply="cuisine">{{ 'discovery.apply_filters' | t }}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <ul class="vendor-grid__grid" data-vendor-grid>
+        {%- for handle in selected_handles -%}
+          {%- if handle != blank -%}
+            {%- assign source_collection = collections[handle] -%}
+            {%- if source_collection != blank -%}
+              {%- assign cuisine_values = source_collection.metafields.custom.filters.value | join: '|' | downcase -%}
+              {%- assign price_values = source_collection.metafields.custom.price.value | join: '|' -%}
+              {%- assign michelin_values = source_collection.metafields.custom.michelin.value | join: '|' -%}
+              <li
+                class="vendor-grid__item"
+                data-vendor-item
+                data-title="{{ source_collection.title | downcase | escape }}"
+                data-cuisine="{{ cuisine_values | escape }}"
+                data-price="{{ price_values | escape }}"
+                data-michelin="{{ michelin_values | escape }}"
+              >
+                {% render 'card-collection',
+                  card_collection: source_collection,
+                  media_aspect_ratio: section.settings.media_aspect_ratio,
+                  columns: section.settings.columns_desktop,
+                  card_style: section.settings.card_style,
+                  card_color_scheme: section.settings.color_scheme,
+                  show_secondary_image: section.settings.show_secondary_image,
+                  hide_description: true,
+                  wrapper_class: 'product-card-wrapper'
+                %}
+              </li>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      <p class="vendor-grid__empty" data-vendor-empty hidden>{{ section.settings.empty_text }}</p>
+      <div class="vendor-grid__pagination pagination-wrapper" data-vendor-pagination>
+        <nav class="pagination" role="navigation" aria-label="{{ 'general.pagination.label' | t }}">
+          <ul class="pagination__list list-unstyled" role="list" data-pagination-list></ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <template data-vendor-grid-caret>
+    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+  </template>
+</section>
+
+<script src="{{ 'vendor-collection-grid.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Vendor collection grid",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "All vendors" },
+    { "type": "text", "id": "cuisine_label", "label": "Cuisine chip label", "default": "Cuisine" },
+    { "type": "text", "id": "cuisine_modal_title", "label": "Cuisine modal title", "default": "Cuisine" },
+    { "type": "text", "id": "more_filters_label", "label": "More filters chip label", "default": "More filters" },
+    { "type": "text", "id": "more_modal_title", "label": "More filters modal title", "default": "More filters" },
+    { "type": "text", "id": "price_filter_label", "label": "Price filter title", "default": "Price" },
+    { "type": "text", "id": "michelin_filter_label", "label": "Michelin filter title", "default": "Michelin stars" },
+    {
+      "type": "image_picker",
+      "id": "michelin_star_image",
+      "label": "Michelin star icon",
+      "info": "Optional. Image from your library (SVG or PNG) for 1–3 star filter rows. If empty, a simple star shape is used."
+    },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search partners" },
+    { "type": "text", "id": "empty_text", "label": "Empty state text", "default": "No vendors match your filters." },
+    { "type": "header", "content": "Collections (up to 150 vendors total)" },
+    { "type": "collection_list", "id": "collections_1", "label": "Collections slots 1-50", "limit": 50 },
+    { "type": "collection_list", "id": "collections_2", "label": "Collections slots 51-100", "limit": 50 },
+    { "type": "collection_list", "id": "collections_3", "label": "Collections slots 101-150", "limit": 50 },
+    { "type": "header", "content": "Card" },
+    { "type": "checkbox", "id": "show_secondary_image", "label": "Show second image on hover", "default": true },
+    { "type": "select", "id": "card_style", "label": "Card style", "default": "standard", "options": [{ "value": "standard", "label": "Standard" }, { "value": "card", "label": "Card" }] },
+    { "type": "select", "id": "media_aspect_ratio", "label": "Image ratio", "default": "adapt", "options": [{ "value": "adapt", "label": "Adapt to image" }, { "value": "square", "label": "Square" }, { "value": "portrait", "label": "Portrait" }] },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 4, "step": 1, "label": "Columns on desktop", "default": 3 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "default": "1",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ]
+    },
+    { "type": "range", "id": "items_per_page", "min": 6, "max": 36, "step": 6, "label": "Items per page", "default": 24 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "min": -120,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top margin",
+      "info": "Negative values pull the section up (overlap the section above).",
+      "default": 0
+    },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Bottom padding", "default": 36 }
+  ],
+  "presets": [
+    { "name": "Vendor collection grid" }
+  ]
+}
+{% endschema %}

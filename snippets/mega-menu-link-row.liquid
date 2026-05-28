@@ -1,0 +1,54 @@
+{%- liquid
+  assign collection_image = blank
+  assign collection_excerpt = blank
+  if link.type == 'collection_link' and link.object
+    assign collection_image = link.object.image | default: link.object.featured_image
+    if link.object.description != blank
+      assign collection_excerpt = link.object.description | strip_html | truncatewords: 7
+    endif
+  elsif link.type == 'product_link' and link.object
+    assign collection_image = link.object.featured_image
+    if link.object.description != blank
+      assign collection_excerpt = link.object.description | strip_html | truncatewords: 7
+    endif
+  endif
+-%}
+<li>
+  <a
+    id="{{ row_id }}"
+    href="{{ link.url }}"
+    class="mega-menu__link-row link focus-inset{% if link.current %} mega-menu__link-row--active{% endif %}{% if collection_image != blank %} mega-menu__link-row--collection{% endif %}"
+    {% if link.current %}
+      aria-current="page"
+    {% endif %}
+  >
+    {%- if collection_image != blank -%}
+      {{
+        collection_image
+        | image_url: width: 160, height: 160, crop: 'center'
+        | image_tag:
+          class: 'mega-menu__link-row-image',
+          loading: 'lazy',
+          widths: '80,120,160',
+          sizes: '96px',
+          alt: link.title
+      }}
+      <span class="mega-menu__link-row-text">
+        <span class="mega-menu__link-row-title">{{ link.title | escape }}</span>
+        {%- if collection_excerpt != blank -%}
+          <span class="mega-menu__link-row-meta">{{ collection_excerpt }}</span>
+        {%- endif -%}
+      </span>
+      <span class="mega-menu__link-row-caret" aria-hidden="true">
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </span>
+    {%- else -%}
+      <span class="mega-menu__link-row-text mega-menu__link-row-text--solo">
+        <span class="mega-menu__link-row-title">{{ link.title | escape }}</span>
+      </span>
+      <span class="mega-menu__link-row-caret" aria-hidden="true">
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </span>
+    {%- endif -%}
+  </a>
+</li>

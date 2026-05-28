@@ -1,0 +1,256 @@
+{%- comment -%}
+  Custom header menu built from section blocks.
+{%- endcomment -%}
+{%- liquid
+  assign menu_scheme = menu_color_scheme | default: section.settings.menu_color_scheme
+  assign nav_limit = section.settings.nav_links_limit | default: 10
+-%}
+{%- assign custom_nav_blocks = section.blocks | where: 'type', 'custom_nav_item' -%}
+
+<nav class="header__inline-menu">
+  <ul class="list-menu list-menu--inline" role="list">
+    {%- for block in custom_nav_blocks limit: nav_limit -%}
+      {%- liquid
+        assign item_title = block.settings.title | default: ''
+        assign item_handle = item_title | handle
+        assign submenu_menu = block.settings.submenu_menu
+        assign submenu_style = block.settings.submenu_style | default: 'dropdown'
+        assign nav_icon = block.settings.icon | default: 'none'
+        assign has_submenu = false
+        if submenu_style == 'mega'
+          if block.settings.mega_menu_1 != blank or block.settings.mega_menu_2 != blank or block.settings.mega_menu_3 != blank
+            assign has_submenu = true
+          elsif submenu_menu != blank and submenu_menu.links != blank
+            assign has_submenu = true
+          endif
+        elsif submenu_menu != blank and submenu_menu.links != blank
+          assign has_submenu = true
+        endif
+      -%}
+
+      <li {{ block.shopify_attributes }}>
+        {%- if has_submenu -%}
+          {%- if submenu_style == 'mega' -%}
+            <header-menu>
+              <details id="Details-HeaderCustomMenu-{{ block.id }}" class="mega-menu">
+                <summary
+                  id="HeaderCustomMenu-{{ item_handle }}-{{ block.id }}"
+                  class="header__menu-item list-menu__item link focus-inset"
+                >
+                  <span>{{ item_title | escape }}</span>
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                </summary>
+                <div
+                  id="MegaMenu-Content-{{ block.id }}"
+                  class="mega-menu__content color-{{ menu_scheme }} gradient motion-reduce global-settings-popup"
+                  tabindex="-1"
+                >
+                  <div class="mega-menu__layout mega-menu__layout-split page-width">
+                    <div class="mega-menu__split-promo">
+                      {%- if block.settings.mega_promo_overline != blank -%}
+                        <p class="mega-menu__overline">{{ block.settings.mega_promo_overline | escape }}</p>
+                      {%- endif -%}
+                      {%- render 'header-menu-promo', class_prefix: 'mega-menu', promo_block: block -%}
+                      {%- liquid
+                        assign mega_trust_filled = false
+                        if block.settings.mega_trust_avatar_1 != blank or block.settings.mega_trust_avatar_2 != blank or block.settings.mega_trust_avatar_3 != blank or block.settings.mega_trust_title != blank or block.settings.mega_trust_subtitle != blank
+                          assign mega_trust_filled = true
+                        endif
+                        assign mega_trust_row = false
+                        if mega_trust_filled or block.settings.mega_how_it_works_label != blank
+                          assign mega_trust_row = true
+                        endif
+                      -%}
+                      {%- if mega_trust_row -%}
+                        <div class="mega-menu__trust-footer mega-menu__trust-footer--desktop">
+                          <div
+                            class="mega-menu__trust-footer-inner{% if mega_trust_filled == false %} mega-menu__trust-footer-inner--cta-only{% endif %}"
+                          >
+                            {%- if mega_trust_filled -%}
+                              <div class="mega-menu__trust-footer-start">
+                                {%- render 'trust-builder',
+                                  avatar_1: block.settings.mega_trust_avatar_1,
+                                  avatar_1_alt: block.settings.mega_trust_avatar_1_alt,
+                                  avatar_2: block.settings.mega_trust_avatar_2,
+                                  avatar_2_alt: block.settings.mega_trust_avatar_2_alt,
+                                  avatar_3: block.settings.mega_trust_avatar_3,
+                                  avatar_3_alt: block.settings.mega_trust_avatar_3_alt,
+                                  title: block.settings.mega_trust_title,
+                                  subtitle: block.settings.mega_trust_subtitle
+                                -%}
+                              </div>
+                            {%- endif -%}
+                            {%- if block.settings.mega_how_it_works_label != blank -%}
+                              {%- if block.settings.mega_how_it_works_url != blank -%}
+                                <a
+                                  class="mega-menu__trust-cta link"
+                                  href="{{ block.settings.mega_how_it_works_url }}"
+                                >
+                                  {{- block.settings.mega_how_it_works_label | escape -}}
+                                  <span aria-hidden="true"> →</span>
+                                </a>
+                              {%- else -%}
+                                <span class="mega-menu__trust-cta">{{ block.settings.mega_how_it_works_label | escape }}</span>
+                              {%- endif -%}
+                            {%- endif -%}
+                          </div>
+                        </div>
+                      {%- endif -%}
+                    </div>
+
+                    <div class="mega-menu__split-links">
+                      {%- if block.settings.mega_links_overline != blank -%}
+                        <p class="mega-menu__overline">{{ block.settings.mega_links_overline | escape }}</p>
+                      {%- endif -%}
+                      <ul class="mega-menu__link-list list-unstyled" role="list">
+                        {%- assign column_index = 0 -%}
+                        {%- for i in (1..3) -%}
+                          {%- liquid
+                            assign menu_key = 'mega_menu_' | append: i
+                            assign title_key = 'mega_menu_' | append: i | append: '_title'
+                            assign col_menu = block.settings[menu_key]
+                            assign col_title = block.settings[title_key]
+                          -%}
+                          {%- if col_menu != blank -%}
+                            {%- assign column_index = column_index | plus: 1 -%}
+                            {%- if block.settings.mega_links_overline == blank and col_title != blank -%}
+                              <li class="mega-menu__link-list-heading">
+                                <span class="mega-menu__column-overline">{{ col_title | escape }}</span>
+                              </li>
+                            {%- endif -%}
+                            {%- for link in col_menu.links -%}
+                              {%- capture row_id -%}HeaderCustomMenu-{{ item_handle }}-{{ block.id }}-col{{ i }}-{{ link.handle }}{%- endcapture -%}
+                              {%- render 'mega-menu-link-row', link: link, row_id: row_id -%}
+                            {%- endfor -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+
+                        {%- if column_index == 0 -%}
+                          {%- for childlink in submenu_menu.links -%}
+                            {%- capture row_id -%}HeaderCustomMenu-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}{%- endcapture -%}
+                            {%- render 'mega-menu-link-row', link: childlink, row_id: row_id -%}
+                          {%- endfor -%}
+                        {%- endif -%}
+
+                        {%- if block.settings.mega_view_all_label != blank -%}
+                          <li>
+                            <a
+                              href="{{ block.settings.mega_view_all_url | default: '#' }}"
+                              class="mega-menu__link-row mega-menu__link-row--collection mega-menu__link-row--view-all link focus-inset"
+                            >
+                              <span class="mega-menu__link-row-thumb-placeholder" aria-hidden="true">
+                                <span class="mega-menu__thumb-dot"></span>
+                                <span class="mega-menu__thumb-dot"></span>
+                                <span class="mega-menu__thumb-dot"></span>
+                                <span class="mega-menu__thumb-dot"></span>
+                              </span>
+                              <span class="mega-menu__link-row-text mega-menu__link-row-text--solo">
+                                <span class="mega-menu__link-row-title">
+                                  {{- block.settings.mega_view_all_label | escape -}}
+                                </span>
+                              </span>
+                              <span class="mega-menu__link-row-caret" aria-hidden="true">
+                                {{- 'icon-caret.svg' | inline_asset_content -}}
+                              </span>
+                            </a>
+                          </li>
+                        {%- endif -%}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </header-menu>
+          {%- else -%}
+            <header-menu>
+              <details id="Details-HeaderCustomMenu-{{ block.id }}">
+                <summary
+                  id="HeaderCustomMenu-{{ item_handle }}-{{ block.id }}"
+                  class="header__menu-item list-menu__item link focus-inset"
+                >
+                  <span>{{ item_title | escape }}</span>
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                </summary>
+                <ul
+                  id="HeaderCustomMenu-MenuList-{{ block.id }}"
+                  class="header__submenu list-menu list-menu--disclosure list-menu--disclosure-custom color-{{ menu_scheme }} gradient caption-large motion-reduce global-settings-popup"
+                  role="list"
+                  tabindex="-1"
+                >
+                  <li class="list-menu__disclosure-layout">
+                    {%- render 'header-menu-promo',
+                      class_prefix: 'list-menu',
+                      promo_block: block
+                    -%}
+                    <ul class="list-menu list-menu__disclosure-columns" role="list">
+                      {%- for childlink in submenu_menu.links -%}
+                        <li>
+                          {%- if childlink.links == blank -%}
+                            <a
+                              id="HeaderCustomMenu-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}"
+                              href="{{ childlink.url }}"
+                              class="header__menu-item list-menu__item link link--text focus-inset caption-large{% if childlink.current %} list-menu__item--active{% endif %}"
+                              {% if childlink.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              {{ childlink.title | escape }}
+                            </a>
+                          {%- else -%}
+                            <details id="Details-HeaderCustomSubMenu-{{ block.id }}-{{ childlink.handle }}">
+                              <summary
+                                id="HeaderCustomMenu-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}"
+                                class="header__menu-item link link--text list-menu__item focus-inset caption-large"
+                              >
+                                <span>{{ childlink.title | escape }}</span>
+                                {{- 'icon-caret.svg' | inline_asset_content -}}
+                              </summary>
+                              <ul
+                                id="HeaderCustomMenu-SubMenuList-{{ block.id }}-{{ childlink.handle }}"
+                                class="header__submenu list-menu motion-reduce"
+                              >
+                                {%- for grandchildlink in childlink.links -%}
+                                  <li>
+                                    <a
+                                      id="HeaderCustomMenu-{{ item_handle }}-{{ block.id }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                      href="{{ grandchildlink.url }}"
+                                      class="header__menu-item list-menu__item link link--text focus-inset caption-large{% if grandchildlink.current %} list-menu__item--active{% endif %}"
+                                      {% if grandchildlink.current %}
+                                        aria-current="page"
+                                      {% endif %}
+                                    >
+                                      {{ grandchildlink.title | escape }}
+                                    </a>
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            </details>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </li>
+                </ul>
+              </details>
+            </header-menu>
+          {%- endif -%}
+        {%- else -%}
+          <a
+            id="HeaderCustomMenu-{{ item_handle }}-{{ block.id }}"
+            href="{{ block.settings.url | default: '#' }}"
+            class="header__menu-item list-menu__item link link--text focus-inset{% if nav_icon != 'none' %} header__menu-item--has-icon{% endif %}"
+            {%- if block.settings.open_in_new_tab -%}
+              target="_blank" rel="noopener noreferrer"
+            {%- endif -%}
+          >
+            <span>{{ item_title | escape }}</span>
+            {%- if nav_icon == 'arrow_diagonal' -%}
+              <span class="header__nav-link-icon svg-wrapper" aria-hidden="true">{{- 'icon-arrow-diagonal.svg' | inline_asset_content -}}</span>
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>
+

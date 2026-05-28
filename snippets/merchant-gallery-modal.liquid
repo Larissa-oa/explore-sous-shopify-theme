@@ -1,0 +1,179 @@
+{% comment %}
+  Full-screen image modal for merchant gallery. Uses product-modal (product-modal.js) like product-media-modal.
+
+  Accepts:
+  - section: {Object} Parent section
+  - merchant_collection: {Object} Collection for modal title
+  - main_image, image_1, image_2: image objects
+  - main_alt, image_1_alt, image_2_alt: string
+{% endcomment %}
+
+{%- liquid
+  assign modal_layout = section.settings.media_modal_layout | default: 'stack'
+  assign modal_mosaic = false
+  if modal_layout == 'mosaic'
+    assign modal_mosaic = true
+  endif
+  assign modal_heading = merchant_collection.title | default: ''
+  if section.settings.media_modal_heading == 'vendor'
+    assign first_product = merchant_collection.products.first
+    if first_product != blank and first_product.vendor != blank
+      assign modal_heading = first_product.vendor
+    endif
+  endif
+-%}
+
+<product-modal
+  id="MerchantGalleryModal-{{ section.id }}"
+  class="product-media-modal media-modal{% if modal_mosaic %} product-media-modal--mosaic{% endif %}"
+>
+  <div
+    class="product-media-modal__dialog color-{{ section.settings.color_scheme }} gradient{% if modal_mosaic %} product-media-modal__dialog--mosaic{% endif %}"
+    role="dialog"
+    aria-label="{{ 'products.modal.label' | t }}"
+    aria-modal="true"
+    tabindex="-1"
+  >
+    {%- if modal_mosaic -%}
+      <div class="product-media-modal__header-mosaic">
+        <button
+          type="button"
+          class="product-media-modal__back"
+          aria-label="{{ 'products.modal.back' | t }}"
+        >
+          <span class="svg-wrapper product-media-modal__back-icon" aria-hidden="true">
+            {{- 'icon-arrow-left.svg' | inline_asset_content -}}
+          </span>
+        </button>
+        <p class="product-media-modal__title-mosaic">{{ modal_heading | escape }}</p>
+        <span class="product-media-modal__header-mosaic-spacer" aria-hidden="true"></span>
+      </div>
+    {%- endif -%}
+
+    {%- unless modal_mosaic -%}
+      <button
+        id="ModalClose-merchant-gallery-{{ section.id }}"
+        type="button"
+        class="product-media-modal__toggle"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        {{ 'icon-close.svg' | inline_asset_content }}
+      </button>
+    {%- endunless -%}
+
+    <div
+      class="product-media-modal__content color-{{ section.settings.color_scheme }} gradient{% if modal_mosaic %} product-media-modal__content--mosaic{% endif %}"
+      role="document"
+      aria-label="{{ 'products.modal.label' | t }}"
+      tabindex="0"
+    >
+      {%- if modal_mosaic -%}
+        <div class="product-media-modal__mosaic">
+          {%- assign mosaic_i = 0 -%}
+          {%- if main_image != blank -%}
+            {%- assign cycle = mosaic_i | modulo: 4 -%}
+            {%- render 'merchant-gallery-mosaic-cell',
+              image: main_image,
+              alt: main_alt,
+              cycle: cycle,
+              media_id: 'mg-' | append: section.id | append: '-1',
+              large_src: true
+            -%}
+            {%- assign mosaic_i = mosaic_i | plus: 1 -%}
+          {%- endif -%}
+          {%- if image_1 != blank -%}
+            {%- assign cycle = mosaic_i | modulo: 4 -%}
+            {%- render 'merchant-gallery-mosaic-cell',
+              image: image_1,
+              alt: image_1_alt,
+              cycle: cycle,
+              media_id: 'mg-' | append: section.id | append: '-2',
+              large_src: false
+            -%}
+            {%- assign mosaic_i = mosaic_i | plus: 1 -%}
+          {%- endif -%}
+          {%- if image_2 != blank -%}
+            {%- assign cycle = mosaic_i | modulo: 4 -%}
+            {%- render 'merchant-gallery-mosaic-cell',
+              image: image_2,
+              alt: image_2_alt,
+              cycle: cycle,
+              media_id: 'mg-' | append: section.id | append: '-3',
+              large_src: false
+            -%}
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        {%- if main_image != blank -%}
+          <img
+            class="global-media-settings global-media-settings--no-shadow"
+            srcset="
+              {%- if main_image.width >= 550 -%}{{ main_image | image_url: width: 550 }} 550w,{%- endif -%}
+              {%- if main_image.width >= 1100 -%}{{ main_image | image_url: width: 1100 }} 1100w,{%- endif -%}
+              {%- if main_image.width >= 1445 -%}{{ main_image | image_url: width: 1445 }} 1445w,{%- endif -%}
+              {%- if main_image.width >= 1680 -%}{{ main_image | image_url: width: 1680 }} 1680w,{%- endif -%}
+              {%- if main_image.width >= 2048 -%}{{ main_image | image_url: width: 2048 }} 2048w,{%- endif -%}
+              {%- if main_image.width >= 2200 -%}{{ main_image | image_url: width: 2200 }} 2200w,{%- endif -%}
+              {%- if main_image.width >= 2890 -%}{{ main_image | image_url: width: 2890 }} 2890w,{%- endif -%}
+              {%- if main_image.width >= 4096 -%}{{ main_image | image_url: width: 4096 }} 4096w,{%- endif -%}
+              {{ main_image | image_url }} {{ main_image.width }}w
+            "
+            sizes="(min-width: 750px) calc(100vw - 22rem), 1100px"
+            src="{{ main_image | image_url: width: 1445 }}"
+            alt="{{ main_alt }}"
+            loading="lazy"
+            width="1100"
+            height="{{ 1100 | divided_by: main_image.aspect_ratio | ceil }}"
+            data-media-id="mg-{{ section.id }}-1"
+          >
+        {%- endif -%}
+        {%- if image_1 != blank -%}
+          <img
+            class="global-media-settings global-media-settings--no-shadow"
+            srcset="
+              {%- if image_1.width >= 550 -%}{{ image_1 | image_url: width: 550 }} 550w,{%- endif -%}
+              {%- if image_1.width >= 1100 -%}{{ image_1 | image_url: width: 1100 }} 1100w,{%- endif -%}
+              {%- if image_1.width >= 1445 -%}{{ image_1 | image_url: width: 1445 }} 1445w,{%- endif -%}
+              {%- if image_1.width >= 1680 -%}{{ image_1 | image_url: width: 1680 }} 1680w,{%- endif -%}
+              {%- if image_1.width >= 2048 -%}{{ image_1 | image_url: width: 2048 }} 2048w,{%- endif -%}
+              {%- if image_1.width >= 2200 -%}{{ image_1 | image_url: width: 2200 }} 2200w,{%- endif -%}
+              {%- if image_1.width >= 2890 -%}{{ image_1 | image_url: width: 2890 }} 2890w,{%- endif -%}
+              {%- if image_1.width >= 4096 -%}{{ image_1 | image_url: width: 4096 }} 4096w,{%- endif -%}
+              {{ image_1 | image_url }} {{ image_1.width }}w
+            "
+            sizes="(min-width: 750px) calc(100vw - 22rem), 1100px"
+            src="{{ image_1 | image_url: width: 1445 }}"
+            alt="{{ image_1_alt }}"
+            loading="lazy"
+            width="1100"
+            height="{{ 1100 | divided_by: image_1.aspect_ratio | ceil }}"
+            data-media-id="mg-{{ section.id }}-2"
+          >
+        {%- endif -%}
+        {%- if image_2 != blank -%}
+          <img
+            class="global-media-settings global-media-settings--no-shadow"
+            srcset="
+              {%- if image_2.width >= 550 -%}{{ image_2 | image_url: width: 550 }} 550w,{%- endif -%}
+              {%- if image_2.width >= 1100 -%}{{ image_2 | image_url: width: 1100 }} 1100w,{%- endif -%}
+              {%- if image_2.width >= 1445 -%}{{ image_2 | image_url: width: 1445 }} 1445w,{%- endif -%}
+              {%- if image_2.width >= 1680 -%}{{ image_2 | image_url: width: 1680 }} 1680w,{%- endif -%}
+              {%- if image_2.width >= 2048 -%}{{ image_2 | image_url: width: 2048 }} 2048w,{%- endif -%}
+              {%- if image_2.width >= 2200 -%}{{ image_2 | image_url: width: 2200 }} 2200w,{%- endif -%}
+              {%- if image_2.width >= 2890 -%}{{ image_2 | image_url: width: 2890 }} 2890w,{%- endif -%}
+              {%- if image_2.width >= 4096 -%}{{ image_2 | image_url: width: 4096 }} 4096w,{%- endif -%}
+              {{ image_2 | image_url }} {{ image_2.width }}w
+            "
+            sizes="(min-width: 750px) calc(100vw - 22rem), 1100px"
+            src="{{ image_2 | image_url: width: 1445 }}"
+            alt="{{ image_2_alt }}"
+            loading="lazy"
+            width="1100"
+            height="{{ 1100 | divided_by: image_2.aspect_ratio | ceil }}"
+            data-media-id="mg-{{ section.id }}-3"
+          >
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</product-modal>

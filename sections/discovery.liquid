@@ -1,0 +1,762 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'section-discovery.css' | asset_url | stylesheet_tag }}
+{{ 'section-discovery-header.css' | asset_url | stylesheet_tag }}
+{{ 'component-calendar.css' | asset_url | stylesheet_tag }}
+{{ 'component-location-dropdown.css' | asset_url | stylesheet_tag }}
+{{ 'component-mobile-drawer.css' | asset_url | stylesheet_tag }}
+{{ 'component-discovery-vendor-card.css' | asset_url | stylesheet_tag }}
+{{ 'mapbox-shared.css' | asset_url | stylesheet_tag }}
+{{ 'discovery-map.css' | asset_url | stylesheet_tag }}
+{% if section.settings.show_rating %}
+  {{ 'component-rating.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{%- unless section.settings.quick_add == 'none' -%}
+  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endunless -%}
+{%- if section.settings.quick_add == 'standard' -%}
+  <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+{%- if section.settings.quick_add == 'bulk' -%}
+  {{ 'component-volume-pricing.css' | asset_url | stylesheet_tag }}
+  {{ 'quantity-popover.css' | asset_url | stylesheet_tag }}
+  {{ 'quick-order-list.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'quick-add-bulk.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'price-per-item.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'quick-order-list.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+<link rel="preconnect" href="https://api.mapbox.com" crossorigin>
+<link rel="dns-prefetch" href="https://api.mapbox.com">
+<link rel="dns-prefetch" href="https://nominatim.openstreetmap.org">
+
+{%- liquid
+  comment
+    Setup: collections, IDs, grid
+  endcomment
+  assign coll_menubox = section.settings.collection_menubox
+  comment
+    Shop uses its own configured collection (no menubox fallback).
+  endcomment
+  assign coll_shop = section.settings.collection_shop
+  assign coll_privatechef = section.settings.collection_privatechef
+  assign load_more_count = section.settings.load_more_count | default: 12
+  assign products_per_page = section.settings.products_per_page | default: 24
+  assign section_id = 'Discovery-' | append: section.id
+  assign prefix = section_id
+  comment
+    Pre-read URL params (exact keys). Note: request.query_string is often nil on Online Store —
+    initial_view falls back to delivery-menubox; discovery.js applyInitialUrlView syncs panels from window.location.
+  endcomment
+  assign url_date = ''
+  assign url_location = ''
+  assign url_type = ''
+  assign url_offering = ''
+  assign q_parts = request.query_string | split: '&'
+  for q_seg in q_parts
+    assign q_pair = q_seg | split: '='
+    assign q_key = q_pair[0] | strip | downcase
+    assign q_val = ''
+    if q_pair.size > 1
+      assign q_tail = q_pair | slice: 1, q_pair.size
+      assign q_val = q_tail | join: '=' | strip
+    endif
+    if q_key == 'date'
+      assign url_date = q_val | url_decode | strip
+    elsif q_key == 'location'
+      assign url_location = q_val | url_decode | strip
+    elsif q_key == 'type'
+      assign url_type = q_val | url_decode | strip | downcase
+    elsif q_key == 'offering'
+      assign url_offering = q_val | url_decode | strip | downcase
+    endif
+  endfor
+  assign initial_view = 'delivery-menubox'
+  if url_type == 'pickup'
+    assign initial_view = 'pickup'
+  elsif url_type == 'dinein'
+    assign initial_view = 'dinein'
+  elsif url_type == 'privatechef'
+    assign initial_view = 'privatechef'
+  elsif url_type == 'delivery' and url_offering == 'shop'
+    assign initial_view = 'delivery-shop'
+  elsif url_offering == 'shop'
+    comment
+      Links that only set offering=shop (without type=delivery) must still open Shop — fixes SSR/LCP mismatch.
+    endcomment
+    assign initial_view = 'delivery-shop'
+  endif
+  assign initial_show_date = true
+  if initial_view == 'pickup' or initial_view == 'dinein'
+    assign initial_show_date = false
+  endif
+
+  assign discovery_qs_prefix = ''
+  if url_date != blank
+    assign discovery_qs_prefix = discovery_qs_prefix | append: 'date=' | append: url_date | url_encode | append: '&'
+  endif
+  if url_location != blank
+    assign discovery_qs_prefix = discovery_qs_prefix | append: 'location=' | append: url_location | url_encode | append: '&'
+  endif
+  assign discovery_path = request.path
+
+  comment
+    Pickup/Dine-in collections come only from customizer pickers.
+  endcomment
+  assign pickup_handles = ''
+  for pcol in section.settings.pickup_collections
+    if pcol != blank
+      assign pickup_handles = pickup_handles | append: pcol.handle | append: '|'
+    endif
+  endfor
+  for pcol2 in section.settings.pickup_collections_2
+    if pcol2 != blank
+      assign pickup_handles = pickup_handles | append: pcol2.handle | append: '|'
+    endif
+  endfor
+
+  assign dinein_handles = ''
+  for dcol in section.settings.dinein_collections
+    if dcol != blank
+      assign dinein_handles = dinein_handles | append: dcol.handle | append: '|'
+    endif
+  endfor
+  for dcol2 in section.settings.dinein_collections_2
+    if dcol2 != blank
+      assign dinein_handles = dinein_handles | append: dcol2.handle | append: '|'
+    endif
+  endfor
+
+  assign pickup_handle_array = pickup_handles | split: '|'
+  assign dinein_handle_array = dinein_handles | split: '|'
+
+  assign pickup_count = 0
+  for h in pickup_handle_array
+    if h != blank
+      assign pickup_count = pickup_count | plus: 1
+    endif
+  endfor
+
+  assign dinein_count = 0
+  for h in dinein_handle_array
+    if h != blank
+      assign dinein_count = dinein_count | plus: 1
+    endif
+  endfor
+
+  assign url_date_display = ''
+  if url_date != blank
+    assign url_date_day_num = url_date | date: '%d' | plus: 0
+    assign url_date_month_name = url_date | date: '%B'
+    assign url_date_display = url_date_day_num | append: ' ' | append: url_date_month_name
+  endif
+-%}
+
+{%- comment -%} Map markers for both views (Liquid cannot rely on URL for initial_view — request.query_string is often nil on Online Store). {% endcomment -%}
+{%- assign first_p = true -%}
+{%- capture pickup_markers -%}
+[{% for handle in pickup_handle_array %}{% if handle != blank %}{% assign col = collections[handle] %}{% if col != blank %}{% assign ll_raw = col.metafields.custom.latitude_longitude.value | default: col.metafields.custom.latitude_longitude | strip %}{% assign lat = '' %}{% assign lng = '' %}{% if ll_raw != blank %}{% assign ll_parts = ll_raw | split: ',' %}{% if ll_parts.size >= 2 %}{% assign lat = ll_parts[0] | strip %}{% assign lng = ll_parts[1] | strip %}{% endif %}{% endif %}{% assign addr = col.metafields.custom.vendor_address.value | default: col.metafields.custom.vendor_address %}{% if lat == blank or lng == blank %}{% if addr != blank %}{% assign lat = addr.latitude | default: addr.lat %}{% assign lng = addr.longitude | default: addr.lng %}{% endif %}{% endif %}{% if lat != blank and lng != blank %}{% assign img = col.featured_image | default: col.image %}{% unless first_p %},{% endunless %}{"title":{{ col.title | json }},"url":{{ col.url | json }},"address":{% if addr != blank %}{{ addr | json }}{% else %}{{ ll_raw | json }}{% endif %},"image":{% if img %}{{ img | image_url: width: 120 | json }}{% else %}null{% endif %},"lat":{{ lat | json }},"lng":{{ lng | json }},"handle":{{ col.handle | json }}}{% assign first_p = false %}{% endif %}{% endif %}{% endif %}{% endfor %}]
+{%- endcapture -%}
+{%- assign first_d = true -%}
+{%- capture dinein_markers -%}
+[{% for handle in dinein_handle_array %}{% if handle != blank %}{% assign col = collections[handle] %}{% if col != blank %}{% assign ll_raw_d = col.metafields.custom.latitude_longitude.value | default: col.metafields.custom.latitude_longitude | strip %}{% assign lat_d = '' %}{% assign lng_d = '' %}{% if ll_raw_d != blank %}{% assign ll_parts_d = ll_raw_d | split: ',' %}{% if ll_parts_d.size >= 2 %}{% assign lat_d = ll_parts_d[0] | strip %}{% assign lng_d = ll_parts_d[1] | strip %}{% endif %}{% endif %}{% assign addr_d = col.metafields.custom.vendor_address.value | default: col.metafields.custom.vendor_address %}{% if lat_d == blank or lng_d == blank %}{% if addr_d != blank %}{% assign lat_d = addr_d.latitude | default: addr_d.lat %}{% assign lng_d = addr_d.longitude | default: addr_d.lng %}{% endif %}{% endif %}{% if lat_d != blank and lng_d != blank %}{% assign img_d = col.featured_image | default: col.image %}{% unless first_d %},{% endunless %}{"title":{{ col.title | json }},"url":{{ col.url | json }},"address":{% if addr_d != blank %}{{ addr_d | json }}{% else %}{{ ll_raw_d | json }}{% endif %},"image":{% if img_d %}{{ img_d | image_url: width: 120 | json }}{% else %}null{% endif %},"lat":{{ lat_d | json }},"lng":{{ lng_d | json }},"handle":{{ col.handle | json }}}{% assign first_d = false %}{% endif %}{% endif %}{% endif %}{% endfor %}]
+{%- endcapture -%}
+
+{%- style -%}
+  #{{ section_id }} .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    #{{ section_id }} .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- capture count_format_showing -%}{{ 'products.facets.product_count.other' | t: product_count: '__VIS__', count: '__TOT__' }}{%- endcapture -%}
+{%- capture count_format_total_one -%}{{ 'products.facets.product_count_simple.one' | t: count: '__TOT__' }}{%- endcapture -%}
+{%- capture count_format_total_other -%}{{ 'products.facets.product_count_simple.other' | t: count: '__TOT__' }}{%- endcapture -%}
+
+<div id="{{ section_id }}" class="discovery color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding"
+  data-discovery data-section-id="{{ section.id }}"
+  data-map-center="{{ section.settings.map_center | default: '52.37,4.89' }}"
+  data-map-zoom="{{ section.settings.map_zoom | default: 6 }}"
+  data-map-overview-zoom="{{ section.settings.map_overview_zoom | default: 10 }}"
+  data-mapbox-token="{{ settings.mapbox_public_token | default: '' | escape }}"
+  data-mapbox-style="mapbox://styles/mapbox/standard"
+  data-count-format-showing="{{ count_format_showing | escape }}"
+  data-count-format-total-one="{{ count_format_total_one | escape }}"
+  data-count-format-total-other="{{ count_format_total_other | escape }}"
+  data-discovery-aria-loading="{{ 'accessibility.loading' | t | escape }}"
+  data-map-slider-empty="{{ 'discovery.map_slider_empty' | t | escape }}"
+  data-discovery-load-more-label="{{ 'discovery.load_more' | t | escape }}"
+  data-discovery-load-less-label="{{ 'discovery.load_less' | t | escape }}">
+
+  {%- comment -%} Header {% endcomment -%}
+  <div class="discovery__header" id="{{ prefix }}-header" data-discovery-header>
+    <div class="discovery__header-inner page-width">
+      <nav class="discovery__header-nav" data-discovery-tabs aria-label="{{ 'discovery.fulfillment' | t }}">
+        {%- comment -%} Category dropdown {% endcomment -%}
+        <div class="discovery__category-wrap" data-discovery-tabs-dropdown>
+          <button type="button" class="discovery__header-chip discovery__header-chip--active discovery__tab-trigger" data-discovery-type-trigger aria-expanded="false" aria-haspopup="listbox">
+            <span class="discovery__tab-trigger-label" data-discovery-trigger-label>
+              {%- if initial_view == 'pickup' -%}{{ 'discovery.pickup' | t }}
+              {%- elsif initial_view == 'dinein' -%}{{ 'discovery.dine_in' | t }}
+              {%- elsif initial_view == 'privatechef' -%}{{ 'discovery.private_chef' | t }}
+              {%- else -%}{{ 'discovery.delivery' | t }}
+              {%- endif -%}
+            </span>
+            <span class="discovery__tab-chevron">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+          </button>
+          <div class="discovery__tab-list sous-mobile-drawer-content" data-discovery-tab-list aria-hidden="true">
+            <div class="discovery__drawer-header sous-mobile-drawer-header">
+              <span class="discovery__drawer-title sous-mobile-drawer-title">
+                {{ 'discovery.category_drawer_title' | t | default: 'What are you up to?' }}
+              </span>
+              <button
+                type="button"
+                class="discovery__drawer-close sous-mobile-drawer-close"
+                data-discovery-tab-close
+                aria-label="{{ 'accessibility.close' | t }}"
+              >
+                <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+              </button>
+            </div>
+            <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=delivery" class="discovery__tab{% if initial_view == 'delivery-menubox' or initial_view == 'delivery-shop' %} is-active{% endif %}" data-discovery-view="delivery-menubox" data-discovery-type="delivery">{{ 'discovery.delivery' | t }}</a>
+            <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=pickup" class="discovery__tab{% if initial_view == 'pickup' %} is-active{% endif %}" data-discovery-view="pickup" data-discovery-type="pickup">{{ 'discovery.pickup' | t }}</a>
+            <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=dinein" class="discovery__tab{% if initial_view == 'dinein' %} is-active{% endif %}" data-discovery-view="dinein" data-discovery-type="dinein">{{ 'discovery.dine_in' | t }}</a>
+            <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=privatechef" class="discovery__tab{% if initial_view == 'privatechef' %} is-active{% endif %}" data-discovery-view="privatechef" data-discovery-type="privatechef">{{ 'discovery.private_chef' | t }}</a>
+          </div>
+          <button type="button" class="discovery__tab-overlay" data-discovery-tab-overlay aria-label="{{ 'accessibility.close' | t }}"></button>
+        </div>
+
+        {%- comment -%} Date / Location controls {% endcomment -%}
+        <div class="discovery__header-date-location">
+          <div class="discovery__date-wrap{% unless initial_show_date %} is-hidden{% endunless %}" data-discovery-date-wrap>
+            <div class="discovery__header-chip discovery__field discovery__field--date discovery__field--date-location{% if url_date != blank %} has-value{% endif %}" data-discovery-date-picker>
+              <button type="button" class="discovery__date-trigger" data-discovery-date-trigger aria-haspopup="dialog" aria-label="{{ 'discovery.delivery_date' | t }}">
+                <span class="discovery__date-icon discovery__date-icon--svg" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                <span class="discovery__date-placeholder" data-discovery-date-placeholder>Select date</span>
+                <span class="discovery__date-display" data-discovery-date-display{% unless url_date != blank %} hidden{% endunless %}>{{ url_date_display }}</span>
+              </button>
+              <input type="hidden" id="{{ prefix }}-date" name="date" class="discovery__input discovery__input--date" data-discovery-date-input aria-label="{{ 'discovery.delivery_date' | t }}"{% if url_date != blank %} value="{{ url_date | escape }}"{% endif %}>
+              <button type="button" class="discovery__reset-date discovery__reset-date--inside" data-discovery-reset-date aria-label="{{ 'discovery.reset_date' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+              {% render 'calendar-popup',
+                context: 'discovery',
+                aria_label: 'discovery.delivery_date' | t
+              %}
+            </div>
+          </div>
+          <div class="discovery__location-wrap{% if initial_show_date or url_location == blank %} is-hidden{% endif %}" data-discovery-location-wrap>
+            <div class="discovery__header-chip discovery__field discovery__field--date-location{% if url_location != blank %} has-value{% endif %}" data-discovery-location-field>
+              <button type="button" class="discovery__date-icon discovery__date-icon--location discovery__geolocate" data-discovery-geolocate aria-label="{{ 'discovery.use_current_location' | t }}" title="{{ 'discovery.use_current_location' | t }}">{{ 'icon-map-pin.svg' | inline_asset_content }}</button>
+              <div class="discovery__date-trigger discovery__date-trigger--location">
+                <input
+                  type="text"
+                  id="{{ prefix }}-location"
+                  name="location"
+                  class="discovery__input discovery__input--location"
+                  autocomplete="off"
+                  data-discovery-location-input
+                  aria-label="{{ 'discovery.select_location' | t | default: 'Postal code or city' }}"
+                  placeholder="{{ 'discovery.select_location' | t | default: 'Postal code or city' }}"
+                  {% if url_location != blank %}value="{{ url_location | url_decode | escape }}"{% endif %}
+                >
+              </div>
+              <button type="button" class="discovery__reset-date discovery__reset-date--inside discovery__reset-location--inside" data-discovery-reset-location aria-label="Reset location">{{ 'icon-close.svg' | inline_asset_content }}</button>
+            </div>
+            {% render 'location-dropdown',
+              context: 'discovery',
+              target_input_id: prefix | append: '-location'
+            %}
+          </div>
+        </div>
+
+        <span class="discovery__header-divider" aria-hidden="true"></span>
+
+        {%- comment -%} Cuisine (menubox) or kitchen (privatechef) on desktop; Shop has no secondary filter. {% endcomment -%}
+        <div class="discovery__header-filters">
+          <button type="button" class="discovery__header-chip discovery__header-filter-btn discovery__header-filter-btn--secondary" data-discovery-header-open-secondary data-discovery-secondary-filters hidden aria-expanded="false">
+            <span class="discovery__header-filter-label">
+              <span data-discovery-secondary-label-menubox hidden>{{ 'discovery.cuisine' | t }}</span>
+              <span data-discovery-secondary-label-privatechef hidden>{{ 'discovery.kitchen' | t }}</span>
+            </span>
+            <span class="discovery__header-filter-count" data-discovery-secondary-count hidden></span>
+          </button>
+          <button type="button" class="discovery__header-chip discovery__header-filter-btn discovery__header-filter-btn--more" data-discovery-header-open-filters data-discovery-more-filters aria-expanded="false" aria-label="{{ 'discovery.more_filters_label' | t }}">
+            <span class="discovery__header-filter-icon" aria-hidden="true">{{ 'icon-filter.svg' | inline_asset_content }}</span>
+            <span class="discovery__header-filter-label">{{ 'discovery.more_filters_label' | t | default: 'More filters' }}</span>
+            <span class="discovery__header-filter-count" data-discovery-more-count hidden></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <button type="button" class="discovery__map-fab" data-discovery-map-fab hidden aria-label="{{ 'discovery.map' | t }}">
+    <span class="discovery__map-fab-icon">{{ 'icon-map-pin.svg' | inline_asset_content }}</span>
+  </button>
+
+  {%- comment -%} Panels {% endcomment -%}
+  <div class="discovery__body">
+
+    {%- comment -%} Panel: Delivery Menubox — first product uses fetchpriority in card-product for LCP. {% endcomment -%}
+    {%- assign total_m = coll_menubox.all_products_count | default: 0 -%}
+    <div class="discovery__panel{% if initial_view == 'delivery-menubox' %} is-active{% endif %} discovery__panel--delivery" data-discovery-panel="delivery-menubox" data-discovery-total="{{ total_m }}" data-discovery-server-page-size="{{ products_per_page }}"{% unless initial_view == 'delivery-menubox' %} hidden{% endunless %}>
+      <div class="discovery__panel-inner page-width discovery__panel-inner--with-filters">
+        <header class="discovery__panel-head">
+          <div class="discovery__panel-bar">
+            <div class="discovery__panel-bar-head">
+              <h2 class="discovery__panel-title">{{ section.settings.heading_menubox | default: 'Menuboxen' }}</h2>
+            </div>
+            <span class="discovery__panel-bar-divider" aria-hidden="true"></span>
+            <span class="discovery__panel-bar-count" data-discovery-showing-count data-discovery-total="{{ total_m }}"><span data-discovery-count-text>{{ 'products.facets.product_count_simple.other' | t: count: total_m }}</span><span class="discovery__panel-bar-spinner" data-discovery-count-spinner hidden aria-hidden="true"></span></span>
+          </div>
+        </header>
+        <div class="discovery__panel-layout" data-discovery-panel-layout>
+          <div class="discovery__filters-backdrop" data-discovery-filters-backdrop aria-hidden="true" hidden></div>
+          <aside class="discovery__filters-sidebar" id="{{ prefix }}-filters-menubox" data-discovery-filters-sidebar aria-hidden="true" hidden>
+            <div class="discovery__filters-sidebar-inner" data-discovery-filters-split-inner>
+              <div class="discovery__filters-sidebar-head">
+                <h3 class="discovery__filters-sidebar-title">
+                  <span data-discovery-filters-title-more>{{ 'discovery.more_filters_label' | t }}</span>
+                  <span data-discovery-filters-title-secondary hidden>{{ 'discovery.cuisine_type' | t }}</span>
+                </h3>
+                <button type="button" class="discovery__filters-sidebar-close" data-discovery-filters-close aria-label="{{ 'discovery.close_filters' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+              </div>
+              <p class="discovery__filters-sidebar-subtitle">{{ 'discovery.offering' | t }}</p>
+              <div class="discovery__filters-sidebar-options" data-discovery-filter-offerings>
+                <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=delivery" class="discovery__filters-option{% if initial_view == 'delivery-menubox' %} is-active{% endif %}" data-discovery-view="delivery-menubox">{{ 'discovery.menuboxes' | t }}</a>
+                <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=delivery&amp;offering=shop" class="discovery__filters-option{% if initial_view == 'delivery-shop' %} is-active{% endif %}" data-discovery-view="delivery-shop">{{ 'discovery.shop' | t }}</a>
+              </div>
+              {% render 'discovery-filter-form', form_type: 'menubox', collection: coll_menubox, prefix: prefix %}
+            </div>
+          </aside>
+          <div class="discovery__panel-content">
+            <p class="discovery__empty" data-discovery-empty-state hidden>{{ 'discovery.no_results' | t }}</p>
+            {% if coll_menubox != blank %}
+              {% paginate coll_menubox.products by products_per_page %}
+              <ul class="discovery__grid grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down" data-discovery-grid data-discovery-items-per-page="{{ load_more_count }}">
+                {% for product in coll_menubox.products %}
+                  {%- assign prod_tags = product.tags | join: '|' | downcase -%}
+                  {%- assign menu_type_val = '' -%}
+                  {%- assign level_val = '' -%}
+                  {%- assign aantal_val = '' -%}
+                  {%- assign cuisine_val = '' -%}
+                  {%- assign min_persons = 1 -%}
+                  {%- assign discovery_filter_price = product.price -%}
+                  {%- assign menu_type_val = product.metafields.custom.filter_type | default: product.metafields.custom.menu_type | default: '' -%}
+                  {%- assign level_val = product.metafields.custom.menu_difficulty | default: '' -%}
+                  {%- assign aantal_val = product.metafields.custom.aantal_personen | default: '' -%}
+                  {%- assign aantal_raw = product.metafields.custom.aantal_personen.value | default: product.metafields.custom.aantal_personen | default: '' | append: '' -%}
+                  {%- assign aantal_norm = aantal_raw | replace: ',', ' ' | replace: ';', ' ' | replace: '/', ' ' | replace: '-', ' ' -%}
+                  {%- assign aantal_first = aantal_norm | split: ' ' | first -%}
+                  {%- assign aantal_num = aantal_first | plus: 0 -%}
+                  {%- if aantal_num > 0 -%}
+                    {%- assign min_persons = aantal_num -%}
+                  {%- endif -%}
+                  {%- if min_persons > 1 -%}
+                    {%- assign discovery_filter_price = product.price | divided_by: min_persons -%}
+                  {%- endif -%}
+                  {%- comment -%} Cuisine from custom.cuisine_type {% endcomment -%}
+                  {%- assign ct = product.metafields.custom.cuisine_type.value -%}
+                  {%- if ct.first -%}{%- assign cuisine_val = ct | join: ',' | downcase -%}
+                  {%- else -%}{%- assign cuisine_val = ct | default: '' | downcase -%}{%- endif -%}
+                  {%- assign initially_hidden = false -%}
+                  {%- if forloop.index > load_more_count -%}{%- assign initially_hidden = true -%}{%- endif -%}
+                  {%- capture avail_dates -%}{% render 'discovery-available-dates', product: product %}{%- endcapture -%}
+                  <li class="discovery__grid-item grid__item{% unless initially_hidden %} discovery__grid-item--above-fold{% endunless %}" {% if initially_hidden %}style="display:none"{% endif %} data-product-id="{{ product.id }}" data-discovery-vendor="{{ product.vendor | escape }}" data-discovery-price="{{ product.price }}" data-discovery-filter-price="{{ discovery_filter_price }}" data-discovery-tags="{{ prod_tags | escape }}" data-discovery-menu-type="{{ menu_type_val | escape }}" data-discovery-cuisine="{{ cuisine_val | escape }}" data-discovery-level="{{ level_val | escape }}" data-discovery-aantal="{{ aantal_val | escape }}" data-discovery-available-dates="{{ avail_dates | strip }}">
+                    {% if forloop.index == 1 %}
+                      {% render 'card-product', card_product: product, lazy_load: false, fetchpriority: 'high', skip_styles: true, show_secondary_image: section.settings.show_secondary_image, show_vendor: section.settings.show_vendor, show_rating: section.settings.show_rating, section_id: section.id, quick_add: section.settings.quick_add %}
+                    {% else %}
+                      {% render 'card-product', card_product: product, lazy_load: forloop.index > 4, skip_styles: true, show_secondary_image: section.settings.show_secondary_image, show_vendor: section.settings.show_vendor, show_rating: section.settings.show_rating, section_id: section.id, quick_add: section.settings.quick_add %}
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+              <div class="discovery__load-more" data-discovery-load-more><button type="button" class="button button--secondary">{{ 'discovery.load_more' | t }}</button></div>
+              {% endpaginate %}
+            {% else %}
+              <p class="discovery__empty">{{ 'discovery.no_collection' | t }} {{ 'discovery.collection_menubox' | t }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Panel: Delivery Shop {% endcomment -%}
+    {%- assign total_s = coll_shop.all_products_count | default: 0 -%}
+    <div class="discovery__panel{% if initial_view == 'delivery-shop' %} is-active{% endif %} discovery__panel--delivery" data-discovery-panel="delivery-shop" data-discovery-total="{{ total_s }}" data-discovery-server-page-size="{{ products_per_page }}"{% unless initial_view == 'delivery-shop' %} hidden{% endunless %}>
+      <div class="discovery__panel-inner page-width discovery__panel-inner--with-filters">
+        <header class="discovery__panel-head">
+          <div class="discovery__panel-bar">
+            <div class="discovery__panel-bar-head">
+              <h2 class="discovery__panel-title">{{ section.settings.heading_shop | default: 'Shop' }}</h2>
+            </div>
+            <span class="discovery__panel-bar-divider" aria-hidden="true"></span>
+            <span class="discovery__panel-bar-count" data-discovery-showing-count data-discovery-total="{{ total_s }}"><span data-discovery-count-text>{{ 'products.facets.product_count_simple.other' | t: count: total_s }}</span><span class="discovery__panel-bar-spinner" data-discovery-count-spinner hidden aria-hidden="true"></span></span>
+          </div>
+        </header>
+        <div class="discovery__panel-layout" data-discovery-panel-layout>
+          <div class="discovery__filters-backdrop" data-discovery-filters-backdrop aria-hidden="true" hidden></div>
+          <aside class="discovery__filters-sidebar" id="{{ prefix }}-filters-shop" data-discovery-filters-sidebar aria-hidden="true" hidden>
+            <div class="discovery__filters-sidebar-inner" data-discovery-filters-split-inner>
+              <div class="discovery__filters-sidebar-head">
+                <h3 class="discovery__filters-sidebar-title">
+                  <span data-discovery-filters-title-more>{{ 'discovery.more_filters_label' | t }}</span>
+                  <span data-discovery-filters-title-secondary hidden>{{ 'discovery.cuisine_type' | t }}</span>
+                </h3>
+                <button type="button" class="discovery__filters-sidebar-close" data-discovery-filters-close aria-label="{{ 'discovery.close_filters' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+              </div>
+              <p class="discovery__filters-sidebar-subtitle">{{ 'discovery.offering' | t }}</p>
+              <div class="discovery__filters-sidebar-options" data-discovery-filter-offerings>
+                <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=delivery" class="discovery__filters-option{% if initial_view == 'delivery-menubox' %} is-active{% endif %}" data-discovery-view="delivery-menubox">{{ 'discovery.menuboxes' | t }}</a>
+                <a href="{{ discovery_path }}?{{ discovery_qs_prefix }}type=delivery&amp;offering=shop" class="discovery__filters-option{% if initial_view == 'delivery-shop' %} is-active{% endif %}" data-discovery-view="delivery-shop">{{ 'discovery.shop' | t }}</a>
+              </div>
+              {% render 'discovery-filter-form', form_type: 'shop', collection: coll_shop, prefix: prefix %}
+            </div>
+          </aside>
+          <div class="discovery__panel-content">
+            <p class="discovery__empty" data-discovery-empty-state hidden>{{ 'discovery.no_results' | t }}</p>
+            {% if coll_shop != blank %}
+              {% paginate coll_shop.products by products_per_page %}
+              <ul class="discovery__grid grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down" data-discovery-grid data-discovery-items-per-page="{{ load_more_count }}">
+                {% for product in coll_shop.products %}
+                  {%- assign prod_tags_shop = product.tags | join: '|' | downcase -%}
+                  {%- assign shop_hidden = false -%}
+                  {%- if forloop.index > load_more_count -%}{%- assign shop_hidden = true -%}{%- endif -%}
+                  {%- capture shop_avail_dates -%}{% render 'discovery-available-dates', product: product %}{%- endcapture -%}
+                  <li class="discovery__grid-item grid__item{% unless shop_hidden %} discovery__grid-item--above-fold{% endunless %}" {% if shop_hidden %}style="display:none"{% endif %} data-product-id="{{ product.id }}" data-discovery-vendor="{{ product.vendor | escape }}" data-discovery-price="{{ product.price }}" data-discovery-tags="{{ prod_tags_shop | escape }}" data-discovery-available-dates="{{ shop_avail_dates | strip }}">{% render 'card-product', card_product: product, lazy_load: true, skip_styles: true, show_secondary_image: section.settings.show_secondary_image, show_vendor: section.settings.show_vendor, show_rating: section.settings.show_rating, section_id: section.id, quick_add: section.settings.quick_add %}</li>
+                {% endfor %}
+              </ul>
+              <div class="discovery__load-more" data-discovery-load-more><button type="button" class="button button--secondary">{{ 'discovery.load_more' | t }}</button></div>
+              {% endpaginate %}
+            {% else %}
+              <p class="discovery__empty">{{ 'discovery.no_collection' | t }} {{ 'discovery.collection_shop' | t }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Panel: Pickup (grid + map) {% endcomment -%}
+    <div class="discovery__panel{% if initial_view == 'pickup' %} is-active{% endif %} discovery__panel--with-map" data-discovery-panel="pickup" data-discovery-total="{{ pickup_count }}"{% unless initial_view == 'pickup' %} hidden{% endunless %}>
+      <div class="discovery__panel-inner discovery__panel-inner--with-filters discovery__panel-inner--with-map discovery__panel-inner--map-bleed">
+        <div class="discovery__panel-layout" data-discovery-panel-layout>
+          <div class="discovery__filters-backdrop" data-discovery-filters-backdrop aria-hidden="true" hidden></div>
+          <aside class="discovery__filters-sidebar" id="{{ prefix }}-filters-pickup" data-discovery-filters-sidebar aria-hidden="true" hidden>
+            <div class="discovery__filters-sidebar-inner" data-discovery-filters-split-inner>
+              <div class="discovery__filters-sidebar-head">
+                <h3 class="discovery__filters-sidebar-title">
+                  <span data-discovery-filters-title-more>{{ 'discovery.more_filters_label' | t }}</span>
+                  <span data-discovery-filters-title-secondary hidden>{{ 'discovery.cuisine_type' | t }}</span>
+                </h3>
+                <button type="button" class="discovery__filters-sidebar-close" data-discovery-filters-close aria-label="{{ 'discovery.close_filters' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+              </div>
+              {% render 'discovery-filter-form', form_type: 'pickup', collection: nil, prefix: prefix, michelin_star_image: section.settings.michelin_star_image %}
+            </div>
+          </aside>
+          <div class="discovery__panel-content discovery__panel-content--with-map">
+            <div class="discovery__cards-column" role="region" aria-label="{{ section.settings.heading_pickup | default: 'Pickup' }}">
+              <div class="discovery__panel-bar">
+                <div class="discovery__panel-bar-head">
+                  <h2 class="discovery__panel-title">{{ section.settings.heading_pickup | default: 'Pickup' }}</h2>
+                </div>
+                <span class="discovery__panel-bar-divider" aria-hidden="true"></span>
+                <span class="discovery__panel-bar-count" data-discovery-showing-count data-discovery-total="{{ pickup_count }}"><span data-discovery-count-text>{{ 'products.facets.product_count_simple.other' | t: count: pickup_count }}</span><span class="discovery__panel-bar-spinner" data-discovery-count-spinner hidden aria-hidden="true"></span></span>
+              </div>
+              <p class="discovery__empty" data-discovery-empty-state hidden>{{ 'discovery.no_results' | t }}</p>
+              {% if pickup_count > 0 %}
+                <ul class="discovery__grid discovery__grid--vendors" data-discovery-grid data-discovery-items-per-page="{{ load_more_count }}">
+                  {% for handle in pickup_handle_array %}
+                    {% if handle != blank %}
+                      {% assign col = collections[handle] %}
+                      {% if col != blank %}
+                      {%- comment -%} Vendor grid parity: custom.filters, custom.price, custom.michelin {%- endcomment -%}
+                      {%- assign vendor_filters_cuisine = col.metafields.custom.filters.value | join: '|' | downcase -%}
+                      {%- assign vendor_filters_price = col.metafields.custom.price.value | join: '|' -%}
+                      {%- assign vendor_filters_michelin = col.metafields.custom.michelin.value | join: '|' -%}
+                      {%- assign ll_raw = col.metafields.custom.latitude_longitude.value | default: col.metafields.custom.latitude_longitude | strip -%}
+                      {%- assign vlat = '' -%}
+                      {%- assign vlng = '' -%}
+                      {%- if ll_raw != blank -%}
+                        {%- assign ll_parts = ll_raw | split: ',' -%}
+                        {%- if ll_parts.size >= 2 -%}
+                          {%- assign vlat = ll_parts[0] | strip -%}
+                          {%- assign vlng = ll_parts[1] | strip -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                      {%- assign vaddr = col.metafields.custom.vendor_address.value -%}
+                      {%- assign vaddr_str = '' -%}
+                      {%- if vaddr -%}{%- if vaddr.city != blank -%}{%- assign vaddr_str = vaddr.city | downcase -%}{%- elsif vaddr.address1 != blank -%}{%- assign vaddr_str = vaddr.address1 | downcase -%}{%- endif -%}{%- endif -%}
+                      {%- if vlat == blank or vlng == blank -%}
+                        {%- if vaddr -%}
+                          {%- assign vlat = vaddr.latitude | default: vaddr.lat -%}
+                          {%- assign vlng = vaddr.longitude | default: vaddr.lng -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                      <li class="discovery__grid-item{% if forloop.index <= load_more_count %} discovery__grid-item--above-fold{% endif %}" data-discovery-vendor-handle="{{ col.handle }}" data-discovery-cuisine="{{ vendor_filters_cuisine | escape }}" data-discovery-vendor-price="{{ vendor_filters_price | escape }}" data-discovery-vendor-michelin="{{ vendor_filters_michelin | escape }}" data-discovery-address="{{ vaddr_str | escape }}" {% if vlat != blank %}data-discovery-lat="{{ vlat }}"{% endif %} {% if vlng != blank %}data-discovery-lng="{{ vlng }}"{% endif %}>{% render 'discovery-vendor-card', collection: col, card_type: 'pickup', cta_label: section.settings.pickup_cta_label %}</li>
+                      {% endif %}
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+                <div class="discovery__load-more" data-discovery-load-more><button type="button" class="button button--secondary">{{ 'discovery.load_more' | t }}</button></div>
+              {% else %}
+                <p class="discovery__empty">{{ 'discovery.no_results' | t }} {{ 'discovery.pickup_hint' | t }}</p>
+              {% endif %}
+            </div>
+            <div class="discovery__map-column" role="region" aria-label="{{ 'discovery.map' | t }}">
+              <div class="discovery__map discovery__map--desktop" aria-hidden="false" data-discovery-map-wrap data-discovery-map-panel="pickup">
+                <div id="{{ section_id }}-map-pickup" class="discovery__map-container" data-discovery-map data-discovery-map-panel="pickup" aria-label="{{ 'discovery.map' | t }}">
+                  <script type="application/json" data-discovery-map-markers>{{ pickup_markers | strip }}</script>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="discovery__map-overlay" data-discovery-map-overlay data-discovery-map-panel="pickup" hidden aria-hidden="true">
+      <button type="button" class="discovery__map-overlay-close" data-discovery-map-overlay-close aria-label="{{ 'discovery.close_map' | t | default: 'Close map' }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+      <div class="discovery__map-overlay-map" data-discovery-map-overlay-viewport></div>
+      <div class="discovery__map-overlay-slider"><div class="discovery__map-slider-track" data-discovery-map-slider></div></div>
+    </div>
+
+    {%- comment -%} Panel: Dine-in (grid + map) {% endcomment -%}
+    <div class="discovery__panel{% if initial_view == 'dinein' %} is-active{% endif %} discovery__panel--with-map" data-discovery-panel="dinein" data-discovery-total="{{ dinein_count }}"{% unless initial_view == 'dinein' %} hidden{% endunless %}>
+      <div class="discovery__panel-inner discovery__panel-inner--with-filters discovery__panel-inner--with-map discovery__panel-inner--map-bleed">
+        <div class="discovery__panel-layout" data-discovery-panel-layout>
+          <div class="discovery__filters-backdrop" data-discovery-filters-backdrop aria-hidden="true" hidden></div>
+          <aside class="discovery__filters-sidebar" id="{{ prefix }}-filters-dinein" data-discovery-filters-sidebar aria-hidden="true" hidden>
+            <div class="discovery__filters-sidebar-inner" data-discovery-filters-split-inner>
+              <div class="discovery__filters-sidebar-head">
+                <h3 class="discovery__filters-sidebar-title">
+                  <span data-discovery-filters-title-more>{{ 'discovery.more_filters_label' | t }}</span>
+                  <span data-discovery-filters-title-secondary hidden>{{ 'discovery.cuisine_type' | t }}</span>
+                </h3>
+                <button type="button" class="discovery__filters-sidebar-close" data-discovery-filters-close aria-label="{{ 'discovery.close_filters' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+              </div>
+              {% render 'discovery-filter-form', form_type: 'dinein', collection: nil, prefix: prefix, michelin_star_image: section.settings.michelin_star_image %}
+            </div>
+          </aside>
+          <div class="discovery__panel-content discovery__panel-content--with-map">
+            <div class="discovery__cards-column" role="region" aria-label="{{ section.settings.heading_dinein | default: 'Dine-in' }}">
+              <div class="discovery__panel-bar">
+                <div class="discovery__panel-bar-head">
+                  <h2 class="discovery__panel-title">{{ section.settings.heading_dinein | default: 'Dine-in' }}</h2>
+                </div>
+                <span class="discovery__panel-bar-divider" aria-hidden="true"></span>
+                <span class="discovery__panel-bar-count" data-discovery-showing-count data-discovery-total="{{ dinein_count }}"><span data-discovery-count-text>{{ 'products.facets.product_count_simple.other' | t: count: dinein_count }}</span><span class="discovery__panel-bar-spinner" data-discovery-count-spinner hidden aria-hidden="true"></span></span>
+              </div>
+              <p class="discovery__empty" data-discovery-empty-state hidden>{{ 'discovery.no_results' | t }}</p>
+              {% if dinein_count > 0 %}
+                <ul class="discovery__grid discovery__grid--vendors" data-discovery-grid data-discovery-items-per-page="{{ load_more_count }}">
+                  {% for handle in dinein_handle_array %}
+                    {% if handle != blank %}
+                      {% assign col = collections[handle] %}
+                      {% if col != blank %}
+                      {%- comment -%} Vendor grid parity: custom.filters, custom.price, custom.michelin {%- endcomment -%}
+                      {%- assign vendor_filters_cuisine = col.metafields.custom.filters.value | join: '|' | downcase -%}
+                      {%- assign vendor_filters_price = col.metafields.custom.price.value | join: '|' -%}
+                      {%- assign vendor_filters_michelin = col.metafields.custom.michelin.value | join: '|' -%}
+                      {%- assign ll_raw_d = col.metafields.custom.latitude_longitude.value | default: col.metafields.custom.latitude_longitude | strip -%}
+                      {%- assign vlat_d = '' -%}
+                      {%- assign vlng_d = '' -%}
+                      {%- if ll_raw_d != blank -%}
+                        {%- assign ll_parts_d = ll_raw_d | split: ',' -%}
+                        {%- if ll_parts_d.size >= 2 -%}
+                          {%- assign vlat_d = ll_parts_d[0] | strip -%}
+                          {%- assign vlng_d = ll_parts_d[1] | strip -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                      {%- assign vaddr_d = col.metafields.custom.vendor_address.value -%}
+                      {%- assign vaddr_str_d = '' -%}
+                      {%- if vaddr_d -%}{%- if vaddr_d.city != blank -%}{%- assign vaddr_str_d = vaddr_d.city | downcase -%}{%- elsif vaddr_d.address1 != blank -%}{%- assign vaddr_str_d = vaddr_d.address1 | downcase -%}{%- endif -%}{%- endif -%}
+                      {%- if vlat_d == blank or vlng_d == blank -%}
+                        {%- if vaddr_d -%}
+                          {%- assign vlat_d = vaddr_d.latitude | default: vaddr_d.lat -%}
+                          {%- assign vlng_d = vaddr_d.longitude | default: vaddr_d.lng -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                      <li class="discovery__grid-item{% if forloop.index <= load_more_count %} discovery__grid-item--above-fold{% endif %}" data-discovery-vendor-handle="{{ col.handle }}" data-discovery-cuisine="{{ vendor_filters_cuisine | escape }}" data-discovery-vendor-price="{{ vendor_filters_price | escape }}" data-discovery-vendor-michelin="{{ vendor_filters_michelin | escape }}" data-discovery-address="{{ vaddr_str_d | escape }}" {% if vlat_d != blank %}data-discovery-lat="{{ vlat_d }}"{% endif %} {% if vlng_d != blank %}data-discovery-lng="{{ vlng_d }}"{% endif %}>{% render 'discovery-vendor-card', collection: col, card_type: 'dinein', cta_label: section.settings.dinein_cta_label %}</li>
+                      {% endif %}
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+                <div class="discovery__load-more" data-discovery-load-more><button type="button" class="button button--secondary">{{ 'discovery.load_more' | t }}</button></div>
+              {% else %}
+                <p class="discovery__empty">{{ 'discovery.no_results' | t }} {{ 'discovery.dinein_hint' | t }}</p>
+              {% endif %}
+            </div>
+            <div class="discovery__map-column" role="region" aria-label="{{ 'discovery.map' | t }}">
+              <div class="discovery__map discovery__map--desktop" aria-hidden="false" data-discovery-map-wrap data-discovery-map-panel="dinein">
+                <div id="{{ section_id }}-map-dinein" class="discovery__map-container" data-discovery-map data-discovery-map-panel="dinein" aria-label="{{ 'discovery.map' | t }}">
+                  <script type="application/json" data-discovery-map-markers>{{ dinein_markers | strip }}</script>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="discovery__map-overlay" data-discovery-map-overlay data-discovery-map-panel="dinein" hidden aria-hidden="true">
+      <button type="button" class="discovery__map-overlay-close" data-discovery-map-overlay-close aria-label="{{ 'discovery.close_map' | t | default: 'Close map' }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+      <div class="discovery__map-overlay-map" data-discovery-map-overlay-viewport></div>
+      <div class="discovery__map-overlay-slider"><div class="discovery__map-slider-track" data-discovery-map-slider></div></div>
+    </div>
+
+    {%- comment -%} Panel: Private chef {% endcomment -%}
+    {%- assign total_pc = coll_privatechef.all_products_count | default: 0 -%}
+    <div class="discovery__panel{% if initial_view == 'privatechef' %} is-active{% endif %}" data-discovery-panel="privatechef" data-discovery-total="{{ total_pc }}" data-discovery-server-page-size="{{ products_per_page }}"{% unless initial_view == 'privatechef' %} hidden{% endunless %}>
+      <div class="discovery__panel-inner page-width discovery__panel-inner--with-filters">
+        <header class="discovery__panel-head">
+          <div class="discovery__panel-bar">
+            <div class="discovery__panel-bar-head">
+              <h2 class="discovery__panel-title">{{ section.settings.heading_privatechef | default: 'Private chef' }}</h2>
+            </div>
+            <span class="discovery__panel-bar-divider" aria-hidden="true"></span>
+            <span class="discovery__panel-bar-count" data-discovery-showing-count data-discovery-total="{{ total_pc }}"><span data-discovery-count-text>{{ 'products.facets.product_count_simple.other' | t: count: total_pc }}</span><span class="discovery__panel-bar-spinner" data-discovery-count-spinner hidden aria-hidden="true"></span></span>
+          </div>
+        </header>
+        <div class="discovery__panel-layout" data-discovery-panel-layout>
+          <div class="discovery__filters-backdrop" data-discovery-filters-backdrop aria-hidden="true" hidden></div>
+          <aside class="discovery__filters-sidebar" id="{{ prefix }}-filters-privatechef" data-discovery-filters-sidebar aria-hidden="true" hidden>
+            <div class="discovery__filters-sidebar-inner" data-discovery-filters-split-inner>
+              <div class="discovery__filters-sidebar-head">
+                <h3 class="discovery__filters-sidebar-title">
+                  <span data-discovery-filters-title-more>{{ 'discovery.more_filters_label' | t }}</span>
+                  <span data-discovery-filters-title-secondary hidden>{{ 'discovery.kitchen' | t }}</span>
+                </h3>
+                <button type="button" class="discovery__filters-sidebar-close" data-discovery-filters-close aria-label="{{ 'discovery.close_filters' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+              </div>
+              {% render 'discovery-filter-form', form_type: 'privatechef', collection: coll_privatechef, prefix: prefix %}
+            </div>
+          </aside>
+          <div class="discovery__panel-content">
+            <p class="discovery__empty" data-discovery-empty-state hidden>{{ 'discovery.no_results' | t }}</p>
+            {% if coll_privatechef != blank %}
+              {% paginate coll_privatechef.products by products_per_page %}
+              <ul class="discovery__grid grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down" data-discovery-grid data-discovery-items-per-page="{{ load_more_count }}">
+                {% for product in coll_privatechef.products %}
+                  {%- assign pc_tags = product.tags | join: '|' | downcase -%}
+                  {%- assign pc_cuisine_val = '' -%}
+                  {%- assign pc_region_val = '' -%}
+                  {%- assign pc_min_persons = 1 -%}
+                  {%- assign pc_filter_price = product.price -%}
+                  {%- comment -%} Cuisine: custom.cuisine_type_experiences, region: custom.place {% endcomment -%}
+                  {%- assign cte = product.metafields.custom.cuisine_type_experiences.value -%}
+                  {%- if cte.first -%}{%- assign pc_cuisine_val = cte | join: ',' | downcase -%}
+                  {%- else -%}{%- assign pc_cuisine_val = cte | default: '' | downcase -%}{%- endif -%}
+                  {%- for option in product.options_with_values -%}
+                    {%- assign option_name = option.name | downcase -%}
+                    {%- if option_name contains 'aantal' or option_name contains 'person' -%}
+                      {%- assign opt_min = option.values.first | plus: 0 -%}
+                      {%- if opt_min > 0 -%}
+                        {%- assign pc_min_persons = opt_min -%}
+                      {%- endif -%}
+                      {%- break -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- if pc_min_persons > 1 -%}
+                    {%- assign pc_filter_price = product.price | divided_by: pc_min_persons -%}
+                  {%- endif -%}
+                  {%- for _pi in product.metafields.custom.place.value -%}
+                    {%- assign pname = _pi.display_name | default: _pi.system.handle | default: '' | strip | downcase -%}
+                    {%- if pname != blank -%}
+                      {%- if pc_region_val == '' -%}{%- assign pc_region_val = pname -%}
+                      {%- else -%}{%- assign pc_region_val = pc_region_val | append: ',' | append: pname -%}{%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- assign pc_hidden = false -%}
+                  {%- if forloop.index > load_more_count -%}{%- assign pc_hidden = true -%}{%- endif -%}
+                  {%- capture pc_avail_dates -%}{% render 'discovery-available-dates', product: product %}{%- endcapture -%}
+                  <li class="discovery__grid-item grid__item{% unless pc_hidden %} discovery__grid-item--above-fold{% endunless %}" {% if pc_hidden %}style="display:none"{% endif %} data-product-id="{{ product.id }}" data-discovery-vendor="{{ product.vendor | escape }}" data-discovery-price="{{ product.price }}" data-discovery-filter-price="{{ pc_filter_price }}" data-discovery-tags="{{ pc_tags | escape }}" data-discovery-cuisine="{{ pc_cuisine_val | escape }}" data-discovery-region="{{ pc_region_val | escape }}" data-discovery-available-dates="{{ pc_avail_dates | strip }}">{% render 'card-product', card_product: product, lazy_load: true, skip_styles: true, show_secondary_image: section.settings.show_secondary_image, show_vendor: section.settings.show_vendor, show_rating: section.settings.show_rating, section_id: section.id, quick_add: section.settings.quick_add %}</li>
+                {% endfor %}
+              </ul>
+              <div class="discovery__load-more" data-discovery-load-more><button type="button" class="button button--secondary">{{ 'discovery.load_more' | t }}</button></div>
+              {% endpaginate %}
+            {% else %}
+              <p class="discovery__empty">{{ 'discovery.no_collection' | t }} {{ 'discovery.collection_privatechef' | t }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ 'mapbox-shared.js' | asset_url }}" defer></script>
+<script src="{{ 'discovery-filter.js' | asset_url }}" defer></script>
+<script src="{{ 'discovery-grid-ui.js' | asset_url }}" defer></script>
+<script src="{{ 'discovery-date-location.js' | asset_url }}" defer></script>
+<script src="{{ 'discovery-map.js' | asset_url }}" defer></script>
+<script src="{{ 'location-dropdown.js' | asset_url }}" defer></script>
+<script src="{{ 'discovery.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "t:sections.discovery.name",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "t:sections.discovery.settings.header_menubox.content" },
+    { "type": "collection", "id": "collection_menubox", "label": "t:sections.discovery.settings.collection_menubox.label" },
+    { "type": "text", "id": "heading_menubox", "label": "t:sections.discovery.settings.heading.label", "default": "Menuboxen" },
+    { "type": "header", "content": "t:sections.discovery.settings.header_shop.content" },
+    { "type": "collection", "id": "collection_shop", "label": "t:sections.discovery.settings.collection_shop.label", "info": "Collection for the Delivery > Shop tab. Choose a different collection from Menubox to show different products in Shop." },
+    { "type": "text", "id": "heading_shop", "label": "t:sections.discovery.settings.heading.label", "default": "Shop" },
+    { "type": "header", "content": "t:sections.discovery.settings.header_pickup.content" },
+    { "type": "collection_list", "id": "pickup_collections", "label": "Pickup collections (slots 1–50)", "limit": 50 },
+    { "type": "collection_list", "id": "pickup_collections_2", "label": "Pickup collections (slots 51–100)", "limit": 50 },
+    { "type": "text", "id": "heading_pickup", "label": "t:sections.discovery.settings.heading.label", "default": "Pickup" },
+    { "type": "text", "id": "pickup_cta_label", "label": "Pickup card button label", "default": "Order now" },
+    { "type": "header", "content": "t:sections.discovery.settings.header_dinein.content" },
+    { "type": "collection_list", "id": "dinein_collections", "label": "Dine-in collections (slots 1–50)", "limit": 50 },
+    { "type": "collection_list", "id": "dinein_collections_2", "label": "Dine-in collections (slots 51–100)", "limit": 50 },
+    { "type": "text", "id": "heading_dinein", "label": "t:sections.discovery.settings.heading.label", "default": "Dine-in" },
+    { "type": "text", "id": "dinein_cta_label", "label": "Dine-in card button label", "default": "Book now" },
+    {
+      "type": "image_picker",
+      "id": "michelin_star_image",
+      "label": "Michelin star icon (pickup & dine-in filters)",
+      "info": "Shown next to 1–3 star filter options. If empty, the theme icon-star.svg is used (same as Vendor collection grid)."
+    },
+    { "type": "header", "content": "t:sections.discovery.settings.header_map.content" },
+    { "type": "text", "id": "map_center", "label": "t:sections.discovery.settings.map_center.label", "default": "52.37,4.89" },
+    { "type": "range", "id": "map_zoom", "min": 6, "max": 16, "step": 1, "label": "t:sections.discovery.settings.map_zoom.label", "default": 6 },
+    { "type": "range", "id": "map_overview_zoom", "min": 8, "max": 14, "step": 1, "label": "Map zoom when no search location (Amsterdam area)", "default": 10 },
+    { "type": "header", "content": "t:sections.discovery.settings.header_privatechef.content" },
+    { "type": "collection", "id": "collection_privatechef", "label": "t:sections.discovery.settings.collection_privatechef.label" },
+    { "type": "text", "id": "heading_privatechef", "label": "t:sections.discovery.settings.heading.label", "default": "Private chef" },
+    { "type": "header", "content": "t:sections.discovery.settings.header_general.content" },
+    { "type": "checkbox", "id": "show_secondary_image", "label": "t:sections.discovery.settings.show_secondary_image.label", "default": true },
+    { "type": "range", "id": "products_per_page", "min": 12, "max": 72, "step": 12, "label": "t:sections.discovery.settings.products_per_page.label", "info": "t:sections.discovery.settings.products_per_page.info", "default": 24 },
+    { "type": "range", "id": "load_more_count", "min": 6, "max": 24, "step": 6, "label": "t:sections.discovery.settings.load_more_count.label", "default": 12 },
+    { "type": "range", "id": "columns_desktop", "min": 1, "max": 6, "step": 1, "default": 4, "label": "t:sections.featured-collection.settings.columns_desktop.label" },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "t:sections.featured-collection.settings.columns_mobile.label",
+      "options": [
+        { "value": "1", "label": "t:sections.featured-collection.settings.columns_mobile.options__1.label" },
+        { "value": "2", "label": "t:sections.featured-collection.settings.columns_mobile.options__2.label" }
+      ]
+    },
+    { "type": "header", "content": "Card options (grid and card size stay the same)" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "info": "Background and card colors for this section.", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_vendor", "default": false, "label": "Show vendor" },
+    { "type": "checkbox", "id": "show_rating", "default": false, "label": "Show product rating", "info": "Requires a product review app." },
+    { "type": "select", "id": "quick_add", "default": "none", "label": "Quick add", "options": [{ "value": "none", "label": "None" }, { "value": "standard", "label": "Standard" }, { "value": "bulk", "label": "Bulk" }] },
+    { "type": "header", "content": "t:sections.all.padding.section_padding_heading" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 36 }
+  ],
+  "presets": [{ "name": "t:sections.discovery.presets.name" }]
+}
+{% endschema %}

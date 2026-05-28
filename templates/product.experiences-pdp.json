@@ -1,0 +1,132 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+ {
+  "sections": {
+    "gallery": {
+      "type": "experience-product-gallery",
+      "settings": {
+        "desktop_max_width": 1200,
+        "desktop_max_height": 550,
+        "desktop_gap": 8,
+        "image_ratio": "adapt",
+        "see_all_label": "See all photos",
+        "color_scheme": "scheme-1",
+        "padding_top": 36,
+        "padding_bottom": 0
+      }
+    },
+    "main": {
+      "type": "main-experience-product",
+      "blocks": {
+        "chef_profile": {
+          "type": "chef_profile",
+          "settings": {
+            "show_verification": true,
+            "verification_text": "Verified chef experience",
+            "show_location": true,
+            "show_price": true,
+            "price_prefix": "From",
+            "price_suffix": "p.p.",
+            "show_cuisine_tags": true,
+            "description_heading": "",
+            "fallback_text": "",
+            "line_clamp": 3,
+            "see_more_text": "See more",
+            "see_less_text": "See less",
+            "tabs_heading": "",
+            "show_menu": true,
+            "menu_title": "Sample menu",
+            "menu_subtitle": "Menus can be customised after confirming your booking."
+          }
+        },
+        "heading_details": {
+          "type": "section_heading",
+          "disabled": true,
+          "settings": {
+            "title": "About this experience",
+            "subtitle": ""
+          }
+        },
+        "tab_practical": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Practical info",
+            "content": "<p>All experiences include top-quality ingredients, service and cleanup. Travel costs may apply based on your location.</p>",
+            "page": "",
+            "metafield_tags_key": ""
+          }
+        },
+        "tab_dietary": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Dietary",
+            "content": "<p>Our chefs are happy to accommodate dietary requirements and allergies. Mention your needs when requesting a quote.</p>",
+            "page": "",
+            "metafield_tags_key": "special_dietary"
+          }
+        },
+        "tab_included": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Included",
+            "content": "<p>Every experience comes with premium ingredients, personal service and full cleanup.</p>",
+            "page": "",
+            "metafield_tags_key": "included_services"
+          }
+        },
+        "divider": {
+          "type": "divider",
+          "settings": {}
+        },
+        "badges": {
+          "type": "badge_row",
+          "settings": {
+            "badge_text_1": "100+ booked",
+            "badge_icon_1": "users",
+            "badge_text_2": "Verified chef",
+            "badge_icon_2": "shield",
+            "badge_text_3": "Premium ingredients",
+            "badge_icon_3": "star",
+            "badge_text_4": "Renowed chefs",
+            "badge_icon_4": "check"
+          }
+        }
+      },
+      "block_order": [
+        "chef_profile",
+        "heading_details",
+        "tab_practical",
+        "tab_dietary",
+        "tab_included",
+        "divider",
+        "badges"
+      ],
+      "settings": {
+        "form_position": "right",
+        "enable_sticky_form": true,
+        "color_scheme": "scheme-4",
+        "form_title": "Offerte Aanvragen",
+        "cta_label": "Price Berekenen",
+        "fillout_form_url": "https://poweredbysous.fillout.com/t/vAPdn6Nzisus",
+        "modal_title": "Request a quote",
+        "show_form_price": true,
+        "whatsapp_url": "https://wa.me/31611857406",
+        "whatsapp_label": "WhatsApp with sous-chef",
+        "form_note": "No commitment — receive your quote within 24h.",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "gallery",
+    "main"
+  ]
+}

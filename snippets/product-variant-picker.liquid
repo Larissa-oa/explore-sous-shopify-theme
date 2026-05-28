@@ -1,0 +1,152 @@
+{% comment %}
+  Renders product variant-picker
+
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} Id of the product form to which the variant picker is associated.
+  Usage:
+  {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+{% endcomment %}
+{%- unless product.has_only_default_variant -%}
+  <variant-selects
+    id="variant-selects-{{ section.id }}"
+    data-section="{{ section.id }}"
+    data-picker-type="{{ block.settings.picker_type | default: 'button' }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign swatch_count = option.values | map: 'swatch' | compact | size
+        assign picker_type = block.settings.picker_type
+        assign option_style = 'button'
+
+        if block.settings.picker_type == 'calendar_amount'
+          assign opt_name_lower = option.name | downcase
+          assign first_val = option.values | first | strip
+          assign date_pattern = false
+          if first_val.size >= 10 and first_val contains '-'
+            assign date_pattern = true
+          endif
+          if opt_name_lower contains 'date' or opt_name_lower contains 'datum' or opt_name_lower contains 'delivery' or opt_name_lower contains 'bezorg' or date_pattern
+            assign option_style = 'calendar'
+          else
+            assign option_style = 'amount'
+          endif
+        elsif swatch_count > 0 and block.settings.swatch_shape != 'none'
+          if block.settings.picker_type == 'dropdown'
+            assign picker_type = 'swatch_dropdown'
+          else
+            assign picker_type = 'swatch'
+          endif
+        endif
+      -%}
+      {%- liquid
+        assign pt = product.type | downcase
+        assign on = option.name | downcase
+        assign is_market = false
+        if pt == 'market'
+          assign is_market = true
+        elsif product.tags contains 'market' or product.tags contains 'Market'
+          assign is_market = true
+        endif
+        assign is_amount_option = false
+        if on contains 'aantal' or on contains 'personen' or on contains 'persons' or on contains 'people'
+          assign is_amount_option = true
+        endif
+        assign hide_for_market = block.settings.hide_amount_for_market
+        if hide_for_market == nil
+          assign hide_for_market = true
+        endif
+      -%}
+      {%- if is_market and hide_for_market and is_amount_option -%}
+        {%- comment -%} Hidden radios so variant-selects can resolve; no visible UI for Market {%- endcomment -%}
+        <div class="visually-hidden" data-option-position="{{ option.position }}" aria-hidden="true">
+          {%- assign default_val = option.selected_value | default: option.values | first -%}
+          {%- for value in option.values -%}
+            <input type="radio" name="{{ option.name | escape }}-{{ option.position }}" value="{{ value | escape }}" form="{{ product_form_id }}" {% if value == default_val or value.selected %}checked{% endif %} {% unless value.available %}class="disabled"{% endunless %} data-product-url="{{ value.product_url }}" data-option-value-id="{{ value.id }}" id="Hidden-{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
+          {%- endfor -%}
+        </div>
+      {%- elsif picker_type == 'calendar_amount' and option_style == 'calendar' -%}
+        {% render 'product-variant-date-picker',
+          product: product,
+          option: option,
+          block: block,
+          product_form_id: product_form_id,
+          section_id: section.id,
+          step_number: step_date
+        %}
+      {%- elsif picker_type == 'calendar_amount' and option_style == 'amount' -%}
+        {% render 'product-variant-amount-stepper',
+          product: product,
+          option: option,
+          block: block,
+          product_form_id: product_form_id,
+          section_id: section.id,
+          step_number: step_amount
+        %}
+      {%- elsif picker_type == 'swatch' -%}
+        <fieldset class="js product-form__input product-form__input--swatch">
+          <legend class="form__label">
+            {{ option.name }}:
+            <span data-selected-value>
+              {{- option.selected_value -}}
+            </span>
+          </legend>
+          {% render 'product-variant-options',
+            product: product,
+            option: option,
+            block: block,
+            picker_type: picker_type
+          %}
+        </fieldset>
+      {%- elsif picker_type == 'button' -%}
+        <fieldset class="js product-form__input product-form__input--pill">
+          <legend class="form__label">{{ option.name }}</legend>
+          {% render 'product-variant-options',
+            product: product,
+            option: option,
+            block: block,
+            picker_type: picker_type
+          %}
+        </fieldset>
+      {%- else -%}
+        <div class="product-form__input product-form__input--dropdown">
+          <label class="form__label" for="Option-{{ section.id }}-{{ forloop.index0 }}">
+            {{ option.name }}
+          </label>
+          <div class="select">
+            {%- if picker_type == 'swatch_dropdown' -%}
+              <span
+                data-selected-value
+                class="dropdown-swatch"
+              >
+                {% render 'swatch', swatch: option.selected_value.swatch, shape: block.settings.swatch_shape %}
+              </span>
+            {%- endif -%}
+            <select
+              id="Option-{{ section.id }}-{{ forloop.index0 }}"
+              class="select__select"
+              name="options[{{ option.name | escape }}]"
+              form="{{ product_form_id }}"
+            >
+              {% render 'product-variant-options',
+                product: product,
+                option: option,
+                block: block,
+                picker_type: picker_type
+              %}
+            </select>
+            <span class="svg-wrapper">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <script type="application/json" data-selected-variant>
+      {{ product.selected_or_first_available_variant | json }}
+    </script>
+  </variant-selects>
+{%- endunless -%}

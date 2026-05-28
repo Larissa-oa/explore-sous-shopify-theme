@@ -1,0 +1,426 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
+{{ 'component-calendar.css' | asset_url | stylesheet_tag }}
+{{ 'component-mobile-drawer.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
+{%- endstyle -%}
+
+<div class="collection-hero{% if section.settings.show_collection_image and collection.image != blank %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding" data-collection-banner>
+  <div class="collection-hero__inner{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+    {%- if section.settings.show_collection_image and collection.image != blank -%}
+      <div class="collection-hero__media">
+        <img
+          srcset="
+            {%- if collection.image.width >= 600 -%}{{ collection.image | image_url: width: 600 }} 600w,{%- endif -%}
+            {%- if collection.image.width >= 900 -%}{{ collection.image | image_url: width: 900 }} 900w,{%- endif -%}
+            {%- if collection.image.width >= 1200 -%}{{ collection.image | image_url: width: 1200 }} 1200w,{%- endif -%}
+            {%- if collection.image.width >= 1800 -%}{{ collection.image | image_url: width: 1800 }} 1800w,{%- endif -%}
+            {{ collection.image | image_url }} {{ collection.image.width }}w
+          "
+          src="{{ collection.image | image_url: width: 1200 }}"
+          sizes="100vw"
+          alt="{{ collection.image.alt | escape }}"
+          width="{{ collection.image.width }}"
+          height="{{ collection.image.height }}"
+          loading="eager"
+        >
+      </div>
+    {%- endif -%}
+    <div class="collection-hero__text-wrapper">
+      <h3 class="collection-hero__title">
+        <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
+        {{- collection.title | escape -}}
+      </h3>
+      {%- if section.settings.show_collection_description -%}
+        <div class="collection-hero__description rte">{{ collection.description }}</div>
+      {%- endif -%}
+      <div class="collection-hero__date-filter" data-collection-date-filter>
+        <label class="visually-hidden" for="CollectionDateInput-{{ section.id }}">
+          {{ 'sections.search_bar.when_label' | t }}
+        </label>
+        <button
+          type="button"
+          class="collection-hero__date-trigger"
+          data-collection-calendar-trigger
+          aria-haspopup="dialog"
+          aria-controls="CollectionCalendar-{{ section.id }}"
+          aria-label="{{ 'sections.search_bar.when_label' | t }}"
+        >
+          <span
+            class="collection-hero__date-input"
+            data-collection-date-input
+            data-placeholder="{{ 'sections.search_bar.date_placeholder' | t | default: 'Select a date' }}"
+          >
+            {{ 'sections.search_bar.date_placeholder' | t | default: 'Select a date' }}
+          </span>
+          <span class="collection-hero__date-icon collection-hero__date-icon--svg" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z"></path></svg>
+          </span>
+        </button>
+        <input type="hidden" data-collection-date-value value="{{ request.params.date | escape }}">
+        <button
+          type="button"
+          class="search-bar__calendar-overlay hidden"
+          data-collection-calendar-overlay
+          aria-label="{{ 'accessibility.close' | t }}"
+        ></button>
+        <div class="search-bar__calendar-popup collection-banner-calendar-popup hidden sous-mobile-drawer-content" id="CollectionCalendar-{{ section.id }}" data-collection-calendar-popup role="dialog" aria-modal="true" aria-label="{{ 'sections.search_bar.when_label' | t }}">
+          <div class="calendar-drawer__header sous-mobile-drawer-header">
+            <span class="calendar-drawer__title sous-mobile-drawer-title">
+              {{ 'sections.search_bar.when_label' | t | default: 'Select date' }}
+            </span>
+            <button type="button" class="calendar-drawer__close sous-mobile-drawer-close" data-collection-calendar-close aria-label="{{ 'accessibility.close' | t }}">
+              <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+            </button>
+          </div>
+          <div class="search-bar__calendar-header">
+            <button type="button" data-collection-calendar-prev aria-label="{{ 'sections.search_bar.previous_month' | t | default: 'Previous month' }}">
+              <span class="search-bar__calendar-arrow search-bar__calendar-arrow--prev">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 6 9 12 15 18" />
+                </svg>
+              </span>
+            </button>
+            <span data-collection-calendar-month></span>
+            <button type="button" data-collection-calendar-next aria-label="{{ 'sections.search_bar.next_month' | t | default: 'Next month' }}">
+              <span class="search-bar__calendar-arrow search-bar__calendar-arrow--next">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 6 15 12 9 18" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div class="search-bar__calendar-grid" data-collection-calendar-grid></div>
+          <div class="calendar-drawer__footer sous-mobile-drawer-footer">
+            <button type="button" class="button button--primary calendar-drawer__confirm sous-mobile-drawer-confirm" data-collection-calendar-confirm>
+              {{ 'sections.search_bar.select_date_action' | t | default: 'Select date' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+    const formatISO = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const normalizeDate = (value) => {
+      const raw = String(value || '').trim().slice(0, 10).replace(/\//g, '-').replace(/\./g, '-');
+      const p = raw.split('-');
+      if (p.length !== 3) return '';
+      if (p[0].length === 4) return `${p[0]}-${p[1]}-${p[2]}`;
+      if (p[2].length === 4) return `${p[2]}-${p[1]}-${p[0]}`;
+      return '';
+    };
+    const formatDateDisplay = (iso) => {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
+      const date = new Date(y, m - 1, d);
+      if (Number.isNaN(date.getTime())) return iso;
+      const lang = document.documentElement.getAttribute('lang') || 'nl-NL';
+      return new Intl.DateTimeFormat(lang, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
+    };
+
+    const applyDateThroughFacets = (dateValue) => {
+      const want = normalizeDate(dateValue);
+      if (!want) return false;
+      const selector = [
+        '#FacetFiltersForm input[type="checkbox"]',
+        '#FacetFiltersForm input[type="radio"]',
+        '#FacetFiltersFormMobile input[type="checkbox"]',
+        '#FacetFiltersFormMobile input[type="radio"]'
+      ].join(',');
+      const inputs = Array.from(document.querySelectorAll(selector));
+      const target = inputs.find((input) => input.name?.startsWith('filter.') && normalizeDate(input.value) === want);
+      if (!target) return false;
+      inputs.forEach((input) => { if (input.name === target.name) input.checked = false; });
+      target.checked = true;
+      const form = target.form || document.getElementById('FacetFiltersForm') || document.getElementById('FacetFiltersFormMobile');
+      if (!form) return false;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.submit();
+      return true;
+    };
+
+    const reloadWithDate = (dateValue) => {
+      const params = new URLSearchParams(window.location.search || '');
+      if (dateValue) {
+        params.set('date', dateValue);
+        params.delete('page');
+      } else {
+        params.delete('date');
+      }
+      const query = params.toString();
+      const target = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash || ''}`;
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash || ''}`;
+      if (target !== current) window.location.assign(target);
+    };
+
+    const initBanner = (banner) => {
+      if (banner.dataset.collectionBannerInited) return;
+      const root = banner.querySelector('[data-collection-date-filter]');
+      if (!root) return;
+      const trigger = root.querySelector('[data-collection-calendar-trigger]');
+      const popup = root.querySelector('[data-collection-calendar-popup]');
+      const overlay = root.querySelector('[data-collection-calendar-overlay]');
+      const closeBtn = root.querySelector('[data-collection-calendar-close]');
+      const confirmBtn = root.querySelector('[data-collection-calendar-confirm]');
+      const monthLabel = root.querySelector('[data-collection-calendar-month]');
+      const grid = root.querySelector('[data-collection-calendar-grid]');
+      const prev = root.querySelector('[data-collection-calendar-prev]');
+      const next = root.querySelector('[data-collection-calendar-next]');
+      const hiddenInput = root.querySelector('[data-collection-date-value]');
+      const displayNode = root.querySelector('[data-collection-date-input]');
+      if (!trigger || !popup || !overlay || !closeBtn || !confirmBtn || !monthLabel || !grid || !prev || !next || !hiddenInput || !displayNode) return;
+      banner.dataset.collectionBannerInited = 'true';
+
+      const mobileMql = window.matchMedia('(max-width: 749px)');
+      let selectedDate = normalizeDate(hiddenInput.value || new URLSearchParams(window.location.search || '').get('date') || '');
+      let activeDate = selectedDate;
+      const today = formatISO(new Date());
+      let viewDate = selectedDate ? new Date(selectedDate) : new Date();
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+      let disarmDesktopListeners = null;
+
+      const setDisplay = (value) => {
+        const placeholder = displayNode.getAttribute('data-placeholder') || 'Select a date';
+        hiddenInput.value = value || '';
+        displayNode.textContent = value ? formatDateDisplay(value) : placeholder;
+        displayNode.classList.toggle('is-placeholder', !value);
+      };
+      const close = () => {
+        popup.classList.add('hidden');
+        overlay.classList.remove('is-open');
+        overlay.classList.add('hidden');
+        if (disarmDesktopListeners) {
+          disarmDesktopListeners();
+          disarmDesktopListeners = null;
+        }
+      };
+      const positionDesktopPopup = () => {
+        if (popup.parentElement !== document.body) document.body.appendChild(popup);
+        if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
+        const triggerRect = trigger.getBoundingClientRect();
+        const popupWidth = Math.round(triggerRect.width);
+        const maxLeft = Math.max(12, window.innerWidth - popupWidth - 12);
+        const left = Math.min(Math.max(12, triggerRect.left), maxLeft);
+        popup.style.position = 'fixed';
+        popup.style.top = `${Math.round(triggerRect.bottom + 8)}px`;
+        popup.style.left = `${Math.round(left)}px`;
+        popup.style.width = `${popupWidth}px`;
+        popup.style.transform = 'none';
+        popup.style.right = 'auto';
+        popup.style.bottom = 'auto';
+      };
+      const armDesktopCloseBehavior = () => {
+        if (mobileMql.matches) return;
+        if (disarmDesktopListeners) disarmDesktopListeners();
+
+        const startScrollY = window.scrollY;
+        const closeThreshold = window.innerHeight * 0.2;
+        const onScroll = () => {
+          if (Math.abs(window.scrollY - startScrollY) >= closeThreshold) close();
+        };
+        const onResize = () => {
+          if (popup.classList.contains('hidden')) return;
+          positionDesktopPopup();
+        };
+        const onPointerDown = (event) => {
+          if (popup.classList.contains('hidden')) return;
+          const target = event.target;
+          if (target instanceof Node && (popup.contains(target) || trigger.contains(target))) return;
+          close();
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onResize);
+        document.addEventListener('pointerdown', onPointerDown);
+        disarmDesktopListeners = () => {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onResize);
+          document.removeEventListener('pointerdown', onPointerDown);
+        };
+      };
+      const applySelectedDate = (iso) => {
+        const normalized = normalizeDate(iso);
+        if (!normalized) return;
+        selectedDate = normalized;
+        setDisplay(selectedDate);
+        close();
+        if (!applyDateThroughFacets(selectedDate)) reloadWithDate(selectedDate);
+      };
+      const renderCalendar = () => {
+        const lang = document.documentElement.getAttribute('lang') || 'nl-NL';
+        monthLabel.textContent = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(viewDate);
+        grid.innerHTML = '';
+
+        ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach((label) => {
+          const weekdayCell = document.createElement('span');
+          weekdayCell.className = 'search-bar__calendar-weekday';
+          weekdayCell.textContent = label;
+          grid.appendChild(weekdayCell);
+        });
+
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+        for (let i = 0; i < startOffset; i += 1) {
+          const emptyCell = document.createElement('span');
+          emptyCell.className = 'search-bar__calendar-cell search-bar__calendar-cell--empty';
+          grid.appendChild(emptyCell);
+        }
+
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const iso = formatISO(new Date(year, month, day));
+          const dayButton = document.createElement('button');
+          dayButton.type = 'button';
+          dayButton.className = 'search-bar__calendar-cell';
+          dayButton.textContent = String(day);
+
+          if (iso < today) {
+            dayButton.disabled = true;
+            dayButton.classList.add('is-disabled');
+          }
+          if (iso === activeDate) dayButton.classList.add('is-selected');
+
+          dayButton.addEventListener('click', () => {
+            if (dayButton.disabled) return;
+            activeDate = iso;
+            renderCalendar();
+            if (!mobileMql.matches) applySelectedDate(iso);
+          });
+          grid.appendChild(dayButton);
+        }
+      };
+      const open = () => {
+        if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
+        if (popup.parentElement !== document.body) document.body.appendChild(popup);
+        popup.classList.toggle('is-mobile-sheet', mobileMql.matches);
+
+        if (mobileMql.matches) {
+          if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
+          if (popup.parentElement !== document.body) document.body.appendChild(popup);
+          popup.style.position = '';
+          popup.style.top = '';
+          popup.style.left = '';
+          popup.style.width = '';
+          popup.style.transform = '';
+          popup.style.right = '';
+          popup.style.bottom = '';
+        } else {
+          positionDesktopPopup();
+        }
+
+        popup.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+        overlay.classList.toggle('is-open', mobileMql.matches);
+        armDesktopCloseBehavior();
+      };
+
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        activeDate = selectedDate;
+        renderCalendar();
+        open();
+      });
+      overlay.addEventListener('click', close);
+      closeBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        close();
+      });
+      confirmBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        applySelectedDate(activeDate);
+      });
+      prev.addEventListener('click', () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+        renderCalendar();
+      });
+      next.addEventListener('click', () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+        renderCalendar();
+      });
+      setDisplay(selectedDate);
+      renderCalendar();
+    };
+
+    const init = () => {
+      document.querySelectorAll('[data-collection-banner]').forEach(initBanner);
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+    if (typeof Shopify !== 'undefined' && Shopify.designMode) {
+      document.addEventListener('shopify:section:load', init);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.main-collection-banner.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.main-collection-banner.settings.paragraph.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "default": true,
+      "label": "t:sections.main-collection-banner.settings.show_collection_description.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "default": true,
+      "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

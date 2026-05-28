@@ -1,0 +1,700 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-{{ section.id }}-padding {
+      padding-top: 0;
+    }
+  }
+{%- endstyle -%}
+{{ 'section-main-experience-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'main-experience-product.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign chef = product.metafields.custom.culinaire_partner.value
+  assign vendor_image = chef.image | default: product.featured_image
+  assign vendor_title = chef.title | default: product.vendor | default: product.title
+  assign location_metafield = product.metafields.custom.chef_location | default: product.metafields.custom.location
+  assign location = location_metafield.value | default: location_metafield
+  assign current_variant = product.selected_or_first_available_variant
+
+  assign min_persons = 1
+  for option in product.options_with_values
+    if option.name == 'Aantal personen'
+      assign min_persons = option.values[0] | plus: 0
+      break
+    endif
+  endfor
+
+  if min_persons < 1
+    assign min_persons = 1
+  endif
+
+  assign price_per_person = current_variant.price | divided_by: min_persons
+  assign intro_text = product.metafields.global.menu-intro | default: product.description
+  assign sample_menu_content = product.description
+  assign sample_menu_content_text = sample_menu_content | strip_html | strip
+  assign has_sample_menu = false
+  if sample_menu_content_text != blank
+    assign has_sample_menu = true
+  endif
+  assign price_metafield = product.metafields.custom.experience_price
+  if price_metafield == blank
+    assign price_metafield = product.metafields.custom.price_per_person
+  endif
+  if price_metafield == blank
+    assign price_metafield = product.metafields.custom.starting_price
+  endif
+
+  assign menu_modal_id = 'ExperienceMenuModal-' | append: section.id
+  assign price_per_person_suffix = 'discovery.price_per_person_short' | t
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<div class="section-{{ section.id }}-padding color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    {% render 'experience-gallery', section: section %}
+  </div>
+
+  <div class="page-width">
+    <div class="experience-layout">
+      <div class="experience-layout__content">
+        <header class="experience-header merchant-info-card__content">
+          <div class="experience-header__head merchant-info-card__head">
+            <div class="product__title merchant-info-card__title-block">
+              <h1 class="experience-header__title h4">{{ product.title | escape }}</h1>
+            </div>
+            <div class="experience-header__apps">
+              {%- for block in app_blocks -%}
+                {%- render block -%}
+              {%- endfor -%}
+            </div>
+          </div>
+
+          <div class="experience-header__meta merchant-info-card__meta">
+            <span class="experience-header__meta-group merchant-info-card__meta-group">
+              <span class="merchant-info-card__meta-icon" aria-hidden="true">{{ 'icon-map-pin.svg' | inline_asset_content }}</span>
+              <span class="experience-header__value merchant-info-card__meta-text text-body-medium">{{ location | default: section.settings.fallback_location | escape }}</span>
+            </span>
+            <span class="experience-header__meta-group merchant-info-card__meta-group">
+              <span class="merchant-info-card__meta-icon" aria-hidden="true">
+                {{ 'icon-people.svg' | inline_asset_content }}
+              </span>
+              <span class="experience-header__value merchant-info-card__meta-text text-body-medium">
+                {{ 'products.facets.from' | t }}
+                {%- if price_metafield != blank -%}
+                  {{ price_metafield | metafield_text }} {{ price_per_person_suffix }}
+                {%- else -%}
+                  {{ price_per_person | money }} {{ price_per_person_suffix }}
+                {%- endif -%}
+              </span>
+            </span>
+          </div>
+
+          {%- if intro_text != blank -%}
+            <div class="experience-read-more merchant-info-card__description-wrap" style="--experience-lines: {{ section.settings.description_lines }};">
+              <div class="rte experience-read-more__content merchant-info-card__description merchant-info-card__description--clamped text-body-medium" data-experience-intro>
+                {{ intro_text }}
+              </div>
+              <button
+                type="button"
+                class="link underlined-link experience-read-more__toggle merchant-info-card__read-toggle"
+                data-experience-intro-toggle
+                data-label-more="{{ section.settings.read_more_label | escape }}"
+                data-label-less="{{ section.settings.read_less_label | escape }}"
+                aria-expanded="false"
+                hidden
+              >
+                <span data-see-more>{{ section.settings.read_more_label | escape }}</span>
+                <span data-see-less hidden>{{ section.settings.read_less_label | escape }}</span>
+              </button>
+              <div class="experience-header__divider" aria-hidden="true"></div>
+            </div>
+          {%- endif -%}
+        </header>
+
+        <section class="experience-info-card">
+          <div class="experience-info-card__row">
+            {%- if vendor_image != blank -%}
+              <div class="experience-info-card__avatar">
+                {{
+                  vendor_image
+                  | image_url: width: 240
+                  | image_tag:
+                    loading: 'lazy',
+                    sizes: '64px',
+                    widths: '64, 96, 128, 160, 240',
+                    alt: vendor_title | escape
+                }}
+              </div>
+            {%- endif -%}
+            <div class="experience-info-card__content">
+              <h2 class="experience-info-card__title text-body-lg text-body-lg--semibold">{{ vendor_title | escape }}</h2>
+              {%- if section.settings.info_badge_text != blank -%}
+                <p class="experience-info-card__subtitle text-body-md text-body-md--medium">
+                  <span class="experience-info-card__subtitle-icon" aria-hidden="true">{{ 'icon-verified-badge.svg' | inline_asset_content }}</span>
+                  <span>{{ section.settings.info_badge_text | escape }}</span>
+                </p>
+              {%- endif -%}
+            </div>
+          </div>
+        </section>
+
+        <section class="experience-trust-points">
+          {%- assign trust_point_index = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'trust_point' -%}
+              {%- assign trust_point_index = trust_point_index | plus: 1 -%}
+              <article class="experience-trust-point" {{ block.shopify_attributes }}>
+                <div class="experience-trust-point__icon" aria-hidden="true">
+                  {%- if trust_point_index == 1 -%}
+                    {{ 'icon-shield-outline.svg' | inline_asset_content }}
+                  {%- else -%}
+                    {{ 'icon-trust-point.svg' | inline_asset_content }}
+                  {%- endif -%}
+                </div>
+                {%- if block.settings.title != blank -%}
+                  <h3 class="experience-trust-point__title">{{ block.settings.title | escape }}</h3>
+                {%- endif -%}
+              </article>
+            {%- endif -%}
+          {%- endfor -%}
+        </section>
+
+        {%- if has_sample_menu -%}
+          <section class="experience-menu">
+            <div class="experience-menu__header">
+              <h2 class="experience-section-title">{{ section.settings.sample_menu_title | escape }}</h2>
+              {%- if section.settings.sample_menu_subtitle != blank -%}
+                <p class="experience-menu__subtitle">{{ section.settings.sample_menu_subtitle | escape }}</p>
+              {%- endif -%}
+            </div>
+            <div class="experience-menu__preview">
+              <div class="rte">
+                {{ sample_menu_content }}
+              </div>
+            </div>
+            <button
+              type="button"
+              class="link underlined-link"
+              data-menu-modal-open="{{ menu_modal_id }}"
+            >
+              {{ section.settings.sample_menu_read_more_label | escape }}
+            </button>
+          </section>
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'product_info_tabs' -%}
+            <section class="experience-accordions">
+              {%- render 'product-info-tabs', block: block, product: product, section: section -%}
+            </section>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <aside class="experience-layout__form{% if section.settings.enable_sticky_form %} experience-layout__form--sticky{% endif %}">
+        {% render 'experience-booking-form',
+          form_title: section.settings.form_title,
+          form_url: section.settings.fillout_form_url,
+          cta_label: section.settings.cta_label,
+          modal_title: section.settings.modal_title,
+          whatsapp_url: section.settings.whatsapp_url,
+          whatsapp_label: section.settings.whatsapp_label,
+          show_price: section.settings.show_form_price
+        %}
+      </aside>
+    </div>
+  </div>
+
+  {%- if has_sample_menu -%}
+    <dialog class="experience-menu-modal ui-modal-native" id="{{ menu_modal_id }}">
+      <div class="experience-menu-modal__header">
+        <div class="experience-menu-modal__heading">
+          <h2 class="experience-menu-modal__product-title">{{ product.title | escape }}</h2>
+          <p class="experience-menu-modal__title">{{ section.settings.sample_menu_title | escape }}</p>
+        </div>
+        <button type="button" class="experience-menu-modal__close" data-menu-modal-close aria-label="{{ 'accessibility.close' | t }}">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </button>
+      </div>
+      <div class="experience-menu-modal__content rte">
+        {{ sample_menu_content }}
+      </div>
+    </dialog>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Main experience product",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Experience gallery"
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Image zoom",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "hover", "label": "On hover" },
+        { "value": "lightbox", "label": "Lightbox" }
+      ],
+      "default": "hover"
+    },
+    {
+      "type": "text",
+      "id": "see_all_label",
+      "label": "See all label",
+      "default": "See all photos"
+    },
+    {
+      "type": "select",
+      "id": "media_modal_layout",
+      "options": [
+        {
+          "value": "stack",
+          "label": "t:sections.main-product.settings.media_modal_layout.options__1.label"
+        },
+        {
+          "value": "mosaic",
+          "label": "t:sections.main-product.settings.media_modal_layout.options__2.label"
+        }
+      ],
+      "default": "mosaic",
+      "label": "t:sections.main-product.settings.media_modal_layout.label"
+    },
+    {
+      "type": "select",
+      "id": "media_modal_heading",
+      "options": [
+        {
+          "value": "product",
+          "label": "t:sections.main-product.settings.media_modal_heading.options__1.label"
+        },
+        {
+          "value": "vendor",
+          "label": "t:sections.main-product.settings.media_modal_heading.options__2.label"
+        }
+      ],
+      "default": "product",
+      "label": "t:sections.main-product.settings.media_modal_heading.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_variants",
+      "default": false,
+      "label": "t:sections.main-product.settings.hide_variants.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "default": false,
+      "label": "t:sections.main-product.settings.enable_video_looping.label"
+    },
+    {
+      "type": "header",
+      "content": "Header content"
+    },
+    {
+      "type": "range",
+      "id": "description_lines",
+      "label": "Description lines",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "text",
+      "id": "read_more_label",
+      "label": "Read more label",
+      "default": "Read more"
+    },
+    {
+      "type": "text",
+      "id": "read_less_label",
+      "label": "Read less label",
+      "default": "Read less"
+    },
+    {
+      "type": "text",
+      "id": "fallback_location",
+      "label": "Fallback location",
+      "default": "On location"
+    },
+    {
+      "type": "text",
+      "id": "price_suffix",
+      "label": "Price suffix",
+      "default": "p.p."
+    },
+    {
+      "type": "header",
+      "content": "Info card"
+    },
+    {
+      "type": "text",
+      "id": "info_badge_text",
+      "label": "Badge sentence",
+      "default": "A trusted host with highly rated private experiences."
+    },
+    {
+      "type": "header",
+      "content": "Sample menu"
+    },
+    {
+      "type": "text",
+      "id": "sample_menu_title",
+      "label": "Sample menu title",
+      "default": "Sample menu"
+    },
+    {
+      "type": "text",
+      "id": "sample_menu_subtitle",
+      "label": "Sample menu subtitle",
+      "default": "Menus can be customised after confirming your booking."
+    },
+    {
+      "type": "text",
+      "id": "sample_menu_read_more_label",
+      "label": "Sample menu read more label",
+      "default": "Read full menu"
+    },
+    {
+      "type": "header",
+      "content": "Booking form"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_form",
+      "label": "Enable sticky form on desktop",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "Form title",
+      "default": "Book this experience"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Request a quote"
+    },
+    {
+      "type": "url",
+      "id": "fillout_form_url",
+      "label": "Fillout form URL"
+    },
+    {
+      "type": "text",
+      "id": "modal_title",
+      "label": "Form modal title",
+      "default": "Request a quote"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_form_price",
+      "label": "Show price in form",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "whatsapp_url",
+      "label": "WhatsApp URL"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_label",
+      "label": "WhatsApp label",
+      "default": "WhatsApp with sous-chef"
+    },
+    {
+      "type": "text",
+      "id": "form_note",
+      "label": "Form note",
+      "default": "No commitment - receive your quote within 24h."
+    },
+    {
+      "type": "header",
+      "content": "Colors and spacing"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_point",
+      "name": "Trust point",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Verified chef"
+        }
+      ]
+    },
+    {
+      "type": "product_info_tabs",
+      "name": "Product info tabs",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "number_of_tabs",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 3,
+          "label": "Number of tabs"
+        },
+        {
+          "type": "text",
+          "id": "tab_1_title",
+          "label": "Tab 1 title",
+          "default": "Details"
+        },
+        {
+          "type": "text",
+          "id": "tab_1_title_premium",
+          "label": "Tab 1 title (premium)"
+        },
+        {
+          "type": "text",
+          "id": "tab_1_title_market",
+          "label": "Tab 1 title (market)"
+        },
+        {
+          "type": "select",
+          "id": "tab_1_content_type",
+          "label": "Tab 1 content source",
+          "options": [
+            { "value": "product_description", "label": "Product description" },
+            { "value": "custom", "label": "Custom content" },
+            { "value": "preset_inclusive", "label": "Preset: Inclusive (metafields)" },
+            { "value": "preset_dietary", "label": "Preset: Dietary (metafields)" },
+            { "value": "preset_practical", "label": "Preset: Practical info (metafields)" }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_1_content",
+          "label": "Tab 1 custom content"
+        },
+        {
+          "type": "text",
+          "id": "tab_2_title",
+          "label": "Tab 2 title",
+          "default": "What is included"
+        },
+        {
+          "type": "text",
+          "id": "tab_2_title_premium",
+          "label": "Tab 2 title (premium)"
+        },
+        {
+          "type": "text",
+          "id": "tab_2_title_market",
+          "label": "Tab 2 title (market)"
+        },
+        {
+          "type": "select",
+          "id": "tab_2_content_type",
+          "label": "Tab 2 content source",
+          "options": [
+            { "value": "product_description", "label": "Product description" },
+            { "value": "custom", "label": "Custom content" },
+            { "value": "preset_inclusive", "label": "Preset: Inclusive (metafields)" },
+            { "value": "preset_dietary", "label": "Preset: Dietary (metafields)" },
+            { "value": "preset_practical", "label": "Preset: Practical info (metafields)" }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_2_content",
+          "label": "Tab 2 custom content"
+        },
+        {
+          "type": "text",
+          "id": "tab_3_title",
+          "label": "Tab 3 title",
+          "default": "Good to know"
+        },
+        {
+          "type": "text",
+          "id": "tab_3_title_premium",
+          "label": "Tab 3 title (premium)"
+        },
+        {
+          "type": "text",
+          "id": "tab_3_title_market",
+          "label": "Tab 3 title (market)"
+        },
+        {
+          "type": "select",
+          "id": "tab_3_content_type",
+          "label": "Tab 3 content source",
+          "options": [
+            { "value": "product_description", "label": "Product description" },
+            { "value": "custom", "label": "Custom content" },
+            { "value": "preset_inclusive", "label": "Preset: Inclusive (metafields)" },
+            { "value": "preset_dietary", "label": "Preset: Dietary (metafields)" },
+            { "value": "preset_practical", "label": "Preset: Practical info (metafields)" }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_3_content",
+          "label": "Tab 3 custom content"
+        },
+        {
+          "type": "text",
+          "id": "tab_4_title",
+          "label": "Tab 4 title"
+        },
+        {
+          "type": "text",
+          "id": "tab_4_title_premium",
+          "label": "Tab 4 title (premium)"
+        },
+        {
+          "type": "text",
+          "id": "tab_4_title_market",
+          "label": "Tab 4 title (market)"
+        },
+        {
+          "type": "select",
+          "id": "tab_4_content_type",
+          "label": "Tab 4 content source",
+          "options": [
+            { "value": "product_description", "label": "Product description" },
+            { "value": "custom", "label": "Custom content" },
+            { "value": "preset_inclusive", "label": "Preset: Inclusive (metafields)" },
+            { "value": "preset_dietary", "label": "Preset: Dietary (metafields)" },
+            { "value": "preset_practical", "label": "Preset: Practical info (metafields)" }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_4_content",
+          "label": "Tab 4 custom content"
+        },
+        {
+          "type": "text",
+          "id": "tab_5_title",
+          "label": "Tab 5 title"
+        },
+        {
+          "type": "text",
+          "id": "tab_5_title_premium",
+          "label": "Tab 5 title (premium)"
+        },
+        {
+          "type": "text",
+          "id": "tab_5_title_market",
+          "label": "Tab 5 title (market)"
+        },
+        {
+          "type": "select",
+          "id": "tab_5_content_type",
+          "label": "Tab 5 content source",
+          "options": [
+            { "value": "product_description", "label": "Product description" },
+            { "value": "custom", "label": "Custom content" },
+            { "value": "preset_inclusive", "label": "Preset: Inclusive (metafields)" },
+            { "value": "preset_dietary", "label": "Preset: Dietary (metafields)" },
+            { "value": "preset_practical", "label": "Preset: Practical info (metafields)" }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_5_content",
+          "label": "Tab 5 custom content"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Experience showcase",
+      "blocks": [
+        {
+          "type": "trust_point",
+          "settings": {
+            "title": "Verified chef"
+          }
+        },
+        {
+          "type": "trust_point",
+          "settings": {
+            "title": "Premium ingredients"
+          }
+        },
+        {
+          "type": "product_info_tabs",
+          "settings": {
+            "number_of_tabs": 3,
+            "tab_1_title": "Details",
+            "tab_1_content": "<p>Use this tab for a quick overview of the experience.</p>",
+            "tab_2_title": "Dietary preferences",
+            "tab_2_content": "<p>Share allergies and preferences in your request and your chef will adapt the menu.</p>",
+            "tab_3_title": "Good to know",
+            "tab_3_content": "<p>Add timing, cancellation and practical notes here.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

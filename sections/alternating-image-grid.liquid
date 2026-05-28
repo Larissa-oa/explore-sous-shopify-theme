@@ -1,0 +1,291 @@
+<div
+  class="alternating-image-grid section"
+  style="
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="page-width">
+    <div class="alternating-image-grid__items">
+      {%- for block in section.blocks -%}
+        {%- assign is_reversed = false -%}
+        {%- assign item_index_modulo = forloop.index0 | modulo: 2 -%}
+        {%- if item_index_modulo == 1 -%}
+          {%- assign is_reversed = true -%}
+        {%- endif -%}
+
+        <article
+          class="alternating-image-grid__item{% if is_reversed %} alternating-image-grid__item--reversed{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="alternating-image-grid__media-wrapper">
+            <div class="alternating-image-grid__media">
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '360, 533, 720, 900, 1200',
+                    class: 'alternating-image-grid__image'
+                }}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg alternating-image-grid__image' }}
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="alternating-image-grid__content">
+            {%- if block.settings.title != blank -%}
+              <h5 class="alternating-image-grid__title h5">
+                {{ block.settings.title | escape }}
+              </h5>
+            {%- endif -%}
+
+            {%- if block.settings.description != blank -%}
+              <p class="alternating-image-grid__description text-body-sm text-body-sm--regular">
+                {{ block.settings.description | escape }}
+              </p>
+            {%- endif -%}
+
+            {%- if block.settings.body != blank -%}
+              <div class="alternating-image-grid__body text-body-sm text-body-sm--regular rte">
+                {{ block.settings.body }}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.link_label != blank -%}
+              <a
+                class="alternating-image-grid__link text-body-sm text-body-sm--semibold animate-arrow"
+                {% if block.settings.link != blank %}
+                  href="{{ block.settings.link }}"
+                {% endif %}
+              >
+                <span>{{ block.settings.link_label | escape }}</span>
+                <span class="icon-wrap" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-arrow" viewBox="0 0 256 256" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"
+                    />
+                  </svg>
+                </span>
+              </a>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .alternating-image-grid__items {
+    display: grid;
+    gap: var(--space-48);
+  }
+
+  .alternating-image-grid__item {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'media'
+      'content';
+    gap: var(--space-24);
+    align-items: center;
+  }
+
+  .alternating-image-grid__media-wrapper {
+    grid-area: media;
+  }
+
+  .alternating-image-grid__media {
+    border: 0;
+    box-shadow: none;
+    border-radius: var(--product-card-corner-radius);
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .alternating-image-grid__media::after {
+    content: none;
+  }
+
+  .alternating-image-grid__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .alternating-image-grid__content {
+    grid-area: content;
+    display: grid;
+    gap: var(--space-16);
+    align-content: center;
+    width: min(92%, 52rem);
+  }
+
+  .alternating-image-grid__title {
+    margin: 0;
+  }
+
+  .alternating-image-grid__description,
+  .alternating-image-grid__body {
+    margin: 0;
+    color: rgba(var(--color-foreground), var(--opacity-text-muted-body, 0.42));
+    font-size: var(--font-size-small);
+  }
+
+  .alternating-image-grid__body p {
+    margin: 0;
+  }
+
+  .alternating-image-grid__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    width: fit-content;
+    margin-top: var(--space-4);
+    color: rgb(var(--color-button));
+    text-decoration: none;
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-body-sm);
+  }
+
+  .alternating-image-grid__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+  }
+
+  .alternating-image-grid__link .icon-wrap {
+    margin-left: 0.8rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .alternating-image-grid__items {
+      gap: var(--space-40);
+    }
+
+    .alternating-image-grid__item {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'media content';
+      gap: var(--space-24);
+    }
+
+    .alternating-image-grid__media {
+      aspect-ratio: 4 / 3;
+    }
+
+    .alternating-image-grid__media-wrapper {
+      justify-self: start;
+      width: 100%;
+      max-width: 42rem;
+    }
+
+    .alternating-image-grid__item--reversed {
+      grid-template-areas: 'content media';
+    }
+
+    .alternating-image-grid__item--reversed .alternating-image-grid__media-wrapper {
+      justify-self: end;
+    }
+
+    .alternating-image-grid__content {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Alternating image grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Discover new places to dine at"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Find restaurants, special dinners, and tables for everything from casual nights out to bigger plans with friends or family."
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Body",
+          "default": "<p>Order delivery from restaurants nearby, whether you're looking for a quick dinner or planning ahead for later in the week.</p>"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "default": "Explore delivery"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Alternating image grid",
+      "blocks": [
+        {
+          "type": "item"
+        },
+        {
+          "type": "item"
+        },
+        {
+          "type": "item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

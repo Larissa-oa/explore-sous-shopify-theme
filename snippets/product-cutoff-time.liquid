@@ -1,0 +1,71 @@
+{% comment %}
+  Delivery cutoff countdown for Premium products with kitchen_cutoff metafield.
+  Accepts: product, section_id
+{% endcomment %}
+{%- liquid
+  assign product_type_lower = product.type | downcase
+  assign kitchen_cutoff = product.metafields.custom.kitchen_cutoff.value
+  assign partner = product.metafields.custom.culinaire_partner.value
+  assign partner_id = ''
+  if partner
+    assign partner_id = partner.id | default: ''
+  endif
+-%}
+{%- if product_type_lower == 'premium' and kitchen_cutoff -%}
+  {{ 'component-product-cutoff.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign co_sun = kitchen_cutoff.cutoff_sunday
+    assign co_mon = kitchen_cutoff.cutoff_monday
+    assign co_tue = kitchen_cutoff.cutoff_tuesday
+    assign co_wed = kitchen_cutoff.cutoff_wednesday
+    assign co_thu = kitchen_cutoff.cutoff_thursday
+    assign co_fri = kitchen_cutoff.cutoff_friday
+    assign co_sat = kitchen_cutoff.cutoff_saturday
+  -%}
+  <div class="product-cutoff-slot">
+    <script type="application/json" id="ProductCutoffConfig-{{ section_id }}">
+      {
+        "sectionId": {{ section_id | json }},
+        "locale": {{ request.locale.iso_code | default: 'en' | json }},
+        "vendorPartnerId": {{ partner_id | json }},
+        "cutoffTimes": {
+          "Monday": {{ co_mon | json }},
+          "Tuesday": {{ co_tue | json }},
+          "Wednesday": {{ co_wed | json }},
+          "Thursday": {{ co_thu | json }},
+          "Friday": {{ co_fri | json }},
+          "Saturday": {{ co_sat | json }},
+          "Sunday": {{ co_sun | json }}
+        },
+        "strings": {
+          "orderWithin": {{ 'products.product.cutoff.order_within' | t | json }},
+          "toReceive": {{ 'products.product.cutoff.to_receive' | t | json }},
+          "orderBy": {{ 'products.product.cutoff.order_by' | t | json }},
+          "cutoffPassed": {{ 'products.product.cutoff.cutoff_passed' | t | json }},
+          "christmasDec24": {{ 'products.product.cutoff.christmas_dec_24_html' | t | json }},
+          "christmasDec25_26": {{ 'products.product.cutoff.christmas_dec_25_26_html' | t | json }}
+        }
+      }
+    </script>
+    <div
+      class="product-cutoff"
+      data-product-cutoff
+      data-section-id="{{ section_id | escape }}"
+      hidden
+    >
+      <p class="product-cutoff__line" data-cutoff-line>
+        <span class="product-cutoff__muted" data-cutoff-prefix></span>
+        <span class="product-cutoff__pill" data-cutoff-pill hidden>
+          <span class="svg-wrapper product-cutoff__clock" aria-hidden="true">
+            {{- 'icon-cutoff-clock.svg' | inline_asset_content -}}
+          </span>
+          <span class="product-cutoff__countdown" data-cutoff-countdown></span>
+        </span>
+        <span class="product-cutoff__muted" data-cutoff-mid></span>
+        <span class="product-cutoff__date" data-cutoff-delivery></span>
+      </p>
+      <div class="product-cutoff__message rte" data-cutoff-message hidden></div>
+    </div>
+    <script src="{{ 'product-cutoff-time.js' | asset_url }}" defer="defer"></script>
+  </div>
+{%- endif -%}

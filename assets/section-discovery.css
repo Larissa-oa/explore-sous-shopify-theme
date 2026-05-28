@@ -1,0 +1,617 @@
+/* ==========================================================================
+   Discovery section — layout, filters, panels, map split
+   (Header controls: section-discovery-header.css)
+   ========================================================================== */
+
+   .discovery {
+    --discovery-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    --discovery-border: 1px solid rgba(var(--color-foreground), 0.12);
+    --discovery-border-light: 0.1rem solid rgba(var(--color-foreground), 0.08);
+    --discovery-border-header: 1px solid rgba(var(--color-foreground), 0.08);
+    --discovery-bg-subtle: rgba(var(--color-foreground), 0.03);
+    --discovery-bg-hover: var(--filter-chip-background-hover);
+    --discovery-bg-active: var(--filter-chip-background-active);
+    --discovery-bg-active-hover: var(--filter-chip-background-active-hover);
+    --discovery-radius-pill: var(--radius-pill);
+    --discovery-control-height: 4.4rem;
+    --discovery-control-height-mobile: 4rem;
+    --discovery-tabs-surface: rgba(var(--color-foreground), 0.035);
+    --discovery-tabs-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    /* Sticky map column: sits below site header + this bar (72px / 4.5rem) */
+    --discovery-header-offset: var(--filter-bar-height);
+  
+    /* Shared typography for header chips (category, date, location, filters) */
+    --discovery-header-font-size: 1.4rem;
+    --discovery-header-font-weight: 500;
+    --discovery-header-letter-spacing: 0;
+  
+    /* Layout — base.css spacing scale (px tokens match theme rem scale) */
+    --discovery-gap-tight: var(--space-8);
+    --discovery-gap-inline: var(--space-12);
+    --discovery-gap-inner: var(--space-16);
+    --discovery-gap-section: 2rem;
+    --discovery-gap-modal: var(--space-24);
+    --discovery-split-cards: 42%;
+    --discovery-split-map: 58%;
+    --discovery-map-bleed-cards-offset-left: var(--space-24);
+    --discovery-map-bleed-cards-offset-right: var(--space-16);
+    /* Map column: below navbar + discovery bar (breadcrumb is not sticky — use navbar height) */
+    --discovery-sticky-top: calc(var(--header-navbar-height, 0px) + var(--discovery-header-offset, 0px));
+    --discovery-sticky-height: calc(100vh - var(--header-navbar-height, 0px) - var(--discovery-header-offset, 0px));
+  }
+  
+  /* --------------------------------------------------------------------------
+     Filters: panel bar, sidebar, form
+     -------------------------------------------------------------------------- */
+  @media screen and (max-width: 989px) {
+    html.discovery-filters-open,
+    body.discovery-filters-open {
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      overscroll-behavior: none;
+    }
+  }
+  
+  .discovery__panel-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--discovery-gap-inline);
+    padding: var(--discovery-gap-inline) 0;
+    margin-top: var(--discovery-gap-section);
+  }
+  
+  .discovery__panel-bar-head {
+    display: flex;
+    align-items: center;
+    gap: var(--discovery-gap-inline);
+  }
+  
+  .discovery__panel-title {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: var(--font-weight-semibold, 600);
+    color: rgb(var(--color-foreground));
+    letter-spacing: -0.02em;
+  }
+  
+  .discovery__panel-bar-divider {
+    width: var(--input-border-width);
+    height: var(--discovery-gap-inner);
+    background: rgba(var(--color-foreground), 0.15);
+    flex-shrink: 0;
+  }
+  
+  .discovery__panel-bar-count {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium, 500);
+    color: rgb(var(--color-foreground));
+    opacity: 0.85;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2rem;
+    position: relative;
+  }
+  
+  .discovery__panel-bar-count.is-loading [data-discovery-count-text] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  
+  /* Same pattern as .search-bar__spinner (component-search-bar.css) */
+  .discovery__panel-bar-spinner {
+    display: none;
+    flex-shrink: 0;
+    width: var(--discovery-gap-inner);
+    height: var(--discovery-gap-inner);
+    border: 0.2rem solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: discovery-panel-count-spin var(--duration-extra-long) linear infinite;
+    opacity: 0.9;
+    box-sizing: border-box;
+  }
+  
+  .discovery__panel-bar-count.is-loading .discovery__panel-bar-spinner {
+    display: block;
+  }
+  
+  @keyframes discovery-panel-count-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  @media screen and (max-width: 989px) {
+    .discovery__panel-bar {
+      gap: var(--discovery-gap-tight);
+      padding: 1rem 0;
+    }
+  
+    .discovery__panel-bar-head {
+      gap: 1rem;
+    }
+  
+    .discovery__panel-title {
+      font-size: 2rem;
+    }
+  
+    .discovery__panel-bar-divider {
+      height: 1.4rem;
+    }
+  
+  }
+  
+  /* Panel layout */
+  .discovery__panel-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--discovery-gap-section);
+  }
+  
+  /* Filters sidebar */
+  .discovery__filters-sidebar {
+    width: 100%;
+    padding: var(--discovery-gap-section);
+    background: rgb(var(--color-background));
+    border-radius: var(--media-radius);
+    border: var(--discovery-border-light);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .discovery__filters-sidebar-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--discovery-gap-inner);
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  
+  .discovery__filters-sidebar-inner > .discovery__filter-form {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  
+  .discovery__filters-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .discovery__filters-sidebar-title {
+    margin: 0;
+    font-size: calc(var(--font-size-body, 16px) + 2px);
+    font-weight: var(--font-weight-semibold, 600);
+    color: rgb(var(--color-foreground));
+  }
+  
+  @media screen and (min-width: 750px) {
+    [data-discovery-filters-split-inner][data-discovery-filters-mode="cuisine"] .discovery__filters-sidebar-subtitle,
+    [data-discovery-filters-split-inner][data-discovery-filters-mode="cuisine"] .discovery__filters-sidebar-options,
+    [data-discovery-filters-split-inner][data-discovery-filters-mode="kitchen-type"] .discovery__filters-sidebar-subtitle,
+    [data-discovery-filters-split-inner][data-discovery-filters-mode="kitchen-type"] .discovery__filters-sidebar-options {
+      display: none;
+    }
+  }
+  
+  .discovery__filters-sidebar-subtitle {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: var(--font-weight-semibold, 600);
+    color: rgb(var(--color-foreground));
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  
+  .discovery__filters-sidebar-close {
+    padding: 0.5rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: rgb(var(--color-foreground));
+    opacity: 0.7;
+    transition: opacity var(--duration-short) ease;
+  }
+  
+  .discovery__filters-sidebar-close:hover {
+    opacity: 1;
+  }
+  
+  .discovery__filters-sidebar-close .icon {
+    width: 2rem;
+    height: 2rem;
+  }
+  
+  .discovery__filters-sidebar-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--discovery-gap-tight);
+  }
+  
+  .discovery__filters-option {
+    padding: var(--discovery-gap-tight) var(--discovery-gap-inner);
+    border: var(--discovery-border-light);
+    border-radius: var(--discovery-radius-pill);
+    background: transparent;
+    font-size: var(--font-size-small);
+    color: rgb(var(--color-foreground));
+    cursor: pointer;
+    transition: border-color var(--duration-short) ease, background var(--duration-short) ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  
+  a.discovery__filters-option:visited {
+    color: rgb(var(--color-foreground));
+  }
+  
+  a.discovery__filters-option.is-active:visited {
+    color: rgb(var(--color-button, var(--color-foreground)));
+  }
+  
+  .discovery__filters-option:hover {
+    border-color: rgb(var(--color-foreground));
+    background: var(--discovery-bg-hover);
+  }
+  
+  .discovery__filters-option.is-active {
+    border-color: transparent;
+    background: var(--discovery-bg-active);
+    color: rgb(var(--color-button, var(--color-foreground)));
+  }
+  
+  /* Desktop: centered modal; mobile: full screen */
+  @media screen and (min-width: 990px) {
+    .discovery__panel-inner--with-filters .discovery__panel-layout:not(.is-filters-open) .discovery__filters-sidebar {
+      display: none !important;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout:not(.is-filters-open) .discovery__filters-backdrop {
+      display: none !important;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-backdrop {
+      display: block !important;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.52);
+      -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+      backdrop-filter: blur(var(--overlay-backdrop-blur));
+      cursor: pointer;
+      animation: discovery-filters-backdrop var(--duration-default) ease;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-sidebar {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      width: 100%;
+      max-width: 56rem;
+      height: auto;
+      max-height: min(90vh, calc(100vh - 4rem));
+      overflow: visible;
+      display: flex !important;
+      flex-direction: column;
+      padding: var(--discovery-gap-modal);
+      border-radius: var(--media-radius, var(--radius-12));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-sidebar .discovery__filters-sidebar-inner {
+      flex: 0 1 auto;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-sidebar .discovery__filter-form {
+      flex: 0 1 auto;
+      overflow: visible;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-sidebar .discovery__filter-groups {
+      flex: 0 1 auto;
+      max-height: min(55vh, 36rem);
+      overflow-y: auto;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout .discovery__panel-content {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+  
+  @keyframes discovery-filters-backdrop {
+    from {
+      opacity: 0;
+    }
+  
+    to {
+      opacity: 1;
+    }
+  }
+  
+  @media screen and (max-width: 989px) {
+    .discovery__filters-backdrop {
+      display: none !important;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-backdrop {
+      display: block !important;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.52);
+      -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+      backdrop-filter: blur(var(--overlay-backdrop-blur));
+      cursor: pointer;
+      animation: discovery-filters-backdrop var(--duration-default) ease;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__filters-sidebar {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10000;
+      margin: 0;
+      padding: max(var(--discovery-gap-section), env(safe-area-inset-top))
+        max(var(--discovery-gap-section), env(safe-area-inset-right))
+        max(var(--discovery-gap-section), env(safe-area-inset-bottom))
+        max(var(--discovery-gap-section), env(safe-area-inset-left));
+      border-radius: 0;
+      border: none;
+      background: rgb(var(--color-background));
+      overflow-y: hidden;
+      overflow-x: visible;
+      transform: translateX(-100%);
+      transition: transform var(--duration-medium) ease;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout .discovery__filters-sidebar[hidden] {
+      display: none !important;
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-sidebar:not([hidden]) {
+      display: flex !important;
+      flex-direction: column;
+      transform: translateX(0);
+      box-shadow: 0.2rem 0 1rem rgba(0, 0, 0, 0.08);
+    }
+  
+    .discovery__panel-inner--with-filters .discovery__panel-layout.is-filters-open .discovery__filters-sidebar:not([hidden]) .discovery__filters-sidebar-title {
+      font-size: 1.8rem;
+    }
+  }
+  
+  /* --------------------------------------------------------------------------
+     Body panels: grid, load more, empty
+     -------------------------------------------------------------------------- */
+  .discovery__body {
+    min-height: 20rem;
+  }
+  
+  .discovery__panel {
+    animation: discovery-fade-in var(--duration-default) ease;
+  }
+  
+  .discovery__panel[hidden] {
+    display: none !important;
+  }
+  
+  .discovery__panel.is-active {
+    display: block;
+  }
+  
+  @keyframes discovery-fade-in {
+    from {
+      opacity: 0;
+    }
+  
+    to {
+      opacity: 1;
+    }
+  }
+  
+  .discovery__panel-head {
+    margin-bottom: var(--discovery-gap-section);
+  }
+  
+  .discovery__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .discovery__grid .grid__item .card-wrapper {
+    height: 100%;
+  }
+  
+  .discovery__panel-content:not(.discovery__panel-content--with-map) .discovery__grid .grid__item {
+    flex-grow: 0;
+  }
+  
+  .discovery__grid-item {
+    padding-bottom: var(--discovery-gap-section);
+    /*
+      content-visibility: auto tells the browser it can skip layout/paint for
+      items that are currently off-screen, dramatically reducing initial render
+      work when 100-250 product cards are in the DOM.
+      contain-intrinsic-size reserves approximate space so scroll position stays
+      stable while the browser renders content on scroll.
+    */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+  
+  /* First page of items (load_more_count) are always fully rendered to avoid
+     CLS from the intrinsic-size placeholder snapping to the real height. */
+  .discovery__grid-item--above-fold {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
+  
+  .discovery__load-more {
+    margin-top: var(--discovery-gap-section);
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+  
+  .discovery__load-more[hidden] {
+    display: none !important;
+  }
+  
+  .discovery__empty {
+    padding: 3rem 0;
+    text-align: center;
+    opacity: 0.8;
+  }
+  
+  .discovery__empty[hidden] {
+    display: none !important;
+  }
+  
+  /* Pickup / Dine-in: cards column + map column, with dedicated map-bleed variant on desktop. */
+  .discovery__panel-inner--map-bleed {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .discovery__panel-inner--map-bleed {
+      padding-left: 5rem;
+      padding-right: 5rem;
+    }
+  }
+
+  .discovery__panel-content--with-map {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  
+  .discovery__panel-content--with-map .discovery__cards-column,
+  .discovery__panel-content--with-map .discovery__map-column {
+    min-width: 0;
+    border-radius: 0;
+  }
+  
+  .discovery__panel-content--with-map .discovery__cards-column {
+    flex: 1 1 auto;
+    padding: 0;
+  }
+  
+  .discovery__panel-content--with-map .discovery__map-column {
+    flex: 0 0 auto;
+    min-height: 24rem;
+    margin-bottom: 2.5rem;
+  }
+  
+  .discovery__panel-content--with-map .discovery__map-column .discovery__map,
+  .discovery__panel-content--with-map .discovery__map-column .discovery__map-container {
+    border-radius: 0;
+  }
+  
+  @media screen and (min-width: 990px) {
+    .discovery__panel-inner--map-bleed {
+      padding-right: 0;
+    }
+
+    .discovery__panel-content--with-map {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  
+    .discovery__panel-content--with-map .discovery__cards-column {
+      flex: 0 0 var(--discovery-split-cards);
+      max-width: var(--discovery-split-cards);
+      padding: 0 var(--discovery-map-bleed-cards-offset-right) 0 var(--discovery-map-bleed-cards-offset-left);
+    }
+  
+    .discovery__panel-content--with-map .discovery__map-column {
+      flex: 0 0 var(--discovery-split-map);
+      max-width: var(--discovery-split-map);
+      min-height: 40rem;
+      margin-bottom: 0;
+      position: sticky;
+      top: var(--discovery-sticky-top);
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      height: var(--discovery-sticky-height);
+      max-height: var(--discovery-sticky-height);
+      overflow: hidden;
+    }
+  
+    .discovery__panel-content--with-map .discovery__map-column .discovery__map {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+  
+    .discovery__panel-content--with-map .discovery__map-column .discovery__map-container {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+    }
+  
+    .discovery__cards-column {
+      box-shadow: 4px 0 8px -4px rgba(0, 0, 0, 0.08);
+    }
+  }
+  
+  /* Panel bar above vendor list (Pickup/Dine-in) */
+  .discovery__cards-column > .discovery__panel-bar {
+    margin-bottom: 1rem;
+    width: 100%;
+  }
+  
+  /* Vendor list: single column, centred cards, divider between rows */
+  .discovery__panel-content--with-map .discovery__grid--vendors {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  
+  .discovery__panel-content--with-map .discovery__grid--vendors .discovery__grid-item {
+    width: 100%;
+    min-width: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 0;
+  }
+  
+  .discovery__panel-content--with-map .discovery__grid--vendors .discovery__grid-item + .discovery__grid-item {
+    border-top: none;
+  }
+  

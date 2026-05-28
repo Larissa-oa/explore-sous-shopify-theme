@@ -1,0 +1,313 @@
+/* Merchant info — aligns with product main header typography (main-product) */
+
+.merchant-info-card {
+  --merchant-info-gap: var(--space-16);
+  /* Primary blue for all merchant icons (same as button background token) */
+  --merchant-info-icon-blue: rgb(var(--color-button));
+  /* Narrow copy column on desktop; slightly wider than gallery ratio so description breathes */
+  --merchant-info-copy-max: 100%;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-info-card {
+    --merchant-info-copy-max: min(62rem, 60%);
+  }
+}
+
+.merchant-info-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+/* Title row: product page title scale */
+.merchant-info-card .product__title {
+  margin-bottom: 0;
+}
+
+.merchant-info-card .product__title h2 {
+  font-size: var(--font-size-h1-product);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: rgb(var(--color-foreground));
+}
+
+.merchant-info-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.merchant-info-card__title-block {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.merchant-info-card__toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.merchant-info-card__share-feedback {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.8rem);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: 0.5rem 0.9rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+  border-radius: 0.8rem;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0.8rem 1rem rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-body);
+  color: rgb(var(--color-foreground));
+  opacity: 0.96;
+  pointer-events: none;
+}
+
+.merchant-info-card__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+  border-radius: var(--buttons-radius, var(--radius-10));
+  background: transparent;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+  transition:
+    opacity var(--duration-short) ease,
+    border-color var(--duration-short) ease,
+    color var(--duration-short) ease;
+}
+
+.merchant-info-card__icon-btn:hover {
+  opacity: 0.88;
+  border-color: rgba(var(--color-foreground), 0.22);
+  background: transparent;
+  color: rgb(var(--color-foreground));
+}
+
+/* Share: ghost outline, black icon (icon-merchant-share.svg, no global .icon class) */
+.merchant-info-card__icon-btn[data-merchant-share] .svg-wrapper,
+.merchant-info-card__icon-btn[data-merchant-share] svg {
+  color: rgb(var(--color-foreground));
+}
+
+.merchant-info-card__icon-btn[data-merchant-share] .icon-merchant-share path {
+  fill: currentColor;
+  stroke: none;
+}
+
+@media screen and (forced-colors: active) {
+  .merchant-info-card__icon-btn[data-merchant-share] svg {
+    color: CanvasText;
+  }
+}
+
+.merchant-info-card__icon-btn .svg-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  pointer-events: none;
+}
+
+.merchant-info-card__icon-btn .icon,
+.merchant-info-card__icon-btn svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* Metadata: primary blue icons, body-small black labels. Space between location + cuisine groups (no dot). */
+.merchant-info-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-24);
+  margin-top: var(--space-sm);
+}
+
+.merchant-info-card__meta-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.merchant-info-card__meta-group--cuisine {
+  align-items: center;
+}
+
+.merchant-info-card__meta-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.merchant-info-card__meta-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--merchant-info-icon-blue);
+}
+
+.merchant-info-card__meta-icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  display: block;
+  color: inherit;
+}
+
+.merchant-info-card__meta-icon .icon-map-pin,
+.merchant-info-card__meta-icon .icon-map-pin path,
+.merchant-info-card__meta-icon .icon-map-pin circle,
+.merchant-info-card__meta-icon .icon-fork-knife path {
+  fill: currentColor;
+  stroke: none;
+}
+
+
+.merchant-info-card__meta-text,
+.merchant-info-card__meta-tag {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  color: rgb(var(--color-foreground));
+}
+
+/* Dot only between multiple cuisine tags */
+.merchant-info-card__meta-tag-sep {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: rgba(var(--color-foreground), 0.35);
+  flex-shrink: 0;
+}
+
+/* Description — matches .product-main-header .product__description--collapsible */
+.merchant-info-card__description {
+  margin: var(--space-md) 0 0;
+  max-width: var(--merchant-info-copy-max);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: rgba(var(--color-foreground), var(--opacity-text-muted-body));
+}
+
+.merchant-info-card__description--clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
+.merchant-info-card__description.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+/* Matches description typography; black text + underlined link (overrides .underlined-link link color) */
+.merchant-info-card__read-toggle.link.underlined-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: inherit;
+  line-height: var(--line-height-body);
+  letter-spacing: inherit;
+  color: rgb(var(--color-foreground));
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  text-decoration-thickness: 0.1rem;
+  transition: text-decoration-thickness ease 100ms;
+}
+
+.merchant-info-card__read-toggle.link.underlined-link:hover {
+  color: rgb(var(--color-foreground));
+  text-decoration-thickness: 0.2rem;
+}
+
+/* Footer: read-more link + CTA buttons (column on small screens, one row on desktop) */
+.merchant-info-card__footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-md);
+  width: 100%;
+}
+
+.merchant-info-card__footer-row:not(.merchant-info-card__footer-row--actions-only) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-24);
+}
+
+.merchant-info-card__description + .merchant-info-card__footer-row {
+  margin-top: var(--space-8);
+}
+
+.merchant-info-card__footer-row--actions-only {
+  justify-content: flex-end;
+}
+
+.merchant-info-card__footer-start {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: var(--merchant-info-copy-max);
+  text-align: left;
+}
+
+.merchant-info-card__footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  justify-content: flex-start;
+  max-width: 100%;
+}
+
+.merchant-info-card__footer-actions .button {
+  margin: 0;
+  flex: 0 0 auto;
+  min-width: auto;
+}
+
+@media screen and (min-width: 750px) {
+  .merchant-info-card__footer-row:not(.merchant-info-card__footer-row--actions-only) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .merchant-info-card__footer-actions {
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+}

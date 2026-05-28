@@ -1,0 +1,246 @@
+{{ 'section-image-with-text-2.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_id = 'ImageWithText-' | append: section.id
+  assign color_scheme = section.settings.color_scheme
+  assign image_position = section.settings.image_position
+  assign image_aspect_ratio = section.settings.image_aspect_ratio
+
+  if image_aspect_ratio == 'auto'
+    if section.settings.image != blank
+      assign image_aspect_ratio = section.settings.image.aspect_ratio
+    else
+      assign image_aspect_ratio = 1.333
+    endif
+  endif
+-%}
+
+<div
+  id="{{ section_id }}"
+  class="image-with-text{% if section.settings.full_width %} image-with-text--full-width{% endif %}"
+  style="
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="image-with-text__inner page-width">
+
+    {%- comment -%} This inner card gets the color scheme + border-radius {%- endcomment -%}
+    <div class="image-with-text__card color-{{ color_scheme }} gradient">
+      <div class="image-with-text__grid{% if image_position == 'right' %} image-with-text__grid--image-right{% endif %}">
+
+        {%- comment -%} TEXT COLUMN {%- endcomment -%}
+        <div class="image-with-text__content">
+          {%- if section.settings.subheading != blank -%}
+            <p class="image-with-text__subheading caption-with-letter-spacing">
+              {{ section.settings.subheading }}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.heading != blank -%}
+            <h2 class="image-with-text__heading {{ section.settings.heading_size }}">
+              {{ section.settings.heading }}
+            </h2>
+          {%- endif -%}
+
+          {%- if section.settings.text != blank -%}
+            <div class="image-with-text__text rte">
+              {{ section.settings.text }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.button_label != blank -%}
+            <div class="image-with-text__buttons">
+              <a
+                href="{{ section.settings.button_link }}"
+                class="button {% if section.settings.button_style_secondary %}button--secondary{% else %}button--primary{% endif %}"
+              >
+                {{ section.settings.button_label | escape }}
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} IMAGE COLUMN {%- endcomment -%}
+        <div class="image-with-text__media-wrapper">
+          {%- if section.settings.image != blank -%}
+            <div
+              class="image-with-text__media global-media-settings"
+              style="--image-aspect-ratio: {{ image_aspect_ratio }};"
+            >
+              {{
+                section.settings.image
+                | image_url: width: 1500
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '375, 750, 1100, 1500',
+                  class: 'image-with-text__image'
+              }}
+            </div>
+          {%- else -%}
+            <div
+              class="image-with-text__media image-with-text__media--placeholder global-media-settings"
+              style="--image-aspect-ratio: {{ image_aspect_ratio }};"
+            >
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            </div>
+          {%- endif -%}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image with text 2",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position on desktop",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "section_max_width",
+      "label": "Section max width",
+      "min": 800,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1200,
+      "info": "Max width for this block (card + grid). Uses this value directly—not limited by the theme’s default page width. On small screens it still fits the viewport."
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        { "value": "0.75", "label": "Portrait (3:4)" },
+        { "value": "1", "label": "Square (1:1)" },
+        { "value": "1.333", "label": "Landscape (4:3)" },
+        { "value": "1.777", "label": "Wide (16:9)" },
+        { "value": "auto", "label": "Adapt to image" }
+      ],
+      "default": "1.333"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "NEW ARRIVAL"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Did you know we've also got this other thing?"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h5", "label": "Small" },
+        { "value": "h4", "label": "Medium" },
+        { "value": "h1", "label": "Large" }
+      ],
+      "default": "h4"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit with SOUS.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Click me"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_style_secondary",
+      "label": "Use secondary button style",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text 2"
+    }
+  ]
+}
+{% endschema %}

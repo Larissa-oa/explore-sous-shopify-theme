@@ -1,0 +1,133 @@
+{%- comment -%} Merchant location block {%- endcomment -%}
+{%- liquid
+  assign merchant_collection = merchant_collection | default: collection
+
+  assign ll_raw = merchant_collection.metafields.custom.latitude_longitude.value | default: merchant_collection.metafields.custom.latitude_longitude | strip
+
+  assign lat_val = ''
+  assign lng_val = ''
+  if ll_raw != blank
+    assign ll_parts = ll_raw | split: ','
+    if ll_parts.size >= 2
+      assign lat_val = ll_parts[0] | strip
+      assign lng_val = ll_parts[1] | strip
+    endif
+  endif
+
+  assign vendor_address_meta = merchant_collection.metafields.custom.vendor_address
+  assign vendor_address_raw = vendor_address_meta.value | default: vendor_address_meta
+  assign vendor_address_display = ''
+
+  if vendor_address_raw != blank
+    if vendor_address_raw.address1 != blank or vendor_address_raw.city != blank
+      assign vendor_address_display = vendor_address_raw.address1 | default: ''
+      if vendor_address_raw.city != blank
+        if vendor_address_display != ''
+          assign vendor_address_display = vendor_address_display | append: ', '
+        endif
+        assign vendor_address_display = vendor_address_display | append: vendor_address_raw.city
+      endif
+    else
+      assign vendor_address_display = vendor_address_raw | strip
+    endif
+  endif
+
+  assign vendor_contact = merchant_collection.metafields.custom.vendor_contact.value | default: merchant_collection.metafields.custom.vendor_contact | strip
+
+  assign location_first_word = ''
+  if vendor_address_display != blank
+    assign location_words = vendor_address_display | split: ' '
+    assign location_first_word = location_words | first | strip
+  endif
+
+  assign directions_url = ''
+  if lat_val != blank and lng_val != blank
+    assign directions_url = 'https://www.google.com/maps/dir/?api=1&destination=' | append: lat_val | append: ',' | append: lng_val
+  endif
+
+  assign show_block = false
+  if lat_val != blank and lng_val != blank
+    assign show_block = true
+  endif
+
+  assign map_title = merchant_collection.title | default: 'Merchant' | prepend: 'Map: '
+-%}
+
+{%- if show_block -%}
+  {%- style -%}
+    #MerchantLocation-{{ section.id }} {
+      --merchant-location-max-width: var(--page-width);
+    }
+  {%- endstyle -%}
+  <link rel="preconnect" href="https://api.mapbox.com" crossorigin>
+  <link rel="dns-prefetch" href="https://api.mapbox.com">
+  {{ 'mapbox-shared.css' | asset_url | stylesheet_tag }}
+  {{ 'component-merchant-location-block.css' | asset_url | stylesheet_tag }}
+  <div class="merchant-location" id="MerchantLocation-{{ section.id }}">
+    <div class="merchant-location__inner">
+      <div class="merchant-location__map-wrap">
+        <div class="merchant-location__map">
+          <script type="application/json" data-merchant-location-config>
+            {"lat":{{ lat_val | json }},"lng":{{ lng_val | json }}}
+          </script>
+          <div
+            class="merchant-location__mapbox-map"
+            data-mapbox-token="{{ settings.mapbox_public_token | default: '' | escape }}"
+            data-mapbox-style="mapbox://styles/mapbox/standard"
+            aria-label="{{ map_title | escape }}"
+          ></div>
+        </div>
+
+        <aside class="merchant-location__info">
+          <h2 class="merchant-location__title">
+            {{- merchant_collection.title | escape -}}
+            {%- if location_first_word != blank %} {{ location_first_word | escape }}{% endif -%}
+          </h2>
+
+          {%- if vendor_address_display != blank -%}
+            <p class="merchant-location__address">{{ vendor_address_display | escape }}</p>
+          {%- endif -%}
+
+          <div class="merchant-location__meta">
+            {%- if directions_url != blank -%}
+              <div class="merchant-location__meta-item">
+                <p class="merchant-location__meta-label">Location</p>
+                <a
+                  href="{{ directions_url }}"
+                  class="merchant-location__meta-link"
+                  data-merchant-directions-link
+                  data-lat="{{ lat_val }}"
+                  data-lng="{{ lng_val }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="merchant-location__meta-icon" aria-hidden="true">{{ 'icon-map-pin.svg' | inline_asset_content }}</span>
+                  <span>Get directions</span>
+                </a>
+              </div>
+            {%- endif -%}
+
+            {%- if vendor_contact != blank -%}
+              <div class="merchant-location__meta-item">
+                <p class="merchant-location__meta-label">Contact</p>
+                <a
+                  href="tel:{{ vendor_contact | replace: ' ', '' | replace: '(', '' | replace: ')', '' }}"
+                  class="merchant-location__meta-link"
+                >
+                  <span class="merchant-location__meta-icon merchant-location__meta-icon--phone" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                  </span>
+                  <span>{{ vendor_contact | escape }}</span>
+                </a>
+              </div>
+            {%- endif -%}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <script src="{{ 'mapbox-shared.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'component-merchant-location-block.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}

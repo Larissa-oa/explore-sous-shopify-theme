@@ -1,0 +1,492 @@
+{{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign visible_items = section.settings.visible_items | default: 5
+  assign has_more_items = false
+  if section.blocks.size > visible_items
+    assign has_more_items = true
+  endif
+-%}
+
+<section
+  class="faq-accordion section-{{ section.id }}-padding color-{{ section.settings.color_scheme }} gradient{% if has_more_items %} is-collapsed{% endif %}"
+  data-faq-accordion
+  data-visible-items="{{ visible_items }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="page-width">
+    <div class="faq-accordion__grid{% if has_more_items %} faq-accordion__grid--has-more{% endif %}">
+      <div class="faq-accordion__intro">
+        {%- if section.settings.title != blank -%}
+          <h2 class="faq-accordion__title">{{ section.settings.title }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <div class="faq-accordion__description rte">{{ section.settings.description }}</div>
+        {%- endif -%}
+
+        <div class="faq-accordion__avatars" aria-hidden="true">
+          {%- if section.settings.avatar_1 != blank -%}
+            <span class="faq-accordion__avatar">
+              {{
+                section.settings.avatar_1
+                | image_url: width: 96
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '48, 64, 96',
+                  sizes: '32px',
+                  alt: section.settings.avatar_1_alt | escape
+              }}
+            </span>
+          {%- endif -%}
+          {%- if section.settings.avatar_2 != blank -%}
+            <span class="faq-accordion__avatar">
+              {{
+                section.settings.avatar_2
+                | image_url: width: 96
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '48, 64, 96',
+                  sizes: '32px',
+                  alt: section.settings.avatar_2_alt | escape
+              }}
+            </span>
+          {%- endif -%}
+          {%- if section.settings.avatar_3 != blank -%}
+            <span class="faq-accordion__avatar">
+              {{
+                section.settings.avatar_3
+                | image_url: width: 96
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '48, 64, 96',
+                  sizes: '32px',
+                  alt: section.settings.avatar_3_alt | escape
+              }}
+            </span>
+          {%- endif -%}
+          {%- if section.settings.avatar_4 != blank -%}
+            <span class="faq-accordion__avatar">
+              {{
+                section.settings.avatar_4
+                | image_url: width: 96
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '48, 64, 96',
+                  sizes: '32px',
+                  alt: section.settings.avatar_4_alt | escape
+              }}
+            </span>
+          {%- endif -%}
+          {%- if section.settings.avatar_5 != blank -%}
+            <span class="faq-accordion__avatar">
+              {{
+                section.settings.avatar_5
+                | image_url: width: 96
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '48, 64, 96',
+                  sizes: '32px',
+                  alt: section.settings.avatar_5_alt | escape
+              }}
+            </span>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="faq-accordion__content">
+        <div class="faq-accordion__list">
+          {%- for block in section.blocks -%}
+            <div
+              class="faq-accordion__item product__accordion accordion{% if forloop.index > visible_items %} faq-accordion__item--extra{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              <details id="FaqDetails-{{ section.id }}-{{ block.id }}">
+                <summary>
+                  <div class="summary__title">
+                    <h3 class="h5 accordion__title">{{ block.settings.question | escape }}</h3>
+                  </div>
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                </summary>
+                <div class="accordion__content rte" id="FaqAccordion-{{ section.id }}-{{ block.id }}">
+                  {{ block.settings.answer }}
+                </div>
+              </details>
+            </div>
+          {%- endfor -%}
+
+          {%- if has_more_items -%}
+            <div class="faq-accordion__fade" aria-hidden="true"></div>
+          {%- endif -%}
+        </div>
+
+        {%- if has_more_items -%}
+          <button
+            type="button"
+            class="button button--link faq-accordion__toggle"
+            data-faq-toggle
+            data-read-more="{{ section.settings.read_more_label | escape }}"
+            data-read-less="{{ section.settings.read_less_label | escape }}"
+            aria-expanded="false"
+          >
+            {{ section.settings.read_more_label | escape }}
+          </button>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% stylesheet %}
+  .faq-accordion__grid {
+    display: grid;
+    gap: 3.2rem;
+    align-items: start;
+  }
+
+  .faq-accordion__intro {
+    align-self: start;
+    padding-top: 0;
+  }
+
+  .faq-accordion__title {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .faq-accordion__description {
+    margin-top: 1.6rem;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    font-weight: 400;
+    color: rgba(var(--color-foreground), 0.65);
+  }
+
+  .faq-accordion__avatars {
+    display: flex;
+    align-items: center;
+    margin-top: 2rem;
+  }
+
+  .faq-accordion__avatar {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 0.2rem solid rgb(var(--color-background));
+    box-sizing: border-box;
+  }
+
+  .faq-accordion__avatar + .faq-accordion__avatar {
+    margin-left: -1rem;
+  }
+
+  .faq-accordion__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .faq-accordion__content {
+    position: relative;
+    align-self: start;
+  }
+
+  .faq-accordion__list {
+    position: relative;
+    z-index: 1;
+  }
+
+  .faq-accordion.is-collapsed .faq-accordion__list {
+    overflow: hidden;
+    max-height: var(--faq-collapsed-height, none);
+  }
+
+  .faq-accordion__item {
+    margin-top: 0;
+  }
+
+  .faq-accordion__item + .faq-accordion__item {
+    border-top: 0;
+  }
+
+  .faq-accordion__item .accordion__title {
+    max-width: calc(100% - 3rem);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .faq-accordion__item .accordion__content {
+    margin-top: 0.4rem;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .faq-accordion__fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12rem;
+    z-index: 5;
+    pointer-events: none;
+    display: none;
+    background: linear-gradient(
+      to top,
+      #efedea 10%,
+      rgba(239, 237, 234, 0.92) 34%,
+      rgba(239, 237, 234, 0.68) 58%,
+      rgba(239, 237, 234, 0.3) 80%,
+      rgba(239, 237, 234, 0) 100%
+    );
+    box-shadow: inset 0 -2.8rem 2.8rem rgba(239, 237, 234, 0.45);
+  }
+
+  .faq-accordion .faq-accordion__toggle.button--link {
+    margin-top: 1.2rem;
+    padding: 0;
+    color: rgb(var(--color-foreground));
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .faq-accordion .faq-accordion__toggle.button--link:hover {
+    color: rgb(var(--color-foreground));
+  }
+
+  .faq-accordion:not(.is-collapsed) .faq-accordion__fade {
+    display: none;
+  }
+
+  .faq-accordion.is-collapsed .faq-accordion__fade {
+    display: block !important;
+  }
+
+  @media screen and (min-width: 990px) {
+    .faq-accordion__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 10rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const sections = document.querySelectorAll('[data-faq-accordion]');
+
+    sections.forEach((section) => {
+      const button = section.querySelector('[data-faq-toggle]');
+      const list = section.querySelector('.faq-accordion__list');
+      if (!button || !list) return;
+      const readMoreLabel = button.dataset.readMore || 'View all';
+      const readLessLabel = button.dataset.readLess || 'Read less';
+      const visibleItems = Number(section.dataset.visibleItems || 5);
+      const items = Array.from(section.querySelectorAll('.faq-accordion__item'));
+
+      const setCollapsedHeight = () => {
+        let height = 0;
+        for (let index = 0; index < Math.min(visibleItems, items.length); index++) {
+          height += items[index].offsetHeight;
+        }
+        section.style.setProperty('--faq-collapsed-height', `${height}px`);
+      };
+
+      setCollapsedHeight();
+      window.addEventListener('resize', setCollapsedHeight);
+
+      button.addEventListener('click', () => {
+        const isCollapsed = section.classList.toggle('is-collapsed');
+        button.setAttribute('aria-expanded', String(!isCollapsed));
+        button.textContent = isCollapsed ? readMoreLabel : readLessLabel;
+        if (isCollapsed) setCollapsedHeight();
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Faq accordion",
+  "tag": "section",
+  "class": "section-faq-accordion",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Do you have questions? We are here to help you."
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Check out the most frequently asked questions our customers ask us. Still have questions? Then contact our customer service.</p>"
+    },
+    {
+      "type": "range",
+      "id": "visible_items",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "label": "Initially visible accordions"
+    },
+    {
+      "type": "text",
+      "id": "read_more_label",
+      "label": "Read more label",
+      "default": "View all"
+    },
+    {
+      "type": "text",
+      "id": "read_less_label",
+      "label": "Read less label",
+      "default": "Read less"
+    },
+    {
+      "type": "header",
+      "content": "Avatars"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar_1",
+      "label": "Avatar 1"
+    },
+    {
+      "type": "text",
+      "id": "avatar_1_alt",
+      "label": "Avatar 1 alt text"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar_2",
+      "label": "Avatar 2"
+    },
+    {
+      "type": "text",
+      "id": "avatar_2_alt",
+      "label": "Avatar 2 alt text"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar_3",
+      "label": "Avatar 3"
+    },
+    {
+      "type": "text",
+      "id": "avatar_3_alt",
+      "label": "Avatar 3 alt text"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar_4",
+      "label": "Avatar 4"
+    },
+    {
+      "type": "text",
+      "id": "avatar_4_alt",
+      "label": "Avatar 4 alt text"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar_5",
+      "label": "Avatar 5"
+    },
+    {
+      "type": "text",
+      "id": "avatar_5_alt",
+      "label": "Avatar 5 alt text"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Faq item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "This is a question that one might ask right?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Use this space to share the answer in a clear and concise way.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "Faq accordion",
+      "blocks": [
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" }
+      ]
+    }
+  ]
+}
+{% endschema %}

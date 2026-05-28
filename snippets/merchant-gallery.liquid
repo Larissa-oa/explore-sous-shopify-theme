@@ -1,0 +1,274 @@
+{%- liquid
+  assign merchant_collection = merchant_collection | default: collection
+  assign image_zoom = 'none'
+  if section != blank
+    assign image_zoom = section.settings.image_zoom | default: 'lightbox'
+  endif
+  assign zoom_img_class = 'merchant-gallery__image image-magnify-' | append: image_zoom
+
+  assign main_image = merchant_collection.image | default: merchant_collection.featured_image
+  if main_image == blank and merchant_collection.products_count > 0
+    assign first_product = merchant_collection.products.first
+    assign main_image = first_product.featured_media | default: first_product.featured_image
+  endif
+
+  assign image_1 = merchant_collection.metafields.custom.image_1.value | default: merchant_collection.metafields.custom.image_1
+  assign image_2 = merchant_collection.metafields.custom.image_2.value | default: merchant_collection.metafields.custom.image_2
+
+  assign image_1 = image_1 | default: main_image
+  assign image_2 = image_2 | default: image_1
+
+  assign collection_label = merchant_collection.title | default: 'Collection' | escape
+  assign main_alt = main_image.alt | default: merchant_collection.title | escape
+  assign image_1_alt = image_1.alt | default: merchant_collection.title | escape
+  assign image_2_alt = image_2.alt | default: merchant_collection.title | escape
+
+  assign use_zoom = false
+  assign modal_id = ''
+  if section != blank
+    assign modal_id = 'MerchantGalleryModal-' | append: section.id
+    if image_zoom != 'none'
+      assign use_zoom = true
+    endif
+  endif
+-%}
+
+{%- if use_zoom -%}
+  {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+{{ 'component-merchant-gallery.css' | asset_url | stylesheet_tag }}
+
+{%- if merchant_collection != blank -%}
+  <div class="merchant-gallery{% if class != blank %} {{ class }}{% endif %}">
+    <div class="merchant-gallery__track">
+      {%- comment -%} Main cell {%- endcomment -%}
+      <div class="merchant-gallery__item merchant-gallery__item--main">
+        {%- if main_image == blank -%}
+          <a
+            class="merchant-gallery__link merchant-gallery__cell focus-inset"
+            href="{{ merchant_collection.url }}"
+            aria-label="{{ collection_label }}"
+          >
+            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg merchant-gallery__image' }}
+          </a>
+        {%- elsif use_zoom -%}
+          <div
+            class="product-media-container media-type-image media-fit-cover gradient merchant-gallery__cell"
+            style="--ratio: {{ main_image.aspect_ratio | default: 1.0 }}; --preview-ratio: {{ main_image.aspect_ratio | default: 1.0 }};"
+          >
+            <modal-opener
+              class="product__modal-opener product__modal-opener--image"
+              data-modal="#{{ modal_id }}"
+            >
+              <span
+                class="product__media-icon motion-reduce product__media-icon--{{ image_zoom }}"
+                aria-hidden="true"
+              >
+                <span class="svg-wrapper">
+                  {{- 'icon-zoom.svg' | inline_asset_content -}}
+                </span>
+              </span>
+              {%- render 'loading-spinner' -%}
+              <div class="product__media media media--transparent">
+                {{
+                  main_image
+                  | image_url: width: 1800
+                  | image_tag:
+                    widths: '400, 600, 800, 1000, 1200, 1600, 1800',
+                    sizes: '(min-width: 750px) 53vw, 100vw',
+                    class: zoom_img_class,
+                    alt: main_alt,
+                    loading: 'eager'
+                }}
+              </div>
+              <button
+                class="product__media-toggle quick-add-hidden product__media-zoom-{{ image_zoom }}"
+                type="button"
+                aria-haspopup="dialog"
+                data-media-id="mg-{{ section.id }}-1"
+              >
+                <span class="visually-hidden">
+                  {{ 'products.product.media.open_media' | t: index: 1 }}
+                </span>
+              </button>
+            </modal-opener>
+          </div>
+        {%- else -%}
+          <a
+            class="merchant-gallery__link merchant-gallery__cell focus-inset"
+            href="{{ merchant_collection.url }}"
+            aria-label="{{ collection_label }}"
+          >
+            {{
+              main_image
+              | image_url: width: 1800
+              | image_tag:
+                widths: '400, 600, 800, 1000, 1200, 1600, 1800',
+                sizes: '(min-width: 750px) 53vw, 100vw',
+                class: 'merchant-gallery__image',
+                alt: main_alt,
+                loading: 'eager'
+            }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Side 1 {%- endcomment -%}
+      <div class="merchant-gallery__item merchant-gallery__item--side-1">
+        {%- if image_1 == blank -%}
+          <a
+            class="merchant-gallery__link merchant-gallery__cell focus-inset"
+            href="{{ merchant_collection.url }}"
+            aria-label="{{ collection_label }}"
+          >
+            {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg merchant-gallery__image' }}
+          </a>
+        {%- elsif use_zoom -%}
+          <div
+            class="product-media-container media-type-image media-fit-cover gradient merchant-gallery__cell"
+            style="--ratio: {{ image_1.aspect_ratio | default: 1.0 }}; --preview-ratio: {{ image_1.aspect_ratio | default: 1.0 }};"
+          >
+            <modal-opener
+              class="product__modal-opener product__modal-opener--image"
+              data-modal="#{{ modal_id }}"
+            >
+              <span
+                class="product__media-icon motion-reduce product__media-icon--{{ image_zoom }}"
+                aria-hidden="true"
+              >
+                <span class="svg-wrapper">
+                  {{- 'icon-zoom.svg' | inline_asset_content -}}
+                </span>
+              </span>
+              {%- render 'loading-spinner' -%}
+              <div class="product__media media media--transparent">
+                {{
+                  image_1
+                  | image_url: width: 1200
+                  | image_tag:
+                    widths: '300, 450, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 750px) 23.5vw, 50vw',
+                    class: zoom_img_class,
+                    alt: image_1_alt,
+                    loading: 'lazy'
+                }}
+              </div>
+              <button
+                class="product__media-toggle quick-add-hidden product__media-zoom-{{ image_zoom }}"
+                type="button"
+                aria-haspopup="dialog"
+                data-media-id="mg-{{ section.id }}-2"
+              >
+                <span class="visually-hidden">
+                  {{ 'products.product.media.open_media' | t: index: 2 }}
+                </span>
+              </button>
+            </modal-opener>
+          </div>
+        {%- else -%}
+          <a
+            class="merchant-gallery__link merchant-gallery__cell focus-inset"
+            href="{{ merchant_collection.url }}"
+            aria-label="{{ collection_label }}"
+          >
+            {{
+              image_1
+              | image_url: width: 1200
+              | image_tag:
+                widths: '300, 450, 600, 800, 1000, 1200',
+                sizes: '(min-width: 750px) 23.5vw, 50vw',
+                class: 'merchant-gallery__image',
+                alt: image_1_alt,
+                loading: 'lazy'
+            }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Side 2 {%- endcomment -%}
+      <div class="merchant-gallery__item merchant-gallery__item--side-2">
+        {%- if image_2 == blank -%}
+          <a
+            class="merchant-gallery__link merchant-gallery__cell focus-inset"
+            href="{{ merchant_collection.url }}"
+            aria-label="{{ collection_label }}"
+          >
+            {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg merchant-gallery__image' }}
+          </a>
+        {%- elsif use_zoom -%}
+          <div
+            class="product-media-container media-type-image media-fit-cover gradient merchant-gallery__cell"
+            style="--ratio: {{ image_2.aspect_ratio | default: 1.0 }}; --preview-ratio: {{ image_2.aspect_ratio | default: 1.0 }};"
+          >
+            <modal-opener
+              class="product__modal-opener product__modal-opener--image"
+              data-modal="#{{ modal_id }}"
+            >
+              <span
+                class="product__media-icon motion-reduce product__media-icon--{{ image_zoom }}"
+                aria-hidden="true"
+              >
+                <span class="svg-wrapper">
+                  {{- 'icon-zoom.svg' | inline_asset_content -}}
+                </span>
+              </span>
+              {%- render 'loading-spinner' -%}
+              <div class="product__media media media--transparent">
+                {{
+                  image_2
+                  | image_url: width: 1200
+                  | image_tag:
+                    widths: '300, 450, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 750px) 23.5vw, 50vw',
+                    class: zoom_img_class,
+                    alt: image_2_alt,
+                    loading: 'lazy'
+                }}
+              </div>
+              <button
+                class="product__media-toggle quick-add-hidden product__media-zoom-{{ image_zoom }}"
+                type="button"
+                aria-haspopup="dialog"
+                data-media-id="mg-{{ section.id }}-3"
+              >
+                <span class="visually-hidden">
+                  {{ 'products.product.media.open_media' | t: index: 3 }}
+                </span>
+              </button>
+            </modal-opener>
+          </div>
+        {%- else -%}
+          <a
+            class="merchant-gallery__link merchant-gallery__cell focus-inset"
+            href="{{ merchant_collection.url }}"
+            aria-label="{{ collection_label }}"
+          >
+            {{
+              image_2
+              | image_url: width: 1200
+              | image_tag:
+                widths: '300, 450, 600, 800, 1000, 1200',
+                sizes: '(min-width: 750px) 23.5vw, 50vw',
+                class: 'merchant-gallery__image',
+                alt: image_2_alt,
+                loading: 'lazy'
+            }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if use_zoom -%}
+    {% render 'merchant-gallery-modal',
+      section: section,
+      merchant_collection: merchant_collection,
+      main_image: main_image,
+      image_1: image_1,
+      image_2: image_2,
+      main_alt: main_alt,
+      image_1_alt: image_1_alt,
+      image_2_alt: image_2_alt
+    %}
+  {%- endif -%}
+{%- endif -%}

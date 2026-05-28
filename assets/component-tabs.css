@@ -1,0 +1,47 @@
+/* Product info tabs – minimal design, black text, underline for active */
+.product-info-tabs {
+  margin-top: 1.5rem;
+}
+
+.product-info-tabs__headers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  margin-bottom: 1rem;
+}
+
+.product-info-tabs__tab {
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--color-foreground));
+  background: none;
+  border: none;
+  border-bottom: 0.2rem solid transparent;
+  padding: 0.8rem 0;
+  margin-bottom: -0.1rem;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.product-info-tabs__tab:hover {
+  opacity: 0.9;
+}
+
+.product-info-tabs__tab--active {
+  opacity: 1;
+  border-bottom-color: rgb(var(--color-foreground));
+}
+
+.product-info-tabs__content {
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: rgb(var(--color-foreground));
+}
+
+.product-info-tabs__content--empty {
+  opacity: 0.6;
+}

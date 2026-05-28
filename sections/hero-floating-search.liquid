@@ -1,0 +1,543 @@
+{{ 'section-hero-floating-search.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hero-floating-search.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign section_disabled = false
+
+  if section.settings.enable_section == false
+    assign section_disabled = true
+  endif
+
+  assign dt_setting = section.settings.disable_on_templates | strip | downcase
+  if section_disabled == false and dt_setting != 'none'
+    assign dt_list = dt_setting | split: ','
+    for dt in dt_list
+      assign dt_clean = dt | strip
+      if dt_clean == request.page_type or dt_clean == template.name
+        assign section_disabled = true
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if section_disabled == false -%}
+  <section
+    class="hero-floating-search hero-floating-search--size-{{ section.settings.image_size }} color-{{ section.settings.color_scheme }} gradient"
+    data-hero-floating-search
+    data-enable-animation="{{ section.settings.enable_animation }}"
+    data-animation-intensity="{{ section.settings.animation_intensity }}"
+    data-padding-top="{{ section.settings.padding_top }}"
+    data-padding-bottom="{{ section.settings.padding_bottom }}"
+    style="--hero-mobile-min-height: {{ section.settings.mobile_min_height }}px;"
+  >
+    <div class="hero-floating-search__canvas{% unless section.settings.full_width %} hero-floating-search__canvas--contained{% endunless %}">
+      <div class="hero-floating-search__layout">
+
+        {%- comment -%} LEFT SIDE – images 1-6 {%- endcomment -%}
+        <div class="hero-floating-search__side hero-floating-search__side--left" aria-hidden="true">
+          <ul class="hero-floating-search__items" role="presentation">
+            {%- for i in (1..6) -%}
+              {%- liquid
+                assign img_key = 'image_' | append: i
+                assign alt_key = img_key | append: '_alt'
+                assign img = section.settings[img_key]
+                assign alt = section.settings[alt_key]
+
+                case i
+                  when 1, 4
+                    assign depth = 'foreground'
+                  when 3, 6
+                    assign depth = 'background'
+                  else
+                    assign depth = 'midground'
+                endcase
+
+                if i <= 3
+                  assign row = 'top'
+                else
+                  assign row = 'bottom'
+                endif
+              -%}
+              {%- if img != blank -%}
+                <li class="hero-floating-search__item" data-parallax-item data-depth="{{ depth }}" data-row="{{ row }}">
+                  <span class="hero-floating-search__media">
+                    {{ img | image_url: width: 600 | image_tag:
+                      loading: 'lazy',
+                      widths: '120, 180, 260, 360, 480, 600',
+                      sizes: '(max-width: 1199px) 16vw, 200px',
+                      alt: alt
+                    }}
+                  </span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- comment -%} XL only (>1600px): extra outer column, same pyramid / parallax as large outers {%- endcomment -%}
+            {%- liquid
+              assign img_xl_lt = section.settings.image_13
+              assign alt_xl_lt = section.settings.image_13_alt
+              assign img_xl_lb = section.settings.image_14
+              assign alt_xl_lb = section.settings.image_14_alt
+            -%}
+            {%- if img_xl_lt != blank -%}
+              <li class="hero-floating-search__item hero-floating-search__item--xl-edge hero-floating-search__item--xl-edge-left-top" data-parallax-item data-depth="foreground" data-row="top" aria-hidden="true">
+                <span class="hero-floating-search__media">
+                  {{ img_xl_lt | image_url: width: 680 | image_tag:
+                    loading: 'lazy',
+                    widths: '140, 200, 280, 400, 520, 680',
+                    sizes: '(max-width: 1600px) 1px, min(22vw, 280px)',
+                    alt: alt_xl_lt
+                  }}
+                </span>
+              </li>
+            {%- endif -%}
+            {%- if img_xl_lb != blank -%}
+              <li class="hero-floating-search__item hero-floating-search__item--xl-edge hero-floating-search__item--xl-edge-left-bottom" data-parallax-item data-depth="foreground" data-row="bottom" aria-hidden="true">
+                <span class="hero-floating-search__media">
+                  {{ img_xl_lb | image_url: width: 680 | image_tag:
+                    loading: 'lazy',
+                    widths: '140, 200, 280, 400, 520, 680',
+                    sizes: '(max-width: 1600px) 1px, min(20vw, 260px)',
+                    alt: alt_xl_lb
+                  }}
+                </span>
+              </li>
+            {%- endif -%}
+          </ul>
+        </div>
+
+        {%- comment -%} CENTER – heading, subheading, search {%- endcomment -%}
+        <div class="hero-floating-search__center">
+          <div class="hero-floating-search__intro">
+            {%- if section.settings.heading != blank -%}
+              <h2 class="hero-floating-search__heading inline-richtext">{{ section.settings.heading }}</h2>
+            {%- endif -%}
+
+            {%- if section.settings.subheading != blank -%}
+              <p class="hero-floating-search__subheading">{{ section.settings.subheading | escape }}</p>
+            {%- endif -%}
+          </div>
+
+          <div class="hero-floating-search__search">
+            {% render 'search-bar',
+              id_prefix: section.id,
+              discovery_url: section.settings.search_bar_discovery_url,
+              use_discovery_redirect: section.settings.search_bar_use_discovery,
+              placeholder_location: section.settings.search_bar_placeholder_location,
+              city_options: section.settings.search_bar_city_options,
+              show_category: section.settings.search_bar_show_category,
+              show_date: section.settings.search_bar_show_date,
+              show_location: section.settings.search_bar_show_location
+            %}
+          </div>
+          {% render 'trust-builder',
+            avatar_1: section.settings.trust_avatar_1,
+            avatar_1_alt: section.settings.trust_avatar_1_alt,
+            avatar_2: section.settings.trust_avatar_2,
+            avatar_2_alt: section.settings.trust_avatar_2_alt,
+            avatar_3: section.settings.trust_avatar_3,
+            avatar_3_alt: section.settings.trust_avatar_3_alt,
+            title: section.settings.trust_title,
+            subtitle: section.settings.trust_subtitle
+          %}
+
+          {%- comment -%} Mobile-only centered pyramid (right side images) {%- endcomment -%}
+          <div class="hero-floating-search__mobile-pyramid" role="presentation" aria-hidden="true">
+            <ul class="hero-floating-search__mobile-pyramid-row hero-floating-search__mobile-pyramid-row--top">
+              {%- for i in (15..16) -%}
+                {%- liquid
+                  assign img_key = 'image_' | append: i
+                  assign alt_key = img_key | append: '_alt'
+                  assign img = section.settings[img_key]
+                  assign alt = section.settings[alt_key]
+                  if i == 15
+                    assign mobile_item_class = 'hero-floating-search__mobile-item--top-left'
+                  else
+                    assign mobile_item_class = 'hero-floating-search__mobile-item--top-right'
+                  endif
+                -%}
+                {%- if img != blank -%}
+                  <li class="hero-floating-search__item hero-floating-search__mobile-item {{ mobile_item_class }}">
+                    <span class="hero-floating-search__media">
+                      {{ img | image_url: width: 420 | image_tag:
+                        loading: 'lazy',
+                        widths: '96, 140, 200, 280, 360, 420',
+                        sizes: '(max-width: 989px) 16vw, 1px',
+                        alt: alt
+                      }}
+                    </span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+
+            <ul class="hero-floating-search__mobile-pyramid-row hero-floating-search__mobile-pyramid-row--bottom">
+              {%- for i in (7..12) -%}
+                {%- liquid
+                  assign side_i = i | minus: 6
+                  assign img_key = 'image_' | append: i
+                  assign alt_key = img_key | append: '_alt'
+                  assign img = section.settings[img_key]
+                  assign alt = section.settings[alt_key]
+
+                  case side_i
+                    when 1
+                      assign mobile_item_class = 'hero-floating-search__mobile-item--bottom-outer-left'
+                    when 2
+                      assign mobile_item_class = 'hero-floating-search__mobile-item--bottom-mid-left'
+                    when 3
+                      assign mobile_item_class = 'hero-floating-search__mobile-item--bottom-center-left'
+                    when 4
+                      assign mobile_item_class = 'hero-floating-search__mobile-item--bottom-center-right'
+                    when 5
+                      assign mobile_item_class = 'hero-floating-search__mobile-item--bottom-mid-right'
+                    when 6
+                      assign mobile_item_class = 'hero-floating-search__mobile-item--bottom-outer-right'
+                  endcase
+                -%}
+                {%- if img != blank -%}
+                  <li class="hero-floating-search__item hero-floating-search__mobile-item {{ mobile_item_class }}">
+                    <span class="hero-floating-search__media">
+                      {{ img | image_url: width: 520 | image_tag:
+                        loading: 'lazy',
+                        widths: '96, 140, 200, 280, 360, 440, 520',
+                        sizes: '(max-width: 989px) 16vw, 1px',
+                        alt: alt
+                      }}
+                    </span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        </div>
+
+        {%- comment -%} RIGHT SIDE – images 7-12 {%- endcomment -%}
+        <div class="hero-floating-search__side hero-floating-search__side--right" aria-hidden="true">
+          <ul class="hero-floating-search__items" role="presentation">
+            {%- for i in (7..12) -%}
+              {%- liquid
+                assign side_i = i | minus: 6
+                assign img_key = 'image_' | append: i
+                assign alt_key = img_key | append: '_alt'
+                assign img = section.settings[img_key]
+                assign alt = section.settings[alt_key]
+
+                case side_i
+                  when 1, 4
+                    assign depth = 'foreground'
+                  when 3, 6
+                    assign depth = 'background'
+                  else
+                    assign depth = 'midground'
+                endcase
+
+                if side_i <= 3
+                  assign row = 'top'
+                else
+                  assign row = 'bottom'
+                endif
+              -%}
+              {%- if img != blank -%}
+                <li class="hero-floating-search__item" data-parallax-item data-depth="{{ depth }}" data-row="{{ row }}">
+                  <span class="hero-floating-search__media">
+                    {{ img | image_url: width: 600 | image_tag:
+                      loading: 'lazy',
+                      widths: '120, 180, 260, 360, 480, 600',
+                      sizes: '(max-width: 1199px) 16vw, 200px',
+                      alt: alt
+                    }}
+                  </span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- liquid
+              assign img_xl_rt = section.settings.image_15
+              assign alt_xl_rt = section.settings.image_15_alt
+              assign img_xl_rb = section.settings.image_16
+              assign alt_xl_rb = section.settings.image_16_alt
+            -%}
+            {%- if img_xl_rt != blank -%}
+              <li class="hero-floating-search__item hero-floating-search__item--xl-edge hero-floating-search__item--xl-edge-right-top" data-parallax-item data-depth="foreground" data-row="top" aria-hidden="true">
+                <span class="hero-floating-search__media">
+                  {{ img_xl_rt | image_url: width: 680 | image_tag:
+                    loading: 'lazy',
+                    widths: '140, 200, 280, 400, 520, 680',
+                    sizes: '(max-width: 1600px) 1px, min(22vw, 280px)',
+                    alt: alt_xl_rt
+                  }}
+                </span>
+              </li>
+            {%- endif -%}
+            {%- if img_xl_rb != blank -%}
+              <li class="hero-floating-search__item hero-floating-search__item--xl-edge hero-floating-search__item--xl-edge-right-bottom" data-parallax-item data-depth="foreground" data-row="bottom" aria-hidden="true">
+                <span class="hero-floating-search__media">
+                  {{ img_xl_rb | image_url: width: 680 | image_tag:
+                    loading: 'lazy',
+                    widths: '140, 200, 280, 400, 520, 680',
+                    sizes: '(max-width: 1600px) 1px, min(20vw, 260px)',
+                    alt: alt_xl_rb
+                  }}
+                </span>
+              </li>
+            {%- endif -%}
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    {%- if section.settings.explore_text != blank -%}
+      <a href="#shopify-section-{{ section.id }}" class="hero-floating-search__explore" onclick="event.preventDefault(); this.closest('section').nextElementSibling.scrollIntoView({behavior:'smooth'})">
+        <span class="hero-floating-search__explore-text">{{ section.settings.explore_text }}</span>
+        <svg class="hero-floating-search__explore-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </a>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hero floating search",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_section",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "disable_on_templates",
+      "label": "Disable on templates (comma-separated)",
+      "default": "none",
+      "info": "Examples: product, collection, cart, index. Use 'none' to show everywhere."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find your next culinary experience"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Start with your favorites. Stay for what's next."
+    },
+    {
+      "type": "text",
+      "id": "explore_text",
+      "label": "Explore text (bottom center)",
+      "default": "Explore SOUS"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_size",
+      "label": "Image size",
+      "default": "medium",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ]
+    },
+    { "type": "header", "content": "Search bar" },
+    {
+      "type": "url",
+      "id": "search_bar_discovery_url",
+      "label": "Discovery page URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "search_bar_use_discovery",
+      "label": "Redirect to discovery page",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_bar_placeholder_location",
+      "label": "Placeholder location"
+    },
+    {
+      "type": "text",
+      "id": "search_bar_city_options",
+      "label": "City options",
+      "info": "Comma-separated list of city options"
+    },
+    {
+      "type": "checkbox",
+      "id": "search_bar_show_category",
+      "label": "Show category",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "search_bar_show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "search_bar_show_location",
+      "label": "Show location",
+      "default": true
+    },
+    { "type": "header", "content": "Trust builder" },
+    {
+      "type": "image_picker",
+      "id": "trust_avatar_1",
+      "label": "Avatar 1"
+    },
+    {
+      "type": "text",
+      "id": "trust_avatar_1_alt",
+      "label": "Avatar 1 alt text",
+      "default": "Food expert portrait"
+    },
+    {
+      "type": "image_picker",
+      "id": "trust_avatar_2",
+      "label": "Avatar 2"
+    },
+    {
+      "type": "text",
+      "id": "trust_avatar_2_alt",
+      "label": "Avatar 2 alt text",
+      "default": "Chef portrait"
+    },
+    {
+      "type": "image_picker",
+      "id": "trust_avatar_3",
+      "label": "Avatar 3"
+    },
+    {
+      "type": "text",
+      "id": "trust_avatar_3_alt",
+      "label": "Avatar 3 alt text",
+      "default": "Curator portrait"
+    },
+    {
+      "type": "text",
+      "id": "trust_title",
+      "label": "Title",
+      "default": "500+ culinary experiences"
+    },
+    {
+      "type": "text",
+      "id": "trust_subtitle",
+      "label": "Subtitle",
+      "default": "Selected by chefs and food experts"
+    },
+    { "type": "header", "content": "Animation" },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable scroll animation",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "animation_intensity",
+      "label": "Animation intensity",
+      "default": "medium",
+      "options": [
+        { "value": "low", "label": "Low" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "high", "label": "High" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "mobile_min_height",
+      "label": "Mobile min-height",
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    { "type": "header", "content": "Left side images (1–6)" },
+    { "type": "image_picker", "id": "image_1", "label": "Image 1 – Large (top, outer)" },
+    { "type": "text", "id": "image_1_alt", "label": "Image 1 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_2", "label": "Image 2 – Medium (top, middle)" },
+    { "type": "text", "id": "image_2_alt", "label": "Image 2 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_3", "label": "Image 3 – Small (top, inner)" },
+    { "type": "text", "id": "image_3_alt", "label": "Image 3 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_4", "label": "Image 4 – Large (bottom, outer)" },
+    { "type": "text", "id": "image_4_alt", "label": "Image 4 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_5", "label": "Image 5 – Medium (bottom, middle)" },
+    { "type": "text", "id": "image_5_alt", "label": "Image 5 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_6", "label": "Image 6 – Small (bottom, inner)" },
+    { "type": "text", "id": "image_6_alt", "label": "Image 6 alt text", "default": "Decorative food image" },
+    { "type": "header", "content": "Right side images (7–12)" },
+    { "type": "image_picker", "id": "image_7", "label": "Image 7 – Large (top, outer)" },
+    { "type": "text", "id": "image_7_alt", "label": "Image 7 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_8", "label": "Image 8 – Medium (top, middle)" },
+    { "type": "text", "id": "image_8_alt", "label": "Image 8 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_9", "label": "Image 9 – Small (top, inner)" },
+    { "type": "text", "id": "image_9_alt", "label": "Image 9 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_10", "label": "Image 10 – Large (bottom, outer)" },
+    { "type": "text", "id": "image_10_alt", "label": "Image 10 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_11", "label": "Image 11 – Medium (bottom, middle)" },
+    { "type": "text", "id": "image_11_alt", "label": "Image 11 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_12", "label": "Image 12 – Small (bottom, inner)" },
+    { "type": "text", "id": "image_12_alt", "label": "Image 12 alt text", "default": "Decorative food image" },
+    { "type": "header", "content": "Extra-wide screens (wider than 1600px)" },
+    {
+      "type": "paragraph",
+      "content": "Optional fourth column outside the usual pyramid. Visible from 1601px viewport width; extends toward the screen edge and may clip. No effect at 1600px and below."
+    },
+    { "type": "image_picker", "id": "image_13", "label": "Left – XL top (outer past image 1)" },
+    { "type": "text", "id": "image_13_alt", "label": "Image 13 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_14", "label": "Left – XL bottom (outer past image 4)" },
+    { "type": "text", "id": "image_14_alt", "label": "Image 14 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_15", "label": "Right – XL top (outer past image 7)" },
+    { "type": "text", "id": "image_15_alt", "label": "Image 15 alt text", "default": "Decorative food image" },
+    { "type": "image_picker", "id": "image_16", "label": "Right – XL bottom (outer past image 10)" },
+    { "type": "text", "id": "image_16_alt", "label": "Image 16 alt text", "default": "Decorative food image" },
+    { "type": "header", "content": "Section spacing" },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero floating search"
+    }
+  ]
+}
+{% endschema %}

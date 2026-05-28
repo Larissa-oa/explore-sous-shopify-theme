@@ -1,0 +1,401 @@
+{% comment %}
+  Renders the experience booking form sidebar card + mobile bar + fillout modal.
+  Date field, party-size dropdown (adults + kids), wine, optional postal code, pricing, CTAs.
+
+  Accepts:
+  - form_title, form_subtitle, form_url, cta_label, modal_title
+  - whatsapp_url, whatsapp_label, show_price
+{% endcomment %}
+
+{%- liquid
+  if form_title == blank
+    assign form_title = 'experience.booking.default_title' | t
+  endif
+  assign form_subtitle_render = form_subtitle
+  if form_subtitle_render == blank
+    assign form_subtitle_render = 'experience.booking.form_subtitle' | t
+  endif
+  if cta_label == blank
+    assign cta_label = 'experience.booking.calculate_price' | t
+  endif
+  assign preferred_date_label = 'experience.booking.preferred_date' | t
+  assign modal_title = modal_title | default: form_title
+  assign show_price = show_price | default: true
+  assign mobile_app_blocks = section.blocks | where: 'type', '@app'
+
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+
+  assign persons_option = nil
+  assign date_option = nil
+  for option in product.options_with_values
+    assign opt_lower = option.name | downcase
+    if opt_lower contains 'persoon' or opt_lower contains 'aantal' or opt_lower contains 'people' or opt_lower contains 'guest'
+      assign persons_option = option
+    endif
+    if opt_lower contains 'datum' or opt_lower contains 'date' or opt_lower contains 'bezorg'
+      assign date_option = option
+    endif
+  endfor
+
+  assign min_persons = 1
+  assign max_persons = 1
+  if persons_option
+    assign min_persons = persons_option.values[0] | plus: 0
+    assign max_persons = persons_option.values | last | plus: 0
+  endif
+
+  assign price_per_person = current_variant.price | divided_by: min_persons
+  assign wine_price = product.metafields.custom.wine_arrangement | times: 100 | round | default: 0
+  assign kids_price = product.metafields.custom.kids_menu | times: 100 | round | default: 0
+
+  assign chef_ref = product.metafields.custom.culinaire_partner.value
+  assign chef_col = collections[chef_ref.handle]
+  assign chef_name = chef_col.title | default: product.vendor | default: product.title
+  assign chef_postal_code = chef_col.metafields.custom.chefs_postcode | default: product.metafields.custom.chefs_postcode | default: ''
+  assign chef_phone_number = chef_col.metafields.custom.chef_phone_number | default: product.metafields.custom.chef_phone_number | default: ''
+  assign chef_email = chef_col.metafields.custom.chef_email | default: product.metafields.custom.chef_email | default: ''
+  assign travel_rate_raw = chef_col.metafields.custom.servicekosten_price | default: product.metafields.custom.servicekosten_price | default: ''
+  assign travel_rate = travel_rate_raw | replace: ',', '.' | plus: 0
+
+  assign persons_selected = persons_option.selected_value | default: persons_option.values.first
+  assign persons_selected_num = persons_selected | plus: 0
+-%}
+
+{{ 'component-experience-booking-form.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
+{{ 'component-calendar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-product-variant-picker.js' | asset_url }}" defer="defer"></script>
+
+<div
+  class="experience-form"
+  data-experience-form
+  data-date-step-root
+  data-date-step-confirm-label="{{ 'products.product.select_date' | t }}"
+>
+  <div class="experience-form__mobile-top">
+    <button
+      type="button"
+      class="experience-form__mobile-back"
+      data-date-step-back
+      aria-label="{{ 'products.modal.back' | t }}"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M15 6L9 12L15 18" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <p class="experience-form__mobile-product-title">{{ product.title | escape }}</p>
+    <button type="button" class="experience-form__mobile-close modal__close-button link" data-experience-form-close aria-label="{{ 'accessibility.close' | t }}">
+      <span class="svg-wrapper">{{ 'icon-close.svg' | inline_asset_content }}</span>
+    </button>
+  </div>
+
+  <header class="experience-form__header">
+    <h2 class="experience-form__title h6">{{ form_title | escape }}</h2>
+    {%- if form_subtitle_render != blank -%}
+      <p class="experience-form__subtitle">{{ form_subtitle_render | escape }}</p>
+    {%- endif -%}
+  </header>
+
+  {%- if show_price -%}
+
+    {%- if date_option -%}
+      {%- liquid
+        assign available_dates = date_option.values | join: '|'
+        assign date_selected = date_option.selected_value | default: date_option.values.first
+        assign date_parts = date_selected | split: '-'
+        assign date_display = date_selected
+        if date_parts.size == 3
+          assign date_display = date_parts[0] | append: '.' | append: date_parts[1] | append: '.' | append: date_parts[2]
+        endif
+      -%}
+      <fieldset class="experience-form__fieldset product-form__input product-form__quantity" data-date-picker>
+        <legend class="visually-hidden">{{ date_option.name | escape }}</legend>
+        <span class="experience-form__label" id="DateLabel-{{ section.id }}">{{ preferred_date_label }}</span>
+        <div
+          class="experience-form__control experience-form__control--trigger"
+          data-date-picker-trigger
+          role="button"
+          tabindex="0"
+          aria-labelledby="DateLabel-{{ section.id }}"
+          aria-haspopup="dialog"
+        >
+          <input
+            type="text"
+            class="product-form__date-input experience-form__date-input"
+            id="ExpDateInput-{{ section.id }}"
+            readonly
+            value="{{ date_display | escape }}"
+            aria-label="{{ preferred_date_label }}"
+            aria-haspopup="dialog"
+          >
+          <span class="experience-form__icon-calendar" aria-hidden="true">
+            {{ 'icon-calendar-experience.svg' | inline_asset_content }}
+          </span>
+        </div>
+        {% render 'calendar-popup',
+          context: 'product',
+          aria_label: date_option.name,
+          available_dates: available_dates
+        %}
+        <div class="product-form__date-radios" aria-hidden="true">
+          {%- for value in date_option.values -%}
+            <input
+              type="radio"
+              name="experience-date-{{ section.id }}"
+              id="ExpDate-{{ section.id }}-{{ forloop.index0 }}"
+              value="{{ value | escape }}"
+              {% if value == date_selected %}checked{% endif %}
+            >
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endif -%}
+
+    {%- if persons_option -%}
+      <div class="experience-form__party" data-exp-party>
+        <span class="experience-form__label" id="PartyLabel-{{ section.id }}">{{ 'experience.booking.party_size' | t }}</span>
+        <button
+          type="button"
+          class="experience-form__control experience-form__control--trigger"
+          id="party-toggle-{{ section.id }}"
+          data-exp-party-open
+          aria-expanded="false"
+          aria-haspopup="dialog"
+          aria-controls="party-panel-{{ section.id }}"
+          aria-labelledby="PartyLabel-{{ section.id }}"
+        >
+          <span class="experience-form__select-value">
+            <span data-exp-party-count>{{ persons_selected_num }}</span>
+            <span data-exp-party-guests-word>{{ 'experience.booking.guests_word' | t }}</span>
+          </span>
+          <span class="experience-form__icon-chevron" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </button>
+
+        <div
+          class="experience-form__party-panel"
+          id="party-panel-{{ section.id }}"
+          data-exp-party-panel
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="PartyPanelTitle-{{ section.id }}"
+          hidden
+        >
+          <div class="experience-form__party-panel-section">
+            <fieldset class="experience-form__fieldset experience-form__fieldset--plain product-form__input product-form__quantity" data-amount-stepper data-exp-persons>
+              <legend class="visually-hidden">{{ persons_option.name | escape }}</legend>
+              <div class="experience-form__party-panel-row">
+                <div class="experience-form__party-panel-text">
+                  <p class="experience-form__party-panel-title experience-form__item-title" id="PartyPanelTitle-{{ section.id }}">{{ 'experience.booking.number_of_people' | t }}</p>
+                  <p class="experience-form__party-panel-meta experience-form__meta-text">
+                    <span data-exp-adults-unit>{{ price_per_person | money }}</span> {{ 'experience.booking.per_person' | t }}
+                  </p>
+                </div>
+                <div class="quantity">
+                  <button type="button" class="quantity__button" name="minus" data-amount-prev aria-label="{{ 'experience.booking.decrease' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-minus.svg' | inline_asset_content }}</span>
+                  </button>
+                  <span class="quantity__input" data-amount-display>{{ persons_selected_num }}</span>
+                  <button type="button" class="quantity__button" name="plus" data-amount-next aria-label="{{ 'experience.booking.increase' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+                  </button>
+                </div>
+              </div>
+              <div class="product-form__amount-radios" aria-hidden="true">
+                {%- for i in (min_persons..max_persons) -%}
+                  <input
+                    type="radio"
+                    name="experience-persons-{{ section.id }}"
+                    id="ExpPersons-{{ section.id }}-{{ i }}"
+                    value="{{ i }}"
+                    {% if i == persons_selected_num %}checked{% endif %}
+                  >
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          </div>
+
+          {%- if kids_price > 0 -%}
+            <div class="experience-form__party-panel-section">
+              <fieldset class="experience-form__fieldset experience-form__fieldset--plain product-form__input product-form__quantity" data-exp-kids>
+                <legend class="visually-hidden">{{ 'experience.booking.kids_menu' | t }}</legend>
+                <div class="experience-form__party-panel-row">
+                  <div class="experience-form__party-panel-text">
+                    <p class="experience-form__party-panel-title experience-form__item-title">{{ 'experience.booking.kids_menu' | t }}</p>
+                    <p class="experience-form__party-panel-meta experience-form__meta-text">
+                      <span data-exp-kids-unit>{{ kids_price | money }}</span> {{ 'experience.booking.per_child' | t }}
+                    </p>
+                  </div>
+                  <div class="quantity">
+                    <button type="button" class="quantity__button" name="minus" data-exp-dec aria-label="{{ 'experience.booking.decrease' | t }}">
+                      <span class="svg-wrapper">{{ 'icon-minus.svg' | inline_asset_content }}</span>
+                    </button>
+                    <span class="quantity__input" data-exp-val>0</span>
+                    <button type="button" class="quantity__button" name="plus" data-exp-inc aria-label="{{ 'experience.booking.increase' | t }}">
+                      <span class="svg-wrapper">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+                    </button>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if chef_postal_code != blank -%}
+      <fieldset class="experience-form__fieldset product-form__input product-form__quantity" data-exp-postal>
+        <legend class="visually-hidden">{{ 'experience.booking.postal_code' | t }}</legend>
+        <span class="experience-form__label" id="PostalLabel-{{ section.id }}">{{ 'experience.booking.postal_code' | t }}</span>
+        <div class="experience-form__control experience-form__control--trigger experience-form__control--postal-field">
+          <input
+            type="text"
+            class="experience-form__postal-input"
+            id="ExpPostal-{{ section.id }}"
+            data-exp-postal-input
+            placeholder="{{ 'experience.booking.postal_placeholder' | t }}"
+            maxlength="7"
+            autocomplete="postal-code"
+            inputmode="text"
+            enterkeyhint="done"
+            aria-labelledby="PostalLabel-{{ section.id }}"
+          >
+        </div>
+      </fieldset>
+    {%- endif -%}
+
+    {%- if wine_price > 0 -%}
+      <fieldset class="experience-form__fieldset product-form__input product-form__quantity" data-exp-wine>
+        <legend class="visually-hidden">{{ 'experience.booking.wine_arrangement' | t }}</legend>
+        <div class="experience-form__addon-row">
+          <div class="experience-form__addon-text">
+            <span class="experience-form__addon-title experience-form__item-title">{{ 'experience.booking.wine_arrangement' | t }}</span>
+            <span class="experience-form__addon-meta experience-form__meta-text"><span data-exp-wine-unit-line>{{ wine_price | money }}</span> {{ 'experience.booking.per_person' | t }}</span>
+          </div>
+          <div class="quantity">
+            <button type="button" class="quantity__button" name="minus" data-exp-dec aria-label="{{ 'experience.booking.decrease' | t }}">
+              <span class="svg-wrapper">{{ 'icon-minus.svg' | inline_asset_content }}</span>
+            </button>
+            <span class="quantity__input" data-exp-val>0</span>
+            <button type="button" class="quantity__button" name="plus" data-exp-inc aria-label="{{ 'experience.booking.increase' | t }}">
+              <span class="svg-wrapper">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+            </button>
+          </div>
+        </div>
+      </fieldset>
+    {%- endif -%}
+
+    <div class="experience-form__summary">
+      <div class="experience-form__row">
+        <span>{{ 'experience.booking.price_menu' | t }}</span>
+        <span data-exp-price-menu>{{ current_variant.price | money }}</span>
+      </div>
+      {%- if wine_price > 0 -%}
+        <div class="experience-form__row experience-form__row--hidden" data-exp-row-wine>
+          <span>{{ 'experience.booking.wine_arrangement' | t }}</span>
+          <span data-exp-price-wine>{{ 0 | money }}</span>
+        </div>
+      {%- endif -%}
+      {%- if kids_price > 0 -%}
+        <div class="experience-form__row experience-form__row--hidden" data-exp-row-kids>
+          <span>{{ 'experience.booking.kids_menu' | t }}</span>
+          <span data-exp-price-kids>{{ 0 | money }}</span>
+        </div>
+      {%- endif -%}
+      {%- if chef_postal_code != blank -%}
+        <div class="experience-form__row experience-form__row--hidden" data-exp-row-travel>
+          <span>{{ 'experience.booking.travel_costs' | t }} <span class="experience-form__travel-detail" data-exp-postal-hint></span></span>
+          <span data-exp-price-travel>{{ 0 | money }}</span>
+        </div>
+      {%- endif -%}
+      <div class="experience-form__row experience-form__row--total">
+        <span>{{ 'experience.booking.total_price_indication' | t }}</span>
+        <span data-exp-price-total>{{ current_variant.price | money }}</span>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="experience-form__actions" data-date-step-actions>
+    {%- if form_url != blank -%}
+      <button type="button" class="button button--primary button--m experience-form__cta" data-experience-modal-open>
+        {{ cta_label | escape }}
+      </button>
+    {%- endif -%}
+
+    {%- if whatsapp_url != blank -%}
+      {%- if request.design_mode -%}
+        <span class="button button--secondary button--m experience-form__whatsapp" role="link" aria-disabled="true">
+          <span class="svg-wrapper" aria-hidden="true">{{ 'icon-whatsapp.svg' | inline_asset_content }}</span>
+          <span>{%- if whatsapp_label != blank -%}{{ whatsapp_label | escape }}{%- else -%}{{ 'experience.booking.whatsapp_default' | t }}{%- endif -%}</span>
+        </span>
+      {%- else -%}
+        <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="button button--secondary button--m experience-form__whatsapp">
+          <span class="svg-wrapper" aria-hidden="true">{{ 'icon-whatsapp.svg' | inline_asset_content }}</span>
+          <span>{%- if whatsapp_label != blank -%}{{ whatsapp_label | escape }}{%- else -%}{{ 'experience.booking.whatsapp_default' | t }}{%- endif -%}</span>
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+</div>
+
+<div class="experience-form-mobile-bar">
+  <button type="button" class="experience-form-mobile-bar__btn button button--primary button--l" data-experience-form-open>{{ cta_label | escape }}</button>
+  <div class="experience-form-mobile-bar__apps" data-experience-mobile-apps>
+    {%- for block in mobile_app_blocks -%}
+      {%- render block -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{%- if form_url != blank -%}
+  <div class="experience-modal ui-modal-overlay" id="ExperienceModal-{{ section.id }}" aria-hidden="true">
+    <div class="experience-modal__container ui-modal__surface" role="dialog" aria-labelledby="ExperienceModalTitle-{{ section.id }}">
+      <div class="experience-modal__header">
+        <h2 class="experience-modal__title" id="ExperienceModalTitle-{{ section.id }}">{{ modal_title | escape }}</h2>
+        <button type="button" class="experience-modal__close" data-experience-modal-close aria-label="{{ 'accessibility.close' | t }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <iframe class="experience-modal__iframe" data-src="{{ form_url }}" title="{{ modal_title | escape }}" loading="lazy"></iframe>
+    </div>
+  </div>
+{%- endif -%}
+
+<script type="application/json" id="ExperienceFormData">
+  {
+    "variantPrices": {
+      {%- for variant in product.variants -%}
+        {%- if persons_option -%}
+          {%- case persons_option.position -%}
+            {%- when 1 -%}{%- assign pcount = variant.option1 -%}
+            {%- when 2 -%}{%- assign pcount = variant.option2 -%}
+            {%- when 3 -%}{%- assign pcount = variant.option3 -%}
+          {%- endcase -%}
+          "{{ pcount }}": {{ variant.price }}{% unless forloop.last %},{% endunless %}
+        {%- endif -%}
+      {%- endfor -%}
+    },
+    "minPersons": {{ min_persons }},
+    "maxPersons": {{ max_persons }},
+    "pricePerPerson": {{ price_per_person }},
+    "winePrice": {{ wine_price }},
+    "kidsPrice": {{ kids_price }},
+    "modalId": "ExperienceModal-{{ section.id }}",
+    "productTitle": {{ product.title | json }},
+    "chefName": {{ chef_name | json }},
+    "chefPostalCode": {{ chef_postal_code | json }},
+    "chefPhoneNumber": {{ chef_phone_number | json }},
+    "chefEmail": {{ chef_email | json }},
+    "travelRatePerKm": {{ travel_rate }},
+    "translations": {
+      "calculating": {{ 'experience.booking.calculating' | t | json }},
+      "unavailable": {{ 'experience.booking.unavailable' | t | json }}
+    }
+  }
+</script>
+<script src="{{ 'experience-geo-service.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'experience-booking-form.js' | asset_url }}" defer="defer"></script>

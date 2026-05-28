@@ -1,0 +1,103 @@
+{%- comment -%}
+  Simple breadcrumb. Renders Home > Parent > Current.
+  Hidden on homepage (template.name == 'index').
+{%- endcomment -%}
+
+{%- liquid
+  assign show_breadcrumb = true
+  if template.name == 'index'
+    assign show_breadcrumb = false
+  endif
+-%}
+
+{%- if show_breadcrumb -%}
+  <nav class="breadcrumb" aria-label="{{ 'general.breadcrumb.label' | t }}">
+    <div class="breadcrumb__inner page-width">
+      <ol class="breadcrumb__list" itemscope itemtype="https://schema.org/BreadcrumbList">
+      <li class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a href="{{ routes.root_url }}" class="breadcrumb__link" itemprop="item">
+          <span itemprop="name">{{ 'general.breadcrumb.home' | t }}</span>
+        </a>
+        <meta itemprop="position" content="1">
+      </li>
+
+      {%- case template.name -%}
+        {%- when 'product' -%}
+          {%- if collection -%}
+            <li class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <span class="breadcrumb__separator" aria-hidden="true">›</span>
+              <a href="{{ collection.url }}" class="breadcrumb__link" itemprop="item">
+                <span itemprop="name">{{ collection.title | escape }}</span>
+              </a>
+              <meta itemprop="position" content="2">
+            </li>
+          {%- endif -%}
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">{{ product.title | escape }}</span>
+            <meta itemprop="position" content="3">
+          </li>
+
+        {%- when 'collection' -%}
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">{{ collection.title | escape }}</span>
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- when 'article' -%}
+          <li class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <a href="{{ blog.url }}" class="breadcrumb__link" itemprop="item">
+              <span itemprop="name">{{ blog.title | escape }}</span>
+            </a>
+            <meta itemprop="position" content="2">
+          </li>
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">{{ article.title | escape }}</span>
+            <meta itemprop="position" content="3">
+          </li>
+
+        {%- when 'blog' -%}
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">{{ blog.title | escape }}</span>
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- when 'page' -%}
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">{{ page.title | escape }}</span>
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- when 'search' -%}
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">{{ 'general.search.search' | t }}</span>
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- when 'cart' -%}
+          <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumb__separator" aria-hidden="true">›</span>
+            <span class="breadcrumb__current" itemprop="name">Cart</span>
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- else -%}
+          {%- comment -%} account, 404, password, etc. - show generic current page title {%- endcomment -%}
+          {%- if page_title != blank -%}
+            <li class="breadcrumb__item breadcrumb__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <span class="breadcrumb__separator" aria-hidden="true">›</span>
+              <span class="breadcrumb__current" itemprop="name">{{ page_title | escape }}</span>
+              <meta itemprop="position" content="2">
+            </li>
+          {%- endif -%}
+      {%- endcase -%}
+      </ol>
+    </div>
+  </nav>
+{%- endif -%}

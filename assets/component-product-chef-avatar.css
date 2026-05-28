@@ -1,0 +1,51 @@
+/* Chef circle on product cards — scoped; must beat .card .card__inner .card__media { overflow: hidden } */
+
+.card-wrapper.product-card-wrapper--chef-avatar {
+  overflow: visible;
+}
+
+/* Higher specificity than component-card.css `.card .card__inner .card__media` */
+.card-wrapper.product-card-wrapper--chef-avatar .card.card--media .card__inner .card__media {
+  overflow: visible !important;
+}
+
+/* Rounded image only on the inner media layer so the avatar (sibling) stays visible */
+.card-wrapper.product-card-wrapper--chef-avatar
+  .card.card--media
+  .card__inner
+  .card__media
+  > .media.product-card__media-inner--chef-radius {
+  overflow: hidden;
+  border-radius: calc(var(--border-radius) - var(--border-width) - var(--image-padding));
+}
+
+.product-chef-avatar {
+  --product-chef-avatar-size: 7rem;
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0;
+  z-index: 2;
+  width: var(--product-chef-avatar-size);
+  height: var(--product-chef-avatar-size);
+  border-radius: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 0.3rem solid #fff;
+  transform: translateY(10%);
+  pointer-events: none;
+}
+
+@media screen and (min-width: 750px) {
+  .product-chef-avatar {
+    --product-chef-avatar-size: 8rem;
+    right: 1rem;
+  }
+}
+
+.product-chef-avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}

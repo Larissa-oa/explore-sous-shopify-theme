@@ -1,0 +1,104 @@
+{% comment %}
+  Shared vendor metafield filters (custom.filters, custom.price, custom.michelin).
+  Params:
+    - ui: 'discovery' (default) | 'vendor_grid' — vendor_grid uses same discovery__filter-* layout; inputs keep data-filter-* for vendor-collection-grid.js
+    - part: 'all' (default) | 'cuisine' | 'price_michelin'
+    - michelin_star_image: optional; falls back to assets/icon-star.svg
+    - price_label, michelin_label: section strings when ui is vendor_grid (discovery uses translations)
+{% endcomment %}
+{%- liquid
+  assign _ui = ui | default: 'discovery'
+  assign _part = part | default: 'all'
+  assign _cuisine_defs = 'fine dining###Fine Dining&&michelin starred###Michelin Starred&&italian###Italian&&asian###Asian&&middle eastern###Middle Eastern&&indian###Indian&&fusion###Fusion&&french###French&&mediterranean###Mediterranean&&bbq & gril###BBQ & Gril&&good for groups###Good for groups'
+  assign _cuisine_rows = _cuisine_defs | split: '&&'
+-%}
+
+{%- if _part == 'all' or _part == 'cuisine' -%}
+  <div class="discovery__filter-group"{% if _ui == 'discovery' %} data-discovery-filter-section="cuisine"{% endif %}>
+    <span class="discovery__filter-label">{{ 'discovery.cuisine_type' | t }}</span>
+    <div class="discovery__filter-options discovery__filter-options--two-columns">
+      {%- for row in _cuisine_rows -%}
+        {%- assign parts = row | split: '###' -%}
+        <label class="discovery__filter-option">
+          {%- if _ui == 'discovery' -%}
+            <input type="checkbox" name="cuisine" value="{{ parts[0] }}" data-discovery-filter>
+          {%- else -%}
+            <input type="checkbox" value="{{ parts[0] }}" data-filter-cuisine>
+          {%- endif -%}
+          <span>{{ parts[1] }}</span>
+        </label>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{%- if _part == 'all' or _part == 'price_michelin' -%}
+  <div class="discovery__filter-group"{% if _ui == 'discovery' %} data-discovery-filter-section="more"{% endif %}>
+    {%- if _ui == 'discovery' -%}
+      <span class="discovery__filter-label">{{ 'discovery.price' | t }}</span>
+    {%- else -%}
+      <span class="discovery__filter-label">{{ price_label | default: 'Price' }}</span>
+    {%- endif -%}
+    <div class="discovery__filter-options">
+      <label class="discovery__filter-option">
+        {%- if _ui == 'discovery' -%}
+          <input type="checkbox" name="vendor_price_tier" value="1" data-discovery-filter>
+        {%- else -%}
+          <input type="checkbox" value="1" data-filter-price>
+        {%- endif -%}
+        <span>€</span>
+      </label>
+      <label class="discovery__filter-option">
+        {%- if _ui == 'discovery' -%}
+          <input type="checkbox" name="vendor_price_tier" value="2" data-discovery-filter>
+        {%- else -%}
+          <input type="checkbox" value="2" data-filter-price>
+        {%- endif -%}
+        <span>€€</span>
+      </label>
+      <label class="discovery__filter-option">
+        {%- if _ui == 'discovery' -%}
+          <input type="checkbox" name="vendor_price_tier" value="3" data-discovery-filter>
+        {%- else -%}
+          <input type="checkbox" value="3" data-filter-price>
+        {%- endif -%}
+        <span>€€€</span>
+      </label>
+    </div>
+  </div>
+  <div class="discovery__filter-group"{% if _ui == 'discovery' %} data-discovery-filter-section="more"{% endif %}>
+    {%- if _ui == 'discovery' -%}
+      <span class="discovery__filter-label">{{ 'discovery.michelin_filter_label' | t }}</span>
+    {%- else -%}
+      <span class="discovery__filter-label">{{ michelin_label | default: 'Michelin stars' }}</span>
+    {%- endif -%}
+    <div class="discovery__filter-options">
+      <label class="discovery__filter-option">
+        {%- if _ui == 'discovery' -%}
+          <input type="checkbox" name="vendor_michelin" value="0" data-discovery-filter>
+        {%- else -%}
+          <input type="checkbox" value="0" data-filter-michelin>
+        {%- endif -%}
+        <span>No Michelin stars</span>
+      </label>
+      {%- for michelin_level in (1..3) -%}
+        <label class="discovery__filter-option">
+          {%- if _ui == 'discovery' -%}
+            <input type="checkbox" name="vendor_michelin" value="{{ michelin_level }}" data-discovery-filter>
+          {%- else -%}
+            <input type="checkbox" value="{{ michelin_level }}" data-filter-michelin>
+          {%- endif -%}
+          <span class="discovery-vendor-filters__michelin-stars">
+            {%- for i in (1..michelin_level) -%}
+              {%- if michelin_star_image != blank -%}
+                {{ michelin_star_image | image_url: width: 56 | image_tag: class: 'discovery-vendor-filters__michelin-img', widths: '28, 56, 84', sizes: '1.4rem', alt: '', loading: 'lazy' }}
+              {%- else -%}
+                <span class="discovery-vendor-filters__michelin-star-asset svg-wrapper" aria-hidden="true">{{ 'icon-star.svg' | inline_asset_content }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+          </span>
+        </label>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}

@@ -1,0 +1,174 @@
+{% comment %}
+  Renders menu options from product.metafields.global.menu-option-products (list of products).
++ current product listed as active option 
+{% endcomment %}
+{{ 'component-product-menu-options.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign menu_products_raw = product.metafields.global['menu-option-products']
+  assign menu_products_all = menu_products_raw.value | default: menu_products_raw
+  assign current_variant = product.selected_or_first_available_variant
+  assign enable_carousel = block.settings.enable_mobile_carousel | default: true
+  assign columns_mobile = block.settings.columns_mobile | default: '1'
+  assign columns_desktop = block.settings.columns_desktop | default: '3'
+  assign heading_tooltip_id = 'menu-options-' | append: block.id
+-%}
+{%- assign filtered_count = 0 -%}
+{%- for p in menu_products_all -%}
+  {%- if p != blank and p.title != blank and p.id != product.id -%}
+    {%- assign filtered_count = filtered_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if filtered_count > 0 -%}
+  {%- assign items_count = filtered_count | plus: 1 -%}
+  {%- comment -%}
+    Use the horizontal carousel whenever there is more than one card and the merchant enabled it.
+    Do not gate on columns_mobile: if we did, few options would render as a wrapping grid with no
+    scroll-x on tablet/desktop (flex-grow on grid items fills the row). Same scroll affordance as mobile.
+  {%- endcomment -%}
+  {%- assign show_mobile_slider = false -%}
+  {%- if enable_carousel and items_count > 1 -%}
+    {%- assign show_mobile_slider = true -%}
+  {%- endif -%}
+
+  <div
+    class="product-menu-options product-menu-options--card{% if show_mobile_slider %} product-menu-options--carousel-mobile{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank -%}
+      <p class="product-menu-options__heading text-body-md text-body-md--semibold">
+        {%- if step_number != blank -%}
+          <span class="product-form-step-badge" aria-hidden="true">{{ step_number }}</span>
+        {%- endif -%}
+        <span class="form__label-leading">
+          {{- block.settings.heading -}}
+          {%- render 'tooltip',
+            tooltip_text: block.settings.heading_tooltip_text,
+            tooltip_id: heading_tooltip_id
+          -%}
+        </span>
+      </p>
+    {%- endif -%}
+
+    {%- if show_mobile_slider -%}
+      <slider-component class="product-menu-options__slider" data-mobile-pagination-style="{{ block.settings.mobile_pagination_style }}">
+        <ul
+          id="Slider-MenuOptions-{{ section_id }}-{{ block.id }}"
+          class="product-menu-options__list contains-content-container grid grid--{{ columns_mobile }}-col-tablet-down grid--{{ columns_desktop }}-col-desktop slider slider--mobile slider--tablet-up"
+          role="list"
+          aria-label="{{ 'general.slider.name' | t }}"
+        >
+          {%- assign slide_index = 0 -%}
+          {%- assign slide_index = slide_index | plus: 1 -%}
+          <li id="Slide-MenuOptions-{{ section_id }}-{{ block.id }}-{{ slide_index }}" class="product-menu-options__item grid__item slider__slide">
+            <div class="menu-option-card menu-option-card--active color-{{ settings.card_color_scheme }} gradient">
+              <a href="{{ product.url }}" class="menu-option-card__link" aria-current="true">
+                <div class="menu-option-card__media">
+                  {%- if product.featured_media -%}
+                    <img src="{{ product.featured_media | image_url: width: 500 }}" alt="{{ product.featured_media.alt | default: product.title | escape }}" class="menu-option-card__img" loading="lazy" width="250" height="{{ 250 | divided_by: product.featured_media.aspect_ratio | ceil }}">
+                  {%- else -%}
+                    {{ 'product-apparel-1' | placeholder_svg_tag: 'menu-option-card__placeholder' }}
+                  {%- endif -%}
+                </div>
+                <div class="menu-option-card__body">
+                  <p class="menu-option-card__title text-body-sm text-body-sm--medium">{{ product.title }}</p>
+                  {%- if current_variant and current_variant.price -%}
+                    <p class="menu-option-card__price text-body-sm text-body-sm--regular text-secondary">{{ current_variant.price | money }}</p>
+                  {%- endif -%}
+                </div>
+              </a>
+            </div>
+          </li>
+          {%- for option_product in menu_products_all -%}
+            {%- assign opt_prod = option_product -%}
+            {%- if opt_prod == blank or opt_prod.title == blank or opt_prod.id == product.id -%}
+              {%- continue -%}
+            {%- endif -%}
+            {%- assign slide_index = slide_index | plus: 1 -%}
+            {%- assign opt_variant = opt_prod.selected_or_first_available_variant -%}
+            <li id="Slide-MenuOptions-{{ section_id }}-{{ block.id }}-{{ slide_index }}" class="product-menu-options__item grid__item slider__slide">
+              <div class="menu-option-card color-{{ settings.card_color_scheme }} gradient">
+                <a href="{{ opt_prod.url }}" class="menu-option-card__link">
+                  <div class="menu-option-card__media">
+                    {%- if opt_prod.featured_media -%}
+                      <img src="{{ opt_prod.featured_media | image_url: width: 500 }}" alt="{{ opt_prod.featured_media.alt | default: opt_prod.title | escape }}" class="menu-option-card__img" loading="lazy" width="250" height="{{ 250 | divided_by: opt_prod.featured_media.aspect_ratio | ceil }}">
+                    {%- else -%}
+                      {{ 'product-apparel-1' | placeholder_svg_tag: 'menu-option-card__placeholder' }}
+                    {%- endif -%}
+                  </div>
+                  <div class="menu-option-card__body">
+                    <p class="menu-option-card__title text-body-sm text-body-sm--medium">{{ opt_prod.title }}</p>
+                    {%- if opt_variant and opt_variant.price -%}
+                      <p class="menu-option-card__price text-body-sm text-body-sm--regular text-secondary">{{ opt_variant.price | money }}</p>
+                    {%- endif -%}
+                  </div>
+                </a>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <div class="slider-buttons product-menu-options__slider-buttons no-js-hidden">
+          <button type="button" class="slider-button slider-button--prev" name="previous" aria-label="{{ 'general.slider.previous_slide' | t }}" aria-controls="Slider-MenuOptions-{{ section_id }}-{{ block.id }}">
+            <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+          </button>
+          <div class="slider-counter caption">
+            <span class="slider-counter--current">1</span>
+            <span aria-hidden="true"> / </span>
+            <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
+            <span class="slider-counter--total">{{ items_count }}</span>
+          </div>
+          <button type="button" class="slider-button slider-button--next" name="next" aria-label="{{ 'general.slider.next_slide' | t }}" aria-controls="Slider-MenuOptions-{{ section_id }}-{{ block.id }}">
+            <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+          </button>
+        </div>
+      </slider-component>
+    {%- else -%}
+      <ul class="product-menu-options__list grid grid--{{ columns_mobile }}-col-tablet-down grid--{{ columns_desktop }}-col-desktop" role="list">
+        <li class="product-menu-options__item grid__item">
+          <div class="menu-option-card menu-option-card--active color-{{ settings.card_color_scheme }} gradient">
+            <a href="{{ product.url }}" class="menu-option-card__link" aria-current="true">
+              <div class="menu-option-card__media">
+                {%- if product.featured_media -%}
+                  <img src="{{ product.featured_media | image_url: width: 500 }}" alt="{{ product.featured_media.alt | default: product.title | escape }}" class="menu-option-card__img" loading="lazy" width="250" height="{{ 250 | divided_by: product.featured_media.aspect_ratio | ceil }}">
+                {%- else -%}
+                  {{ 'product-apparel-1' | placeholder_svg_tag: 'menu-option-card__placeholder' }}
+                {%- endif -%}
+              </div>
+              <div class="menu-option-card__body">
+                <p class="menu-option-card__title text-body-sm text-body-sm--medium">{{ product.title }}</p>
+                {%- if current_variant and current_variant.price -%}
+                  <p class="menu-option-card__price text-body-sm text-body-sm--regular text-secondary">{{ current_variant.price | money }}</p>
+                {%- endif -%}
+              </div>
+            </a>
+          </div>
+        </li>
+        {%- for option_product in menu_products_all -%}
+          {%- assign opt_prod = option_product -%}
+          {%- if opt_prod == blank or opt_prod.title == blank or opt_prod.id == product.id -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- assign opt_variant = opt_prod.selected_or_first_available_variant -%}
+          <li class="product-menu-options__item grid__item">
+            <div class="menu-option-card color-{{ settings.card_color_scheme }} gradient">
+              <a href="{{ opt_prod.url }}" class="menu-option-card__link">
+                <div class="menu-option-card__media">
+                  {%- if opt_prod.featured_media -%}
+                    <img src="{{ opt_prod.featured_media | image_url: width: 500 }}" alt="{{ opt_prod.featured_media.alt | default: opt_prod.title | escape }}" class="menu-option-card__img" loading="lazy" width="250" height="{{ 250 | divided_by: opt_prod.featured_media.aspect_ratio | ceil }}">
+                  {%- else -%}
+                    {{ 'product-apparel-1' | placeholder_svg_tag: 'menu-option-card__placeholder' }}
+                  {%- endif -%}
+                </div>
+                <div class="menu-option-card__body">
+                  <p class="menu-option-card__title text-body-sm text-body-sm--medium">{{ opt_prod.title }}</p>
+                  {%- if opt_variant and opt_variant.price -%}
+                    <p class="menu-option-card__price text-body-sm text-body-sm--regular text-secondary">{{ opt_variant.price | money }}</p>
+                  {%- endif -%}
+                </div>
+              </a>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+{%- endif -%}

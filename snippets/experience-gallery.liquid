@@ -1,0 +1,64 @@
+{% doc %}
+  Renders a clean experience gallery snippet intended to be reused by sections.
+
+  @param {object} section - Parent section object with gallery settings
+{% enddoc %}
+
+{{ 'component-experience-gallery.css' | asset_url | stylesheet_tag }}
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign product_images = product.media | where: 'media_type', 'image'
+  assign total_count = product_images.size
+  assign open_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media | default: product.media.first
+
+  assign main_image = product_images[0]
+-%}
+
+{%- if total_count > 0 and main_image != blank -%}
+  <div class="exp-gallery color-{{ section.settings.color_scheme }} gradient" data-exp-gallery-section="{{ section.id }}">
+    <div class="exp-gallery__shell">
+      <ul class="exp-gallery__list list-unstyled" role="list" data-count="{{ total_count }}">
+        {%- for media in product_images limit: 5 -%}
+          {%- liquid
+            if forloop.first
+              assign img_loading = 'eager'
+              assign img_fetchpriority = 'high'
+            else
+              assign img_loading = 'lazy'
+              assign img_fetchpriority = 'auto'
+            endif
+          -%}
+          <li class="exp-gallery__item exp-gallery__item--{{ forloop.index }}">
+            <div class="exp-gallery__media" style="--ratio: {{ media.aspect_ratio | default: 1.0 }};">
+              {{
+                media
+                | image_url: width: 1946
+                | image_tag:
+                  loading: img_loading,
+                  fetchpriority: img_fetchpriority,
+                  sizes: '(min-width: 1200px) 50vw, (min-width: 750px) 68vw, 100vw',
+                  widths: '375, 550, 750, 1000, 1200, 1400, 1946',
+                  class: 'exp-gallery__image'
+              }}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <modal-opener class="exp-gallery__see-all-wrap" data-modal="#ProductModal-{{ section.id }}">
+        <button
+          class="exp-gallery__see-all button button--secondary"
+          type="button"
+          aria-haspopup="dialog"
+          data-media-id="{{ open_media.id }}"
+        >
+          {{ section.settings.see_all_label | default: 'See all photos' }} ({{ total_count }})
+        </button>
+      </modal-opener>
+    </div>
+
+    {% render 'product-media-modal', product: product, variant_images: product.images %}
+    <script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>
+  </div>
+{%- endif -%}

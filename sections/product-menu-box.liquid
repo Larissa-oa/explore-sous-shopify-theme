@@ -1,0 +1,239 @@
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'template-collection.css' | asset_url | stylesheet_tag }}
+{{ 'section-product-menu-box.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-menu-box.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign box_titles = product.metafields.custom.box_titles.value | default: product.metafields.custom.box_titles
+  assign box_images = product.metafields.custom.box_images.value | default: product.metafields.custom.box_images
+  assign box_descriptions = product.metafields.custom.box_contents.value | default: product.metafields.custom.box_contents
+  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
+  assign columns_desktop_int = section.settings.columns_desktop | plus: 0
+  assign columns_stepdown_int = columns_desktop_int
+  if columns_stepdown_int > 2
+    assign columns_stepdown_int = columns_stepdown_int | minus: 1
+  endif
+  if columns_stepdown_int < columns_mobile_int
+    assign columns_stepdown_int = columns_mobile_int
+  endif
+  if box_descriptions == blank and product.metafields.custom.box_contents_json.value != blank
+    assign box_contents_json = product.metafields.custom.box_contents_json.value
+    if box_contents_json
+      assign box_descriptions = box_contents_json
+    endif
+  endif
+
+  assign has_menu_box = false
+  if box_titles != blank and box_titles.size > 0
+    assign has_menu_box = true
+  endif
+
+  if has_menu_box
+    assign items_count = box_titles.size
+    if items_count > columns_mobile_int
+      assign show_mobile_slider = true
+    else
+      assign show_mobile_slider = false
+    endif
+    if items_count > columns_desktop_int
+      assign show_desktop_slider = true
+    else
+      assign show_desktop_slider = false
+    endif
+  endif
+
+  assign menu_box_title_size_class = 'h5'
+  case section.settings.heading_size
+    when 'small'
+      assign menu_box_title_size_class = 'h6'
+    when 'medium'
+      assign menu_box_title_size_class = 'h5'
+    when 'large'
+      assign menu_box_title_size_class = 'h4'
+    when 'xlarge'
+      assign menu_box_title_size_class = 'h3'
+    when 'hero'
+      assign menu_box_title_size_class = 'h2'
+  endcase
+-%}
+
+{%- style -%}
+  #MenuBox-{{ section.id }} {
+    --carousel-cols-desktop: {{ columns_desktop_int }};
+    --carousel-cols-stepdown: {{ columns_stepdown_int }};
+    --carousel-cols-mobile: {{ columns_mobile_int }};
+    --carousel-mobile-visible-cards: {% if columns_mobile_int == 1 %}1.5{% else %}2.25{% endif %};
+    --carousel-gap-desktop: {{ section.settings.card_gap_desktop }}px;
+    --carousel-gap-mobile: {{ section.settings.card_gap_mobile }}px;
+    --menu-box-card-gap-mobile: {{ section.settings.card_gap_mobile }}px;
+    --menu-box-card-gap-desktop: {{ section.settings.card_gap_desktop }}px;
+    --menu-box-mobile-peek-card-width: calc(
+      (100% - var(--carousel-gap-mobile, var(--grid-mobile-horizontal-spacing)) * (var(--carousel-mobile-visible-cards) - 1))
+        / var(--carousel-mobile-visible-cards)
+    );
+  }
+
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #MenuBox-{{ section.id }} .slider--tablet.grid--peek .grid__item {
+      width: var(--menu-box-mobile-peek-card-width);
+      max-width: var(--menu-box-mobile-peek-card-width);
+    }
+  }
+{%- endstyle -%}
+
+{%- if has_menu_box -%}
+  <div class="color-{{ section.settings.color_scheme }} isolate gradient">
+    <div class="menu-box collection carousel-unified section-{{ section.id }}-padding{% if section.settings.full_width %} collection--full-width{% endif %}" id="MenuBox-{{ section.id }}">
+      <div class="page-width-desktop">
+        <div class="collection__title title-wrapper title-wrapper--no-top-margin menu-box__contained-wrapper{% if show_desktop_slider %} collection__title--desktop-slider{% endif %}{% if show_mobile_slider or show_desktop_slider %} collection__title--has-arrows{% endif %}" id="MenuBoxTitle-{{ section.id }}"{% if show_mobile_slider or show_desktop_slider %} data-slider-controls-target{% endif %}>
+          <div class="collection__title-heading">
+            {%- if section.settings.heading != blank -%}
+              <h2 class="title inline-richtext {{ menu_box_title_size_class }}">{{ section.settings.heading }}</h2>
+            {%- endif -%}
+          </div>
+          {%- assign instruction_video = product.metafields.global['instruction-video-1'].value | default: product.metafields.global['instruction-video-1'] -%}
+          {%- if instruction_video != blank and section.settings.show_video_button -%}
+            <a href="{{ instruction_video }}" target="_blank" rel="noopener" class="menu-box__video-btn button button--secondary">
+              {{ 'sections.product_menu_box.video_button' | t }}
+              <span class="svg-wrapper">{{ 'icon-external-link.svg' | inline_asset_content }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+
+        <slider-component class="slider-mobile-gutter menu-box__slider{% if section.settings.full_width %} slider-component-full-width{% else %} page-width page-width-desktop{% endif %}{% if show_desktop_slider %} slider-component-desktop slider--contained{% endif %}" data-mobile-pagination-style="{{ section.settings.mobile_pagination_style }}">
+        <ul
+          id="Slider-MenuBox-{{ section.id }}"
+          data-id="{{ section.id }}"
+          class="menu-box__list contains-content-container grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down{% if show_mobile_slider or show_desktop_slider %} slider{% if show_desktop_slider %} slider--desktop slider--contained-grid{% endif %}{% if show_mobile_slider %} slider--tablet grid--peek{% endif %}{% endif %}"
+          role="list"
+          aria-label="{{ 'general.slider.name' | t }}"
+        >
+          {%- for title in box_titles -%}
+            {%- liquid
+              assign idx = forloop.index0
+              if box_images and box_images[idx] != blank
+                assign img = box_images[idx]
+              else
+                assign img = nil
+              endif
+              if box_descriptions and box_descriptions[idx] != blank
+                assign desc = box_descriptions[idx]
+              else
+                assign desc = nil
+              endif
+              assign ratio_style = ''
+              if section.settings.image_ratio == 'adapt' and img != blank and img.aspect_ratio
+                assign ratio_style = ' style="aspect-ratio: ' | append: img.aspect_ratio | append: ';"'
+              endif
+            -%}
+            <li id="Slide-MenuBox-{{ section.id }}-{{ forloop.index }}" class="menu-box__slide grid__item{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}">
+              <div class="menu-box__item">
+                <div class="menu-box__media menu-box__media--{{ section.settings.image_ratio }}"{{ ratio_style }}>
+                  {%- if img != blank -%}
+                    {%- if img contains 'http' or img contains 'cdn.shopify' -%}
+                      <img src="{{ img }}" alt="{{ title | escape }}" class="menu-box__img" loading="lazy" width="400" height="300">
+                    {%- else -%}
+                      {{ img | image_url: width: 800 | image_tag: loading: 'lazy', class: 'menu-box__img', alt: title, widths: '300, 400, 500, 600, 800', sizes: '(min-width: 750px) 350px, calc(100vw - 3rem)' }}
+                    {%- endif -%}
+                  {%- else -%}
+                    {{ 'product-apparel-1' | placeholder_svg_tag: 'menu-box__img menu-box__placeholder' }}
+                  {%- endif -%}
+                </div>
+                <div class="menu-box__body">
+                  <p class="menu-box__item-title text-body-md text-body-md--medium">{{ title }}</p>
+                  {%- if desc != blank -%}
+                    <div class="menu-box__desc-wrap">
+                      <div class="menu-box__desc menu-box__desc--truncated rte text-body-sm text-body-sm--regular" id="MenuDesc-{{ section.id }}-{{ forloop.index }}" data-menu-desc>{{ desc }}</div>
+                      <button type="button" class="menu-box__more link link--text" data-menu-more data-more="{{ 'general.read_more' | t }}" data-less="{{ 'general.read_less' | t }}" aria-controls="MenuDesc-{{ section.id }}-{{ forloop.index }}">{{ 'general.read_more' | t }}</button>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if show_mobile_slider or show_desktop_slider -%}
+          <div class="slider-buttons menu-box__slider-buttons no-js-hidden">
+            <button
+              type="button"
+              class="slider-button slider-button--prev"
+              name="previous"
+              aria-label="{{ 'general.slider.previous_slide' | t }}"
+              aria-controls="Slider-MenuBox-{{ section.id }}"
+            >
+              <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+            </button>
+            <button
+              type="button"
+              class="slider-button slider-button--next"
+              name="next"
+              aria-label="{{ 'general.slider.next_slide' | t }}"
+              aria-controls="Slider-MenuBox-{{ section.id }}"
+            >
+              <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+            </button>
+          </div>
+        {%- endif -%}
+        </slider-component>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.product_menu_box.name",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "header", "content": "t:sections.product_menu_box.settings.header_content.content" },
+    { "type": "inline_richtext", "id": "heading", "label": "t:sections.product_menu_box.settings.heading.label", "default": "t:sections.product_menu_box.settings.heading.default" },
+    { "type": "select", "id": "heading_size", "options": [
+      { "value": "small", "label": "Small (H6)" },
+      { "value": "medium", "label": "Medium (H5)" },
+      { "value": "large", "label": "Large (H4)" },
+      { "value": "xlarge", "label": "Extra Large (H3)" },
+      { "value": "hero", "label": "Hero (H2)" }
+    ], "default": "medium", "label": "t:sections.all.heading_size.label" },
+    { "type": "checkbox", "id": "show_video_button", "default": true, "label": "t:sections.product_menu_box.settings.show_video_button.label", "info": "t:sections.product_menu_box.settings.show_video_button.info" },
+    { "type": "header", "content": "t:sections.product_menu_box.settings.header_layout.content" },
+    { "type": "checkbox", "id": "full_width", "default": true, "label": "t:sections.product_menu_box.settings.full_width.label" },
+    { "type": "range", "id": "columns_desktop", "min": 1, "max": 4, "step": 1, "default": 3, "label": "t:sections.product_menu_box.settings.columns_desktop.label" },
+    { "type": "range", "id": "card_gap_desktop", "min": 0, "max": 48, "step": 4, "unit": "px", "label": "Card spacing (desktop)", "default": 24 },
+    { "type": "range", "id": "card_gap_mobile", "min": 0, "max": 32, "step": 4, "unit": "px", "label": "Card spacing (mobile)", "default": 16 },
+    { "type": "select", "id": "columns_mobile", "options": [
+      { "value": "1", "label": "t:sections.featured-collection.settings.columns_mobile.options__1.label" },
+      { "value": "2", "label": "t:sections.featured-collection.settings.columns_mobile.options__2.label" }
+    ], "default": "1", "label": "t:sections.product_menu_box.settings.columns_mobile.label" },
+    { "type": "select", "id": "mobile_pagination_style", "label": "Mobile slider controls", "default": "dots", "options": [
+      { "value": "dots", "label": "Bullet points" },
+      { "value": "arrows", "label": "Chevron arrows" },
+      { "value": "none", "label": "None" }
+    ] },
+    { "type": "select", "id": "image_ratio", "options": [
+      { "value": "square", "label": "t:sections.featured-collection.settings.image_ratio.options__3.label" },
+      { "value": "portrait", "label": "t:sections.featured-collection.settings.image_ratio.options__2.label" },
+      { "value": "adapt", "label": "t:sections.featured-collection.settings.image_ratio.options__1.label" }
+    ], "default": "square", "label": "t:sections.featured-collection.settings.image_ratio.label" },
+    { "type": "header", "content": "t:sections.product_menu_box.settings.header_colors.content" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "header", "content": "t:sections.all.padding.section_padding_heading" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 36 }
+  ],
+  "presets": [{ "name": "t:sections.product_menu_box.presets.name" }]
+}
+{% endschema %}

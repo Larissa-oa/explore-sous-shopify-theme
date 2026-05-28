@@ -1,0 +1,51 @@
+{% comment %}
+  One mosaic cell for merchant gallery modal (plain image, no product media object).
+  Accepts:
+  - image: {Object} Shopify image
+  - alt: {String}
+  - cycle: {Number} 0–3 in the repeating pattern
+  - media_id: {String} data-media-id for modal-opener / JS
+  - large_src: {Boolean} Wider srcset for hero-sized image
+{% endcomment %}
+{%- liquid
+  assign cycle = cycle | default: 0
+  if cycle == 0
+    assign cell_class = 'mosaic-cell--full'
+  elsif cycle == 1 or cycle == 2
+    assign cell_class = 'mosaic-cell--half'
+  else
+    assign cell_class = 'mosaic-cell--full mosaic-cell--tall'
+  endif
+  assign src_w = 1445
+  assign img_w = 1100
+  if large_src
+    assign src_w = 1800
+    assign img_w = 1800
+  endif
+-%}
+<div class="mosaic-cell {{ cell_class }}" data-media-id="{{ media_id }}">
+  <div class="mosaic-cell__inner">
+    {%- if image != blank -%}
+      <img
+        class="global-media-settings global-media-settings--no-shadow"
+        srcset="
+          {%- if image.width >= 550 -%}{{ image | image_url: width: 550 }} 550w,{%- endif -%}
+          {%- if image.width >= 1100 -%}{{ image | image_url: width: 1100 }} 1100w,{%- endif -%}
+          {%- if image.width >= 1445 -%}{{ image | image_url: width: 1445 }} 1445w,{%- endif -%}
+          {%- if image.width >= 1680 -%}{{ image | image_url: width: 1680 }} 1680w,{%- endif -%}
+          {%- if image.width >= 2048 -%}{{ image | image_url: width: 2048 }} 2048w,{%- endif -%}
+          {%- if image.width >= 2200 -%}{{ image | image_url: width: 2200 }} 2200w,{%- endif -%}
+          {%- if image.width >= 2890 -%}{{ image | image_url: width: 2890 }} 2890w,{%- endif -%}
+          {%- if image.width >= 4096 -%}{{ image | image_url: width: 4096 }} 4096w,{%- endif -%}
+          {{ image | image_url }} {{ image.width }}w
+        "
+        sizes="(min-width: 750px) calc(100vw - 22rem), 1100px"
+        src="{{ image | image_url: width: src_w }}"
+        alt="{{ alt }}"
+        loading="lazy"
+        width="{{ img_w }}"
+        height="{{ img_w | divided_by: image.aspect_ratio | ceil }}"
+      >
+    {%- endif -%}
+  </div>
+</div>

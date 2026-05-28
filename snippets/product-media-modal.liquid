@@ -1,0 +1,141 @@
+{% comment %}
+  Renders a product media modal. Also see 'product-media-gallery'
+
+  Accepts:
+  - product: {Object} Product liquid object
+  - variant_images: {Array} Product images associated with a variant
+
+  Usage:
+  {% render 'product-media-modal' %}
+{% endcomment %}
+
+{%- liquid
+  assign modal_layout = section.settings.media_modal_layout
+  if modal_layout == blank
+    if section.type == 'main-experience-product'
+      assign modal_layout = 'mosaic'
+    else
+      assign modal_layout = 'stack'
+    endif
+  endif
+  assign modal_mosaic = false
+  if modal_layout == 'mosaic'
+    assign modal_mosaic = true
+  endif
+  assign modal_heading = product.title
+  if section.settings.media_modal_heading == 'vendor'
+    assign modal_heading = product.vendor | default: product.title
+  endif
+  assign featured_media = product.selected_or_first_available_variant.featured_media
+-%}
+
+<product-modal
+  id="ProductModal-{{ section.id }}"
+  class="product-media-modal media-modal{% if modal_mosaic %} product-media-modal--mosaic{% endif %}"
+>
+  <div
+    class="product-media-modal__dialog color-{{ section.settings.color_scheme }} gradient{% if modal_mosaic %} product-media-modal__dialog--mosaic{% endif %}"
+    role="dialog"
+    aria-label="{{ 'products.modal.label' | t }}"
+    aria-modal="true"
+    tabindex="-1"
+  >
+    {%- if modal_mosaic -%}
+      <div class="product-media-modal__header-mosaic">
+        <button
+          type="button"
+          class="product-media-modal__back"
+          aria-label="{{ 'products.modal.back' | t }}"
+        >
+          <span class="svg-wrapper product-media-modal__back-icon" aria-hidden="true">
+            {{- 'icon-arrow-left.svg' | inline_asset_content -}}
+          </span>
+        </button>
+        <p class="product-media-modal__title-mosaic">{{ modal_heading | escape }}</p>
+        <span class="product-media-modal__header-mosaic-spacer" aria-hidden="true"></span>
+      </div>
+    {%- endif -%}
+
+    {%- unless modal_mosaic -%}
+      <button
+        id="ModalClose-{{ section.id }}"
+        type="button"
+        class="product-media-modal__toggle"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        {{ 'icon-close.svg' | inline_asset_content }}
+      </button>
+    {%- endunless -%}
+
+    <div
+      class="product-media-modal__content color-{{ section.settings.color_scheme }} gradient{% if modal_mosaic %} product-media-modal__content--mosaic{% endif %}"
+      role="document"
+      aria-label="{{ 'products.modal.label' | t }}"
+      tabindex="0"
+    >
+      {%- if modal_mosaic -%}
+        <div class="product-media-modal__mosaic">
+          {%- assign mosaic_i = 0 -%}
+          {%- if featured_media != null -%}
+            {%- liquid
+              assign cycle = mosaic_i | modulo: 4
+              if section.settings.hide_variants and variant_images contains featured_media.src or variant_images contains featured_media.id
+                assign variant_image = true
+              else
+                assign variant_image = false
+              endif
+            -%}
+            {%- render 'product-media-mosaic-cell',
+              media: featured_media,
+              cycle: cycle,
+              variant_image: variant_image,
+              enable_loop: section.settings.enable_video_looping
+            -%}
+            {%- assign mosaic_i = mosaic_i | plus: 1 -%}
+          {%- endif -%}
+
+          {%- for media in product.media -%}
+            {%- unless featured_media != null and media.id == featured_media.id -%}
+              {%- liquid
+                if section.settings.hide_variants and variant_images contains media.src or variant_images contains media.id
+                  assign variant_image = true
+                else
+                  assign variant_image = false
+                endif
+                assign cycle = mosaic_i | modulo: 4
+              -%}
+              {%- render 'product-media-mosaic-cell',
+                media: media,
+                cycle: cycle,
+                variant_image: variant_image,
+                enable_loop: section.settings.enable_video_looping
+              -%}
+              {%- assign mosaic_i = mosaic_i | plus: 1 -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        {%- liquid
+          if featured_media != null
+            assign media = featured_media
+            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants
+          endif
+        -%}
+
+        {%- for media in product.media -%}
+          {%- liquid
+            if section.settings.hide_variants and variant_images contains media.src or variant_images contains media.id
+              assign variant_image = true
+            else
+              assign variant_image = false
+            endif
+
+            unless featured_media and media.id == featured_media.id
+              render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image
+            endunless
+          -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</product-modal>

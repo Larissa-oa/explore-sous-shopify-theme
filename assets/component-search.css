@@ -1,0 +1,364 @@
+.search__input.field__input {
+  padding-right: 9.8rem;
+  background: var(--input-search-surface-fill);
+  border-radius: var(--inputs-radius);
+  font-size: var(--input-font-size-compact);
+  line-height: var(--input-line-height);
+  letter-spacing: 0;
+}
+
+.search__input.field__input:focus,
+.search__input.field__input:focus-visible {
+  box-shadow: var(--input-control-focus-ring);
+  outline: none;
+}
+
+.search__button {
+  right: var(--inputs-border-width);
+  top: var(--inputs-border-width);
+}
+
+.reset__button {
+    right: calc(var(--inputs-border-width) + var(--input-icon-button-size));
+    top: var(--inputs-border-width);
+}
+
+.reset__button:not(:focus-visible)::after {
+  border-right: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  display: block;
+  height: calc(100% - 1.6rem);
+  content: '';
+  position: absolute;
+  right: 0;
+}
+
+.reset__button:not(:focus)::after {
+  border-right: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  display: block;
+  height: calc(100% - 1.8rem);
+  content: '';
+  position: absolute;
+  right: 0;
+}
+
+.search__button:focus-visible,
+.reset__button:focus-visible {
+  background-color: rgb(var(--color-background));
+  z-index: 4;
+}
+
+.search__button:focus,
+.reset__button:focus {
+  background-color: rgb(var(--color-background));
+  z-index: 4;
+}
+
+.search__button:not(:focus-visible):not(.focused),
+.reset__button:not(:focus-visible):not(.focused) {
+  box-shadow: inherit;
+  background-color: inherit;
+}
+
+.search__button:hover .icon,
+.reset__button:hover .icon {
+  transform: scale(1.07);
+}
+
+.search__button .icon {
+  height: 1.8rem;
+  width: 1.8rem;
+}
+
+.reset__button .icon.icon-close {
+  height: 1.8rem;
+  width: 1.8rem;
+  stroke-width: 0.1rem;
+}
+
+.search-modal,
+.search-modal__content {
+  border: 0;
+  box-shadow: none;
+}
+
+.search-modal__content {
+  padding: 0 var(--space-16);
+}
+
+.search-modal__form .field {
+  border-radius: var(--inputs-radius);
+  overflow: hidden;
+}
+
+.search-modal__form .field::before,
+.search-modal__form .field::after {
+  content: none;
+}
+
+.search-modal__close-button {
+  border-radius: var(--radius-10);
+}
+
+.search .field__label {
+  font-size: var(--input-font-size-compact);
+  letter-spacing: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .search-modal__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-8);
+    padding: 0 var(--space-12);
+  }
+
+  .search-modal__form {
+    width: 100%;
+  }
+
+  .search-modal__close-button {
+    position: static;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .search-modal__form .search {
+    max-width: calc(100% - var(--space-8));
+  }
+
+  .search-modal__form .search__button {
+    display: none;
+  }
+
+  .search-modal__form .search__input.field__input {
+    padding-right: 4.8rem;
+  }
+
+  .search-modal__form .reset__button {
+    right: var(--inputs-border-width);
+  }
+
+  .search-modal__form .reset__button::after {
+    content: none;
+  }
+}
+
+/* Remove extra spacing for search inputs in Safari */
+input::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+.template-search__results {
+  position: relative;
+}
+
+/* Main search page */
+.template-search__header {
+  margin-bottom: 3rem;
+}
+
+.template-search__search {
+  margin: 0 auto 3.5rem;
+  max-width: 74.1rem;
+}
+
+.template-search__search .search {
+  margin-top: 3rem;
+}
+
+.template-search__search .field {
+  border-radius: var(--inputs-radius);
+  overflow: hidden;
+}
+
+.template-search__search .field::before,
+.template-search__search .field::after {
+  content: none;
+}
+
+.template-search__search .search__input.field__input {
+  background: var(--input-search-surface-fill);
+  border-radius: var(--inputs-radius);
+  font-size: var(--input-font-size-compact);
+  letter-spacing: 0;
+  line-height: var(--input-line-height);
+  padding-right: 9.8rem;
+}
+
+.template-search__search .search__button {
+  right: var(--inputs-border-width);
+  top: var(--inputs-border-width);
+}
+
+.template-search__search .reset__button {
+    right: calc(var(--inputs-border-width) + var(--input-icon-button-size));
+    top: var(--inputs-border-width);
+}
+
+.template-search__search .reset__button:not(:focus-visible)::after,
+.template-search__search .reset__button:not(:focus)::after {
+  border-right: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  content: '';
+  display: block;
+  height: calc(100% - 1.8rem);
+  position: absolute;
+  right: 0;
+}
+
+.template-search__search .search__button .icon,
+.template-search__search .reset__button .icon.icon-close {
+  height: 1.8rem;
+  width: 1.8rem;
+}
+
+.template-search--empty {
+  padding-bottom: 18rem;
+}
+
+.template-search__collections {
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  margin-bottom: var(--space-40);
+  padding-bottom: var(--space-24);
+}
+
+.template-search__collections-title {
+  margin: 0 0 1.2rem;
+}
+
+.template-search__collections-list {
+  row-gap: var(--grid-mobile-vertical-spacing);
+  margin: 0;
+  padding: 0;
+}
+
+.template-search__collection-card-wrapper .card,
+.template-search__collection-card-wrapper .card__inner {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.template-search__collection-card-wrapper .card__content {
+  padding-top: var(--space-12);
+}
+
+.template-search__collection-card-wrapper .card__caption {
+  display: none;
+}
+
+.template-search__collections .slider-buttons {
+  margin-top: var(--space-12);
+}
+
+.template-search__collections .slider {
+  justify-content: flex-start;
+}
+
+.template-search__collections slider-component {
+  --desktop-margin-left-first-item: 0;
+  --desktop-margin-right-last-item: 0;
+}
+
+@media screen and (min-width: 990px) {
+  .template-search__collections .slider.slider--desktop {
+    justify-content: flex-start;
+    scroll-padding-left: 0;
+  }
+
+  .template-search__collections .slider--desktop .slider__slide:first-child {
+    margin-left: 0;
+    scroll-margin-left: 0;
+  }
+
+  /* Keep desktop slider widths strictly tied to customizer columns */
+  .template-search__collections .slider--desktop.grid--2-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 1) / 2);
+  }
+
+  .template-search__collections .slider--desktop.grid--3-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 2) / 3);
+  }
+
+  .template-search__collections .slider--desktop.grid--4-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 3) / 4);
+  }
+
+  .template-search__collections .slider--desktop.grid--5-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 4) / 5);
+  }
+
+  .template-search__collections .slider--desktop.grid--6-col-desktop .grid__item {
+    width: calc((100% - var(--grid-desktop-horizontal-spacing) * 5) / 6);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .template-search__header {
+    margin-bottom: 5rem;
+  }
+
+  .template-search__collections-list {
+    row-gap: var(--grid-desktop-vertical-spacing);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .template-search__search .search__input.field__input {
+    padding-right: 4.8rem;
+  }
+
+  .template-search__search .search__button {
+    display: none;
+  }
+
+  .template-search__search .reset__button {
+    right: var(--inputs-border-width);
+  }
+
+  .template-search__search .reset__button::after {
+    content: none;
+  }
+}
+
+/*
+  Header search: default animateMenuOpen uses transform on .search-modal, which breaks
+  position:fixed on .modal-overlay (backdrop pins to the wrong box / disappears).
+  Opacity-only on the shell keeps overlay + row in sync; optional motion on __content only.
+*/
+@keyframes header-search-open {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes header-search-content-nudge {
+  from {
+    transform: translateY(-0.3rem);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+details-modal.header__search details[open] > .search-modal {
+  animation: header-search-open var(--duration-medium) var(--ease-out-slow) both;
+}
+
+details-modal.header__search details[open] .search-modal__content {
+  animation: header-search-content-nudge var(--duration-medium) var(--ease-out-slow) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details-modal.header__search details[open] > .search-modal,
+  details-modal.header__search details[open] .search-modal__content {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

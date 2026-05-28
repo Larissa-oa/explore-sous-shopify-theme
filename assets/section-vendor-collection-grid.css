@@ -1,0 +1,415 @@
+/* Vendor collection grid — scope: [data-vendor-grid-section]. Vars set on <section> in Liquid. */
+
+/* -------------------------------------------------------------------------- Spacing (theme: --vendor-grid-margin-top, --vendor-grid-pad-bottom*) */
+[data-vendor-grid-section] {
+  /* Search: one muted color for icon + text; tight icon→copy gap */
+  --vendor-search-hint-color: rgba(var(--color-foreground), 0.5);
+  --vendor-search-icon-size: 1.65rem;
+  --vendor-search-icon-text-gap: 0.35rem;
+  --vendor-search-lead: calc(var(--vendor-search-icon-size) + var(--vendor-search-icon-text-gap));
+
+  padding-top: 0;
+  margin-top: var(--vendor-grid-margin-top, 0px) !important;
+  padding-bottom: var(--vendor-grid-pad-bottom-mobile);
+}
+
+@media screen and (min-width: 750px) {
+  [data-vendor-grid-section] {
+    padding-bottom: var(--vendor-grid-pad-bottom);
+  }
+}
+
+/* -------------------------------------------------------------------------- Toolbar + divider */
+[data-vendor-grid-section] .vendor-grid__inner {
+  margin: 0 auto;
+}
+
+/* Sticky filter row: same max-width as grid (inside .vendor-grid__inner.page-width) */
+[data-vendor-grid-section] .vendor-grid__toolbar {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 2rem;
+  position: sticky;
+  top: var(--header-navbar-height, 0px);
+  z-index: 21;
+  padding: 0;
+  background: rgb(var(--color-background));
+  border-bottom: var(--discovery-border-header, 1px solid rgba(var(--color-foreground), 0.08));
+}
+
+[data-vendor-grid-section] .vendor-grid__chips {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding-bottom: var(--space-32);
+  margin-left: -1rem;
+}
+
+@media screen and (min-width: 750px) {
+  [data-vendor-grid-section] .vendor-grid__chips {
+    padding-bottom: var(--space-24);
+  }
+}
+
+[data-vendor-grid-section] .vendor-grid__chip {
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------- Title, count + search (grid: desktop = title row, count | search; mobile = search, title, count) */
+[data-vendor-grid-section] .vendor-grid__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 29rem);
+  column-gap: 2rem;
+  row-gap: 0.4rem;
+  margin-bottom: 3rem;
+  margin-top: -1rem;
+  align-items: end;
+  grid-template-areas:
+    'title title'
+    'count search';
+}
+
+[data-vendor-grid-section] .vendor-grid__head {
+  grid-area: title;
+}
+
+[data-vendor-grid-section] .vendor-grid__count {
+  grid-area: count;
+  margin: 0;
+  color: rgba(var(--color-foreground), 0.72);
+  font-size: 1.4rem;
+  line-height: var(--line-height-body, 1.5);
+  min-width: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__search-wrap {
+  grid-area: search;
+  width: min(100%, 29rem);
+  justify-self: end;
+  min-width: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__search-wrap .field {
+  width: 100%;
+}
+
+/* Search field: compact input + left icon (icon-search.svg uses fill/stroke currentColor) */
+[data-vendor-grid-section] .vendor-grid__search-field {
+  position: relative;
+}
+
+[data-vendor-grid-section] .vendor-grid__search-field-icon {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--inputs-border-width) + 0.65rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--vendor-search-hint-color);
+  line-height: 1;
+}
+
+[data-vendor-grid-section] .vendor-grid__search-field-icon .svg-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-vendor-grid-section] .vendor-grid__search-field-icon .icon,
+[data-vendor-grid-section] .vendor-grid__search-field-icon svg {
+  display: block;
+  width: var(--vendor-search-icon-size);
+  height: var(--vendor-search-icon-size);
+  color: inherit;
+  fill: currentColor;
+  stroke: currentColor;
+  opacity: 0.5;
+  margin-left: 0.8rem;
+}
+
+[data-vendor-grid-section] .vendor-grid__search-field .vendor-grid__search-input {
+  color: var(--vendor-search-hint-color);
+  padding-inline-start: calc(var(--input-field-padding-inline-start) + var(--vendor-search-lead));
+}
+
+[data-vendor-grid-section] .vendor-grid__search-field .vendor-grid__search-input::placeholder {
+  opacity: 0.7;
+  color: var(--vendor-search-hint-color);
+}
+
+[data-vendor-grid-section] .vendor-grid__search-field .vendor-grid__search-input:focus,
+[data-vendor-grid-section] .vendor-grid__search-field .vendor-grid__search-input:not(:placeholder-shown),
+[data-vendor-grid-section] .vendor-grid__search-field .vendor-grid__search-input:-webkit-autofill {
+  padding-inline-start: calc(var(--input-field-padding-inline-start) + var(--vendor-search-lead));
+}
+
+
+[data-vendor-grid-section] .vendor-grid__panel {
+  padding: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__head.discovery__panel-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__title {
+  margin: 0;
+}
+
+@media screen and (min-width: 750px) {
+  [data-vendor-grid-section] .vendor-grid__title {
+    margin-top: 3rem;
+  }
+}
+
+/* -------------------------------------------------------------------------- Product grid */
+[data-vendor-grid-section] .vendor-grid__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(var(--vendor-grid-columns, 3), minmax(0, 1fr));
+}
+
+[data-vendor-grid-section] .vendor-grid__item .card-information,
+[data-vendor-grid-section] .vendor-grid__item .card__vendor-rating-row,
+[data-vendor-grid-section] .vendor-grid__item .quick-add,
+[data-vendor-grid-section] .vendor-grid__item .card__badge {
+  display: none !important;
+}
+
+[data-vendor-grid-section] .vendor-grid__item .card__content {
+  padding-top: 0.8rem;
+}
+
+[data-vendor-grid-section] .vendor-grid__item .card__heading {
+  margin: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__item .card__caption {
+  display: none;
+}
+
+[data-vendor-grid-section] .vendor-grid__empty {
+  margin: 1.6rem 0 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__pagination {
+  margin-top: 2rem;
+}
+
+[data-vendor-grid-section] .vendor-grid__pagination .pagination__item[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* Rounded checkbox corners (vendor filter modals only) */
+[data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filter-option input {
+  border-radius: var(--radius-4, 0.4rem);
+}
+
+/* Price € / €€ / €€€ in one row (more filters modal) */
+[data-vendor-grid-section] .discovery__filter-form[data-filters-form='more'] .discovery__filter-group:first-of-type .discovery__filter-options {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   Filter modals — same chrome as Discovery (discovery__filters-sidebar + backdrop)
+   -------------------------------------------------------------------------- */
+[data-vendor-grid-section] .vendor-grid__popover {
+  position: relative;
+}
+
+/* More-filters popover lives outside sticky toolbar so fixed modal z-index stacks above backdrop */
+[data-vendor-grid-section] .vendor-grid__popover--filters-root {
+  position: static;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__popover-panel.discovery__filters-sidebar {
+  display: none;
+  box-sizing: border-box;
+}
+
+[data-vendor-grid-section] .vendor-grid__filters-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.52);
+  -webkit-backdrop-filter: blur(var(--overlay-backdrop-blur));
+  backdrop-filter: blur(var(--overlay-backdrop-blur));
+  display: none;
+}
+
+[data-vendor-grid-section] .vendor-grid__filters-backdrop.is-open {
+  display: block;
+  animation: discovery-filters-backdrop var(--duration-default) ease;
+}
+
+[data-vendor-grid-section] .vendor-grid__popover.is-open .vendor-grid__popover-panel.discovery__filters-sidebar {
+  display: flex !important;
+  flex-direction: column;
+  position: fixed;
+  z-index: 10000;
+  background: rgb(var(--color-background));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Desktop: centered card (matches Discovery filter modal ≥990px) */
+@media screen and (min-width: 990px) {
+  [data-vendor-grid-section] .vendor-grid__popover.is-open .vendor-grid__popover-panel.discovery__filters-sidebar {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 56rem;
+    max-height: min(90vh, calc(100vh - 4rem));
+    overflow: visible;
+    padding: var(--discovery-gap-modal);
+    border-radius: var(--media-radius, var(--radius-12));
+    border: var(--discovery-border-light);
+  }
+}
+
+/* Mobile / tablet: full-viewport sheet (matches Discovery <990px) */
+@media screen and (max-width: 989px) {
+  [data-vendor-grid-section] .vendor-grid__popover.is-open .vendor-grid__popover-panel.discovery__filters-sidebar {
+    inset: 0;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: max(var(--discovery-gap-section), env(safe-area-inset-top))
+      max(var(--discovery-gap-section), env(safe-area-inset-right))
+      max(var(--discovery-gap-section), env(safe-area-inset-bottom))
+      max(var(--discovery-gap-section), env(safe-area-inset-left));
+    border-radius: 0;
+    border: none;
+    overflow: hidden;
+    box-shadow: none;
+  }
+}
+
+[data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filters-sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--discovery-gap-inner);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filters-sidebar-inner > .discovery__filter-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filter-groups {
+  flex: 0 1 auto;
+  max-height: min(55vh, 36rem);
+  overflow-y: auto;
+  padding-inline: 0;
+}
+
+@media screen and (max-width: 989px) {
+  [data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filter-groups {
+    max-height: none;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  [data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filters-sidebar-title {
+    font-size: 1.8rem;
+  }
+}
+
+[data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filter-footer {
+  padding-inline: 0;
+}
+
+[data-vendor-grid-section] .vendor-grid__popover-panel .discovery__filters-sidebar-close svg {
+  width: 2rem;
+  height: 2rem;
+  display: block;
+}
+
+@media screen and (max-width: 989px) {
+  [data-vendor-grid-section] .vendor-grid__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 749px) {
+  [data-vendor-grid-section] .vendor-grid__chips {
+    padding-bottom: var(--space-12);
+  }
+
+  [data-vendor-grid-section] .vendor-grid__chip.discovery__header-filter-btn--secondary {
+    display: inline-flex !important;
+  }
+
+  [data-vendor-grid-section] .vendor-grid__chip.discovery__header-filter-btn--more {
+    gap: var(--space-8);
+    padding: var(--filter-chip-padding-block) var(--filter-chip-padding-inline);
+    min-width: var(--discovery-chip-min-width-mobile, auto);
+    min-height: var(--discovery-control-height-mobile, auto);
+  }
+
+  [data-vendor-grid-section] .vendor-grid__chip.discovery__header-filter-btn--more .discovery__header-filter-label {
+    display: inline;
+  }
+
+  [data-vendor-grid-section] .vendor-grid__summary {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    row-gap: var(--space-8);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-16);
+    align-items: stretch;
+    grid-template-areas:
+      'title'
+      'count'
+      'search';
+  }
+
+  [data-vendor-grid-section] .vendor-grid__search-wrap {
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+    margin-top: var(--space-24);
+  }
+
+  [data-vendor-grid-section] .vendor-grid__grid {
+    grid-template-columns: repeat(var(--vendor-grid-columns-mobile, 1), minmax(0, 1fr));
+  }
+
+  [data-vendor-grid-section] .vendor-grid__popover-panel.discovery__filters-sidebar .discovery__filter-options--two-columns {
+    grid-template-columns: 1fr;
+  }
+}

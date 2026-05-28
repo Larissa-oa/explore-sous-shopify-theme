@@ -1,0 +1,68 @@
+{% comment %}Dates from variant options (Bezorgdatum). Output: comma-separated YYYY-MM-DD.{% endcomment %}
+{%- assign out = '' -%}
+{%- assign out_guard = ',' -%}
+{%- for v in product.variants -%}
+  {%- if v.option1 != blank and v.option1.size >= 8 -%}
+    {%- assign raw = v.option1 | strip | slice: 0, 10 | replace: '/', '-' | replace: '.', '-' -%}
+    {%- assign normalized = '' -%}
+    {%- assign parts = raw | split: '-' -%}
+    {%- if parts.size == 3 -%}
+      {%- if parts[0].size == 4 -%}
+        {%- assign normalized = parts[0] | append: '-' | append: parts[1] | append: '-' | append: parts[2] -%}
+      {%- elsif parts[2].size == 4 -%}
+        {%- assign normalized = parts[2] | append: '-' | append: parts[1] | append: '-' | append: parts[0] -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- capture guard_token -%},{{ normalized }},{%- endcapture -%}
+    {%- if normalized != blank -%}
+      {%- unless out_guard contains guard_token -%}
+      {%- if out != '' -%}{%- assign out = out | append: ',' -%}{%- endif -%}
+      {%- assign out = out | append: normalized -%}
+      {%- assign out_guard = out_guard | append: normalized | append: ',' -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if v.option2 != blank and v.option2.size >= 8 -%}
+    {%- assign raw = v.option2 | strip | slice: 0, 10 | replace: '/', '-' | replace: '.', '-' -%}
+    {%- assign normalized = '' -%}
+    {%- assign parts = raw | split: '-' -%}
+    {%- if parts.size == 3 -%}
+      {%- if parts[0].size == 4 -%}
+        {%- assign normalized = parts[0] | append: '-' | append: parts[1] | append: '-' | append: parts[2] -%}
+      {%- elsif parts[2].size == 4 -%}
+        {%- assign normalized = parts[2] | append: '-' | append: parts[1] | append: '-' | append: parts[0] -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- capture guard_token -%},{{ normalized }},{%- endcapture -%}
+    {%- if normalized != blank -%}
+      {%- unless out_guard contains guard_token -%}
+      {%- if out != '' -%}{%- assign out = out | append: ',' -%}{%- endif -%}
+      {%- assign out = out | append: normalized -%}
+      {%- assign out_guard = out_guard | append: normalized | append: ',' -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if v.option3 != blank and v.option3.size >= 8 -%}
+    {%- assign raw = v.option3 | strip | slice: 0, 10 | replace: '/', '-' | replace: '.', '-' -%}
+    {%- assign normalized = '' -%}
+    {%- assign parts = raw | split: '-' -%}
+    {%- if parts.size == 3 -%}
+      {%- if parts[0].size == 4 -%}
+        {%- assign normalized = parts[0] | append: '-' | append: parts[1] | append: '-' | append: parts[2] -%}
+      {%- elsif parts[2].size == 4 -%}
+        {%- assign normalized = parts[2] | append: '-' | append: parts[1] | append: '-' | append: parts[0] -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- capture guard_token -%},{{ normalized }},{%- endcapture -%}
+    {%- if normalized != blank -%}
+      {%- unless out_guard contains guard_token -%}
+      {%- if out != '' -%}{%- assign out = out | append: ',' -%}{%- endif -%}
+      {%- assign out = out | append: normalized -%}
+      {%- assign out_guard = out_guard | append: normalized | append: ',' -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{{ out }}

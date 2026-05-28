@@ -1,0 +1,60 @@
+{%- liquid
+  assign wrapper_class = class_prefix | append: '__promo-grid'
+  assign item_class = class_prefix | append: '__promo-item'
+  assign image_class = class_prefix | append: '__promo-image'
+  assign heading_class = class_prefix | append: '__promo-heading'
+  assign heading_wrap_class = class_prefix | append: '__promo-heading-wrap'
+  assign heading_icon_class = class_prefix | append: '__promo-heading-icon'
+-%}
+
+<div class="{{ wrapper_class }}">
+  {%- for i in (1..4) -%}
+    {%- liquid
+      assign image_key = 'submenu_promo_' | append: i | append: '_image'
+      assign heading_key = 'submenu_promo_' | append: i | append: '_heading'
+      assign link_key = 'submenu_promo_' | append: i | append: '_link'
+      assign item_image = promo_block.settings[image_key]
+      assign item_heading = promo_block.settings[heading_key]
+      assign item_link = promo_block.settings[link_key]
+
+      if i == 1
+        if item_image == blank
+          assign item_image = promo_block.settings.submenu_promo_image
+        endif
+        if item_heading == blank
+          assign item_heading = promo_block.settings.submenu_promo_heading
+        endif
+        if item_link == blank
+          assign item_link = promo_block.settings.submenu_promo_link
+        endif
+      endif
+    -%}
+    {%- if item_image != blank or item_heading != blank -%}
+      {%- if item_link != blank -%}
+        <a class="{{ item_class }}" href="{{ item_link }}">
+      {%- else -%}
+        <div class="{{ item_class }}">
+      {%- endif -%}
+        {%- if item_image != blank -%}
+          {{
+            item_image
+            | image_url: width: 640
+            | image_tag: class: image_class, loading: 'lazy', widths: '240,320,480,640', sizes: '(min-width: 990px) 260px, 45vw'
+          }}
+        {%- endif -%}
+        {%- if item_heading != blank -%}
+          <span class="{{ heading_wrap_class }}">
+            <span class="{{ heading_class }}">{{ item_heading | escape }}</span>
+            <span class="{{ heading_icon_class }}" aria-hidden="true">
+              {{- 'icon-arrow-diagonal.svg' | inline_asset_content -}}
+            </span>
+          </span>
+        {%- endif -%}
+      {%- if item_link != blank -%}
+        </a>
+      {%- else -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+</div>

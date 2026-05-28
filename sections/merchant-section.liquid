@@ -1,0 +1,486 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'section-merchant-section.css' | asset_url | stylesheet_tag }}
+{{ 'component-card-experience.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-card-experience.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  #MerchantSection-{{ section.id }} {
+    --grid-desktop-horizontal-spacing: {{ section.settings.card_gap_desktop }}px;
+    --grid-mobile-horizontal-spacing: {{ section.settings.card_gap_mobile }}px;
+    --slider-peek-inset: {{ section.settings.slider_peek_inset | default: 72 }}px;
+  }
+
+  #MerchantSection-{{ section.id }} .merchant-section__grid {
+    column-gap: {{ section.settings.card_gap_desktop }}px;
+    row-gap: {{ section.settings.card_gap_desktop }}px;
+  }
+
+  @media screen and (max-width: 989px) {
+    #MerchantSection-{{ section.id }} .merchant-section__grid {
+      column-gap: {{ section.settings.card_gap_mobile }}px;
+      row-gap: {{ section.settings.card_gap_mobile }}px;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+{%- endstyle -%}
+
+{%- liquid
+  assign merchant_collection = collection
+
+  assign menubox_products = merchant_collection.products | where: 'type', 'Premium'
+  assign exclusive_products = merchant_collection.products | where: 'type', 'Market'
+  assign private_chef_products = merchant_collection.products | where: 'type', 'Experience'
+
+  assign has_menubox = false
+  if section.settings.mb_show_section and menubox_products.size > 0
+    assign has_menubox = true
+  endif
+  assign has_exclusive = false
+  if section.settings.ex_show_section and exclusive_products.size > 0
+    assign has_exclusive = true
+  endif
+  assign has_private_chef = false
+  if section.settings.pc_show_section and private_chef_products.size > 0
+    assign has_private_chef = true
+  endif
+-%}
+
+<div id="MerchantSection-{{ section.id }}" class="merchant-section color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width">
+    <div class="merchant-section__top">
+      {% render 'merchant-gallery', merchant_collection: merchant_collection, section: section %}
+      {% render 'merchant-info-card',
+        merchant_collection: merchant_collection,
+        primary_label: section.settings.info_primary_label,
+        secondary_label: section.settings.info_secondary_label,
+        share_label: section.settings.info_share_label
+      %}
+    </div>
+
+  </div>
+
+  <div class="merchant-section__groups">
+      {%- if has_menubox -%}
+        {%- liquid
+          assign mb_columns_mobile = section.settings.mb_columns_mobile | plus: 0
+          assign mb_columns_desktop = section.settings.mb_columns_desktop | plus: 0
+          assign mb_limit = section.settings.mb_products_to_show
+          if section.settings.mb_enable_slider == false
+            assign mb_limit = mb_columns_desktop | times: section.settings.mb_rows
+          endif
+          assign mb_display_count = mb_limit
+          if menubox_products.size < mb_display_count
+            assign mb_display_count = menubox_products.size
+          endif
+          assign mb_show_mobile_slider = false
+          if section.settings.mb_enable_slider and section.settings.mb_swipe_on_mobile and mb_display_count > mb_columns_mobile
+            assign mb_show_mobile_slider = true
+          endif
+          assign mb_show_desktop_slider = false
+          if section.settings.mb_enable_slider and mb_display_count > mb_columns_desktop
+            unless section.settings.mb_slider_mobile_only
+              assign mb_show_desktop_slider = true
+            endunless
+          endif
+          assign mb_show_view_all_link = false
+          if section.settings.mb_enable_slider
+            if section.settings.mb_show_view_all and menubox_products.size > mb_limit
+              assign mb_show_view_all_link = true
+            endif
+          elsif section.settings.mb_show_view_all
+            assign mb_show_view_all_link = true
+          endif
+        -%}
+        <section class="merchant-section__group color-{{ section.settings.mb_color_scheme }} gradient">
+          <div class="page-width">
+            <div class="merchant-section__heading{% if mb_show_desktop_slider %} merchant-section__heading--has-arrows{% endif %}">
+              <div class="merchant-section__title-wrap">
+                <h2 class="merchant-section__title">{{ section.settings.mb_title }}</h2>
+                {%- if section.settings.mb_description != blank -%}
+                  <p class="merchant-section__description">{{ section.settings.mb_description }}</p>
+                {%- endif -%}
+              </div>
+              {%- if mb_show_view_all_link -%}
+                <a class="merchant-section__view-all full-unstyled-link underlined-link" href="{{ merchant_collection.url }}">
+                  {{ section.settings.mb_view_all_label }}
+                </a>
+              {%- endif -%}
+            </div>
+
+            <slider-component class="merchant-section__slider slider-mobile-gutter{% if mb_show_desktop_slider %} slider-component-desktop{% endif %}" data-mobile-pagination-style="{{ section.settings.mb_mobile_pagination_style }}">
+              <ul
+                id="Slider-MerchantSection-{{ section.id }}-menubox"
+                data-id="{{ section.id }}"
+                class="merchant-section__grid product-grid grid grid--{{ section.settings.mb_columns_mobile }}-col-tablet-down grid--{{ section.settings.mb_columns_desktop }}-col-desktop contains-card contains-card--product{% if mb_show_mobile_slider or mb_show_desktop_slider %} slider{% if mb_show_mobile_slider %} slider--tablet grid--peek{% endif %}{% if mb_show_desktop_slider %} slider--desktop slider--contained-grid{% endif %}{% endif %}"
+                role="list"
+              >
+                {%- for product in menubox_products limit: mb_limit -%}
+                  <li id="Slide-MerchantSection-{{ section.id }}-menubox-{{ forloop.index }}" class="grid__item{% if mb_show_mobile_slider or mb_show_desktop_slider %} slider__slide{% endif %}">
+                    {% render 'card-product',
+                      card_product: product,
+                      lazy_load: true,
+                      skip_styles: true,
+                      section_id: section.id,
+                      show_secondary_image: section.settings.show_secondary_image
+                    %}
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {%- if mb_show_mobile_slider or mb_show_desktop_slider -%}
+                <div class="slider-buttons no-js-hidden">
+                  <button type="button" class="slider-button slider-button--prev" name="previous" aria-controls="Slider-MerchantSection-{{ section.id }}-menubox" aria-label="{{ 'general.slider.previous_slide' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+                  </button>
+                  <button type="button" class="slider-button slider-button--next" name="next" aria-controls="Slider-MerchantSection-{{ section.id }}-menubox" aria-label="{{ 'general.slider.next_slide' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+                  </button>
+                </div>
+              {%- endif -%}
+            </slider-component>
+          </div>
+        </section>
+      {%- endif -%}
+
+      {%- if has_exclusive -%}
+        {%- liquid
+          assign ex_columns_mobile = section.settings.ex_columns_mobile | plus: 0
+          assign ex_columns_desktop = section.settings.ex_columns_desktop | plus: 0
+          assign ex_limit = section.settings.ex_products_to_show
+          if section.settings.ex_enable_slider == false
+            assign ex_limit = ex_columns_desktop | times: section.settings.ex_rows
+          endif
+          assign ex_display_count = ex_limit
+          if exclusive_products.size < ex_display_count
+            assign ex_display_count = exclusive_products.size
+          endif
+          assign ex_show_mobile_slider = false
+          if section.settings.ex_enable_slider and section.settings.ex_swipe_on_mobile and ex_display_count > ex_columns_mobile
+            assign ex_show_mobile_slider = true
+          endif
+          assign ex_show_desktop_slider = false
+          if section.settings.ex_enable_slider and ex_display_count > ex_columns_desktop
+            unless section.settings.ex_slider_mobile_only
+              assign ex_show_desktop_slider = true
+            endunless
+          endif
+          assign ex_show_view_all_link = false
+          if section.settings.ex_enable_slider
+            if section.settings.ex_show_view_all and exclusive_products.size > ex_limit
+              assign ex_show_view_all_link = true
+            endif
+          elsif section.settings.ex_show_view_all
+            assign ex_show_view_all_link = true
+          endif
+        -%}
+        <section class="merchant-section__group color-{{ section.settings.ex_color_scheme }} gradient">
+          <div class="page-width">
+            <div class="merchant-section__heading{% if ex_show_desktop_slider %} merchant-section__heading--has-arrows{% endif %}">
+              <div class="merchant-section__title-wrap">
+                <h2 class="merchant-section__title">{{ section.settings.ex_title }}</h2>
+                {%- if section.settings.ex_description != blank -%}
+                  <p class="merchant-section__description">{{ section.settings.ex_description }}</p>
+                {%- endif -%}
+              </div>
+              {%- if ex_show_view_all_link -%}
+                <a class="merchant-section__view-all full-unstyled-link underlined-link" href="{{ merchant_collection.url }}">
+                  {{ section.settings.ex_view_all_label }}
+                </a>
+              {%- endif -%}
+            </div>
+
+            <slider-component class="merchant-section__slider slider-mobile-gutter{% if ex_show_desktop_slider %} slider-component-desktop{% endif %}" data-mobile-pagination-style="{{ section.settings.ex_mobile_pagination_style }}">
+              <ul
+                id="Slider-MerchantSection-{{ section.id }}-exclusive"
+                data-id="{{ section.id }}"
+                class="merchant-section__grid product-grid grid grid--{{ section.settings.ex_columns_mobile }}-col-tablet-down grid--{{ section.settings.ex_columns_desktop }}-col-desktop contains-card contains-card--product{% if ex_show_mobile_slider or ex_show_desktop_slider %} slider{% if ex_show_mobile_slider %} slider--tablet grid--peek{% endif %}{% if ex_show_desktop_slider %} slider--desktop slider--contained-grid{% endif %}{% endif %}"
+                role="list"
+              >
+                {%- for product in exclusive_products limit: ex_limit -%}
+                  <li id="Slide-MerchantSection-{{ section.id }}-exclusive-{{ forloop.index }}" class="grid__item{% if ex_show_mobile_slider or ex_show_desktop_slider %} slider__slide{% endif %}">
+                    {% render 'card-product',
+                      card_product: product,
+                      lazy_load: true,
+                      skip_styles: true,
+                      section_id: section.id,
+                      show_secondary_image: section.settings.show_secondary_image
+                    %}
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {%- if ex_show_mobile_slider or ex_show_desktop_slider -%}
+                <div class="slider-buttons no-js-hidden">
+                  <button type="button" class="slider-button slider-button--prev" name="previous" aria-controls="Slider-MerchantSection-{{ section.id }}-exclusive" aria-label="{{ 'general.slider.previous_slide' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+                  </button>
+                  <button type="button" class="slider-button slider-button--next" name="next" aria-controls="Slider-MerchantSection-{{ section.id }}-exclusive" aria-label="{{ 'general.slider.next_slide' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+                  </button>
+                </div>
+              {%- endif -%}
+            </slider-component>
+          </div>
+        </section>
+      {%- endif -%}
+
+      {%- if has_private_chef -%}
+        {%- liquid
+          assign pc_columns_mobile = section.settings.pc_columns_mobile | plus: 0
+          assign pc_columns_desktop = section.settings.pc_columns_desktop | plus: 0
+          assign pc_limit = section.settings.pc_products_to_show
+          if section.settings.pc_enable_slider == false
+            assign pc_limit = pc_columns_desktop | times: section.settings.pc_rows
+          endif
+          assign pc_display_count = pc_limit
+          if private_chef_products.size < pc_display_count
+            assign pc_display_count = private_chef_products.size
+          endif
+          assign pc_show_mobile_slider = false
+          if section.settings.pc_enable_slider and section.settings.pc_swipe_on_mobile and pc_display_count > pc_columns_mobile
+            assign pc_show_mobile_slider = true
+          endif
+          assign pc_show_desktop_slider = false
+          if section.settings.pc_enable_slider and pc_display_count > pc_columns_desktop
+            unless section.settings.pc_slider_mobile_only
+              assign pc_show_desktop_slider = true
+            endunless
+          endif
+          assign pc_show_view_all_link = false
+          if section.settings.pc_enable_slider
+            if section.settings.pc_show_view_all and private_chef_products.size > pc_limit
+              assign pc_show_view_all_link = true
+            endif
+          elsif section.settings.pc_show_view_all
+            assign pc_show_view_all_link = true
+          endif
+        -%}
+        <section class="merchant-section__group merchant-section__group--experiences color-{{ section.settings.pc_color_scheme }} gradient">
+          <div class="page-width">
+            <header class="merchant-section__experiences-header">
+              <h2 class="merchant-section__title merchant-section__title--experiences">{{ section.settings.pc_title }}</h2>
+              {%- if section.settings.pc_description != blank -%}
+                <p class="merchant-section__description merchant-section__description--experiences">{{ section.settings.pc_description }}</p>
+              {%- endif -%}
+            </header>
+
+            <slider-component class="merchant-section__slider merchant-section__slider--experiences slider-mobile-gutter{% if pc_show_desktop_slider %} slider-component-desktop{% endif %}" data-mobile-pagination-style="{{ section.settings.pc_mobile_pagination_style }}">
+              <ul
+                id="Slider-MerchantSection-{{ section.id }}-private-chef"
+                class="merchant-section__grid merchant-section__grid--experience grid grid--{{ section.settings.pc_columns_mobile }}-col-tablet-down grid--{{ section.settings.pc_columns_desktop }}-col-desktop contains-card contains-card--product{% if pc_show_mobile_slider or pc_show_desktop_slider %} slider{% if pc_show_mobile_slider %} slider--tablet grid--peek{% endif %}{% if pc_show_desktop_slider %} slider--desktop slider--contained-grid{% endif %}{% endif %}"
+                role="list"
+              >
+                {%- for product in private_chef_products limit: pc_limit -%}
+                  <li id="Slide-MerchantSection-{{ section.id }}-private-chef-{{ forloop.index }}" class="grid__item{% if pc_show_mobile_slider or pc_show_desktop_slider %} slider__slide{% endif %}">
+                    {% render 'card-experience',
+                      card_product: product,
+                      show_avatar: section.settings.pc_enable_avatar,
+                      load_assets: false
+                    %}
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {%- if pc_show_mobile_slider or pc_show_desktop_slider -%}
+                <div class="slider-buttons no-js-hidden">
+                  <button type="button" class="slider-button slider-button--prev" name="previous" aria-controls="Slider-MerchantSection-{{ section.id }}-private-chef" aria-label="{{ 'general.slider.previous_slide' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+                  </button>
+                  <button type="button" class="slider-button slider-button--next" name="next" aria-controls="Slider-MerchantSection-{{ section.id }}-private-chef" aria-label="{{ 'general.slider.next_slide' | t }}">
+                    <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+                  </button>
+                </div>
+              {%- endif -%}
+            </slider-component>
+
+            {%- if pc_show_view_all_link -%}
+              <p class="merchant-section__experiences-view-all">
+                <a class="merchant-section__view-all merchant-section__view-all--experiences full-unstyled-link underlined-link" href="{{ merchant_collection.url }}">
+                  {{ section.settings.pc_view_all_label }}
+                </a>
+              </p>
+            {%- endif -%}
+          </div>
+        </section>
+      {%- endif -%}
+  </div>
+
+  <div class="merchant-section__location">
+    {% render 'merchant-location-block', merchant_collection: merchant_collection, section: section %}
+  </div>
+
+  {%- if section.settings.image_zoom != 'none' -%}
+    <script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- if section.settings.image_zoom == 'hover' -%}
+    <script src="{{ 'magnify.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Merchant section",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Base color scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "options": [
+        {
+          "value": "lightbox",
+          "label": "t:sections.main-product.settings.image_zoom.options__1.label"
+        },
+        {
+          "value": "hover",
+          "label": "t:sections.main-product.settings.image_zoom.options__2.label"
+        },
+        {
+          "value": "none",
+          "label": "t:sections.main-product.settings.image_zoom.options__3.label"
+        }
+      ],
+      "default": "lightbox",
+      "label": "t:sections.main-product.settings.image_zoom.label"
+    },
+    {
+      "type": "select",
+      "id": "media_modal_layout",
+      "options": [
+        {
+          "value": "stack",
+          "label": "t:sections.main-product.settings.media_modal_layout.options__1.label"
+        },
+        {
+          "value": "mosaic",
+          "label": "t:sections.main-product.settings.media_modal_layout.options__2.label"
+        }
+      ],
+      "default": "stack",
+      "label": "t:sections.main-product.settings.media_modal_layout.label",
+      "info": "t:sections.merchant-section.settings.media_modal_layout.info"
+    },
+    {
+      "type": "select",
+      "id": "media_modal_heading",
+      "options": [
+        {
+          "value": "collection",
+          "label": "t:sections.merchant-section.settings.media_modal_heading.options__1.label"
+        },
+        {
+          "value": "vendor",
+          "label": "t:sections.main-product.settings.media_modal_heading.options__2.label"
+        }
+      ],
+      "default": "collection",
+      "label": "t:sections.main-product.settings.media_modal_heading.label"
+    },
+
+    { "type": "header", "content": "Merchant info card labels" },
+    { "type": "text", "id": "info_primary_label", "label": "Primary button label", "default": "Book table" },
+    { "type": "text", "id": "info_secondary_label", "label": "Secondary button label", "default": "Pickup orders" },
+    { "type": "text", "id": "info_share_label", "label": "Share label", "default": "Share" },
+
+    { "type": "header", "content": "Global product grid spacing" },
+    { "type": "range", "id": "card_gap_desktop", "min": 0, "max": 48, "step": 4, "unit": "px", "label": "Card spacing desktop", "default": 24 },
+    { "type": "range", "id": "card_gap_mobile", "min": 0, "max": 32, "step": 4, "unit": "px", "label": "Card spacing mobile", "default": 16 },
+    {
+      "type": "range",
+      "id": "slider_peek_inset",
+      "min": 48,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "Product slider peek (mobile & tablet)",
+      "default": 72,
+      "info": "Higher values show more of the next card. Applies to Menubox, Exclusive, and Private chef carousels."
+    },
+    { "type": "checkbox", "id": "show_secondary_image", "label": "Show second image on hover", "default": false, "info": "Menubox and Exclusive product cards only. Requires a second product image." },
+
+    { "type": "header", "content": "Menus / Menubox" },
+    { "type": "checkbox", "id": "mb_show_section", "label": "Show Menubox group", "default": true },
+    { "type": "inline_richtext", "id": "mb_title", "label": "Title", "default": "Menu's" },
+    { "type": "text", "id": "mb_description", "label": "Description", "default": "Chilled delivery to your front door" },
+    { "type": "color_scheme", "id": "mb_color_scheme", "label": "Background", "default": "scheme-1" },
+    { "type": "checkbox", "id": "mb_show_view_all", "label": "Show View all", "default": true, "info": "Slider on: only if more products exist than shown. Slider off: when enabled." },
+    { "type": "text", "id": "mb_view_all_label", "label": "View all label", "default": "View all" },
+    { "type": "checkbox", "id": "mb_enable_slider", "label": "Enable slider", "default": true },
+    { "type": "checkbox", "id": "mb_swipe_on_mobile", "label": "Swipe on mobile", "default": true },
+    { "type": "checkbox", "id": "mb_slider_mobile_only", "label": "Slider on mobile only", "default": false, "info": "When the slider is on, show it on phone/tablet only; desktop uses a normal grid." },
+    { "type": "select", "id": "mb_mobile_pagination_style", "label": "Mobile slider controls", "default": "dots", "options": [{ "value": "dots", "label": "Bullet points" }, { "value": "arrows", "label": "Chevron arrows" }, { "value": "none", "label": "None" }] },
+    { "type": "range", "id": "mb_products_to_show", "min": 2, "max": 24, "step": 1, "label": "Products to show (slider mode)", "default": 8 },
+    { "type": "range", "id": "mb_columns_desktop", "min": 1, "max": 6, "step": 1, "label": "Columns desktop", "default": 4 },
+    { "type": "select", "id": "mb_columns_mobile", "label": "Columns mobile", "default": "2", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }] },
+    { "type": "range", "id": "mb_rows", "min": 1, "max": 4, "step": 1, "label": "Rows (when slider off)", "default": 1 },
+
+    { "type": "header", "content": "Exclusive products" },
+    { "type": "checkbox", "id": "ex_show_section", "label": "Show Exclusive group", "default": true },
+    { "type": "inline_richtext", "id": "ex_title", "label": "Title", "default": "Real time delivery and pickup" },
+    { "type": "text", "id": "ex_description", "label": "Description", "default": "Items that can be delivered or picked up in real-time" },
+    { "type": "color_scheme", "id": "ex_color_scheme", "label": "Background", "default": "scheme-1" },
+    { "type": "checkbox", "id": "ex_show_view_all", "label": "Show View all", "default": true, "info": "Slider on: only if more products exist than shown. Slider off: when enabled." },
+    { "type": "text", "id": "ex_view_all_label", "label": "View all label", "default": "All experiences" },
+    { "type": "checkbox", "id": "ex_enable_slider", "label": "Enable slider", "default": true },
+    { "type": "checkbox", "id": "ex_swipe_on_mobile", "label": "Swipe on mobile", "default": true },
+    { "type": "checkbox", "id": "ex_slider_mobile_only", "label": "Slider on mobile only", "default": false, "info": "When the slider is on, show it on phone/tablet only; desktop uses a normal grid." },
+    { "type": "select", "id": "ex_mobile_pagination_style", "label": "Mobile slider controls", "default": "dots", "options": [{ "value": "dots", "label": "Bullet points" }, { "value": "arrows", "label": "Chevron arrows" }, { "value": "none", "label": "None" }] },
+    { "type": "range", "id": "ex_products_to_show", "min": 2, "max": 24, "step": 1, "label": "Products to show (slider mode)", "default": 8 },
+    { "type": "range", "id": "ex_columns_desktop", "min": 1, "max": 6, "step": 1, "label": "Columns desktop", "default": 4 },
+    { "type": "select", "id": "ex_columns_mobile", "label": "Columns mobile", "default": "2", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }] },
+    { "type": "range", "id": "ex_rows", "min": 1, "max": 4, "step": 1, "label": "Rows (when slider off)", "default": 1 },
+
+    { "type": "header", "content": "Private chef experiences" },
+    { "type": "checkbox", "id": "pc_show_section", "label": "Show Private chef group", "default": true },
+    { "type": "inline_richtext", "id": "pc_title", "label": "Title", "default": "Bookable Experiences" },
+    { "type": "text", "id": "pc_description", "label": "Description", "default": "Curated in-home dining experiences" },
+    { "type": "color_scheme", "id": "pc_color_scheme", "label": "Background", "default": "scheme-1" },
+    { "type": "checkbox", "id": "pc_show_view_all", "label": "Show view all", "default": true },
+    { "type": "text", "id": "pc_view_all_label", "label": "View all label", "default": "View all experiences" },
+    { "type": "checkbox", "id": "pc_enable_avatar", "label": "Enable avatar on experience cards", "default": false },
+    { "type": "checkbox", "id": "pc_enable_slider", "label": "Enable slider", "default": true },
+    { "type": "checkbox", "id": "pc_swipe_on_mobile", "label": "Swipe on mobile", "default": true },
+    { "type": "checkbox", "id": "pc_slider_mobile_only", "label": "Slider on mobile only", "default": false, "info": "When the slider is on, show it on phone/tablet only; desktop uses a normal grid." },
+    { "type": "select", "id": "pc_mobile_pagination_style", "label": "Mobile slider controls", "default": "dots", "options": [{ "value": "dots", "label": "Bullet points" }, { "value": "arrows", "label": "Chevron arrows" }, { "value": "none", "label": "None" }] },
+    { "type": "range", "id": "pc_products_to_show", "min": 2, "max": 24, "step": 1, "label": "Products to show (slider mode)", "default": 6 },
+    { "type": "range", "id": "pc_columns_desktop", "min": 1, "max": 4, "step": 1, "label": "Columns desktop", "default": 2 },
+    { "type": "select", "id": "pc_columns_mobile", "label": "Columns mobile", "default": "1", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }] },
+    { "type": "range", "id": "pc_rows", "min": 1, "max": 4, "step": 1, "label": "Rows (when slider off)", "default": 1 },
+
+    { "type": "header", "content": "Location map" },
+    {
+      "type": "range",
+      "id": "location_map_max_width",
+      "min": 1000,
+      "max": 2400,
+      "step": 20,
+      "unit": "px",
+      "label": "Map area max width",
+      "default": 1600,
+      "info": "The map spans the full viewport width up to this maximum, then stays centered."
+    },
+
+    { "type": "header", "content": "Section padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Bottom", "default": 24 }
+  ],
+  "presets": [
+    { "name": "Merchant section" }
+  ]
+}
+{% endschema %}

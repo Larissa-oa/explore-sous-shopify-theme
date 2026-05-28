@@ -1,0 +1,127 @@
+{%- comment -%}
+  Product info accordions – 1–5 rows.
+  Each row: customizable title, product description or custom content (HTML supported).
+  Titles can differ for product type premium vs market.
+  Markup reuses global accordion styles for a simple, reusable UI.
+{%- endcomment -%}
+
+{%- assign product_type_lower = product.type | downcase -%}
+{%- assign num_tabs = block.settings.number_of_tabs | default: 3 | at_most: 5 -%}
+{%- assign chef = product.metafields.custom.culinaire_partner.value -%}
+{%- assign chef_name = chef.title | default: product.vendor | default: product.title -%}
+{%- assign chef_col = blank -%}
+{%- if chef != blank and chef.handle != blank -%}
+  {%- assign chef_col = collections[chef.handle] -%}
+{%- endif -%}
+
+<div class="product-info-tabs product-info-tabs--accordion" {{ block.shopify_attributes }}>
+  {%- for i in (1..num_tabs) -%}
+    {%- liquid
+      assign title_key = 'tab_' | append: i | append: '_title'
+      assign title_premium_key = 'tab_' | append: i | append: '_title_premium'
+      assign title_market_key = 'tab_' | append: i | append: '_title_market'
+      assign tab_title = block.settings[title_key]
+      if block.settings[title_premium_key] != blank and product_type_lower == 'premium'
+        assign tab_title = block.settings[title_premium_key]
+      elsif block.settings[title_market_key] != blank and product_type_lower == 'market'
+        assign tab_title = block.settings[title_market_key]
+      endif
+
+      assign content_type_key = 'tab_' | append: i | append: '_content_type'
+      assign content_key = 'tab_' | append: i | append: '_content'
+      assign content_type = block.settings[content_type_key] | default: 'custom'
+      assign custom_content = block.settings[content_key]
+    -%}
+
+    {%- assign has_content = false -%}
+    {%- if content_type == 'product_description' or content_type == 'preset_inclusive' or content_type == 'preset_dietary' or content_type == 'preset_practical' or custom_content != blank -%}
+      {%- assign has_content = true -%}
+    {%- endif -%}
+
+    {%- if tab_title != blank or has_content -%}
+      <div class="product__accordion accordion quick-add-hidden">
+        <details id="ProductInfoAccordion-{{ block.id }}-{{ i }}-{{ section.id }}">
+          <summary>
+            <div class="summary__title">
+              <h2 class="h4 accordion__title">
+                {{ tab_title | default: 'Tab' | escape }}
+              </h2>
+            </div>
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </summary>
+          <div class="accordion__content product-info-tabs__content rte" id="ProductInfoAccordion-panel-{{ block.id }}-{{ i }}-{{ section.id }}">
+            {%- if content_type == 'product_description' -%}
+              {%- if product.description != blank -%}
+                {{ product.description }}
+              {%- else -%}
+                <div class="product-info-tabs__content product-info-tabs__content--empty">
+                  {{ 'products.product.no_description' | t }}
+                </div>
+              {%- endif -%}
+            {%- elsif content_type == 'preset_inclusive' -%}
+              <p class="product-info-tabs__lead">{{ 'products.product.accordion_inclusive_intro' | t }}</p>
+              {%- assign included_services_meta = chef_col.metafields.custom.included_services | default: product.metafields.custom.included_services -%}
+              {%- assign included_services_value = included_services_meta.value -%}
+              {%- if included_services_value != blank -%}
+                <p class="product-info-tabs__lead">{{ 'products.product.accordion_inclusive_services_prefix' | t }}</p>
+                <div class="product-info-tabs__tags" role="list">
+                  {%- for service in included_services_value -%}
+                    {%- assign clean_service = service | strip -%}
+                    {%- if clean_service != blank -%}
+                      <span class="product-info-tabs__tag" role="listitem">{{ clean_service }}</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- elsif included_services_meta != blank -%}
+                {%- assign included_services = included_services_meta | split: ',' -%}
+                <p class="product-info-tabs__lead">{{ 'products.product.accordion_inclusive_services_prefix' | t }}</p>
+                <div class="product-info-tabs__tags" role="list">
+                  {%- for service in included_services -%}
+                    {%- assign clean_service = service | strip | remove: '"' | remove: '[' | remove: ']' -%}
+                    {%- if clean_service != blank -%}
+                      <span class="product-info-tabs__tag" role="listitem">{{ clean_service }}</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            {%- elsif content_type == 'preset_dietary' -%}
+              <p class="product-info-tabs__lead">{{ 'products.product.accordion_dietary_intro' | t: chef_name: chef_name }}</p>
+              {%- assign special_dietary_meta = chef_col.metafields.custom.special_dietary | default: product.metafields.custom.special_dietary -%}
+              {%- assign special_dietary_value = special_dietary_meta.value -%}
+              {%- if special_dietary_value != blank -%}
+                <div class="product-info-tabs__tags" role="list">
+                  {%- for dietary in special_dietary_value -%}
+                    {%- assign clean_dietary = dietary | strip -%}
+                    {%- if clean_dietary != blank -%}
+                      <span class="product-info-tabs__tag" role="listitem">{{ clean_dietary }}</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- elsif special_dietary_meta != blank -%}
+                {%- assign special_dietary = special_dietary_meta | split: ',' -%}
+                <div class="product-info-tabs__tags" role="list">
+                  {%- for dietary in special_dietary -%}
+                    {%- assign clean_dietary = dietary | strip | remove: '"' | remove: '[' | remove: ']' -%}
+                    {%- if clean_dietary != blank -%}
+                      <span class="product-info-tabs__tag" role="listitem">{{ clean_dietary }}</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            {%- elsif content_type == 'preset_practical' -%}
+              <p class="product-info-tabs__lead">{{ 'products.product.accordion_practical_intro' | t }}</p>
+              {%- assign travel_cost_meta = chef_col.metafields.custom.servicekosten_price | default: product.metafields.custom.servicekosten_price -%}
+              {%- if travel_cost_meta != blank -%}
+                <div class="product-info-tabs__tags" role="list">
+                  <span class="product-info-tabs__tag" role="listitem">{{ 'products.product.accordion_travel_cost' | t: amount: travel_cost_meta }}</span>
+                </div>
+              {%- endif -%}
+            {%- else -%}
+              {{ custom_content }}
+            {%- endif -%}
+          </div>
+        </details>
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+</div>

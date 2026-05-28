@@ -1,0 +1,91 @@
+/* Vertical padding around cutoff; mobile uses a slightly tighter top only */
+.product-cutoff-slot {
+  padding-block: var(--space-12);
+}
+
+@media screen and (max-width: 749px) {
+  .product-cutoff-slot {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-12);
+  }
+}
+
+/* Cutoff sits above info tabs (outside mobile buy drawer); tabs follow slot or theme-injected link */
+.product__info-below-card .product-cutoff-slot + .product-info-tabs {
+  margin-top: 0;
+}
+
+.product__info-below-card .product-cutoff-slot + .product-info-tabs.product-info-tabs--accordion > .accordion:first-of-type {
+  margin-top: 0;
+}
+
+.product-cutoff {
+  /* 14px = prior 12px + 2px; weight = body regular (not medium) */
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-size: var(--font-size-small);
+  line-height: 1.6em;
+  font-weight: var(--font-body-weight);
+  letter-spacing: -0.02em;
+}
+
+.product-cutoff__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.5rem;
+  margin: -1.5rem 0 calc(var(--space-12) * 1.5);
+}
+
+.product-cutoff__muted {
+  color: rgba(var(--color-foreground), 0.58);
+}
+
+.product-cutoff__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem 0.2rem;
+  border-radius: var(--radius-4);
+  background-color: rgba(var(--color-button), 0.12);
+  color: rgb(var(--color-button));
+  font-weight: inherit;
+}
+
+.product-cutoff__clock {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.product-cutoff__clock svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.product-cutoff__countdown {
+  white-space: nowrap;
+}
+
+.product-cutoff__date {
+  font-weight: inherit;
+  color: rgb(var(--color-foreground));
+}
+
+.product-cutoff__date--alert {
+  font-weight: inherit;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.product-cutoff__message {
+  margin: 0;
+  text-align: center;
+  color: rgb(var(--color-foreground));
+  font-weight: inherit;
+}
+
+.product-cutoff__message strong {
+  font-weight: var(--font-body-weight);
+}

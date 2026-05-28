@@ -1,0 +1,22 @@
+{% comment %}
+  SOUS order button: serif S (white) linking to poweredbysous.com + Order now linking to order_url.
+  Usage: {% render 'sous-order-button', order_url: collection.metafields.custom.vendor_url, order_label: 'Order now', class: 'collection-vendor__fab' %}
+  Optional: order_url, order_label (default: Order now), class, fixed (true for fixed position FAB)
+{% endcomment %}
+{%- liquid
+  assign order_url = order_url | default: ''
+  assign order_label = order_label | default: 'Order now'
+  assign css_class = class | default: 'sous-order-button'
+  assign is_fixed = fixed | default: false
+-%}
+{%- if order_url != blank -%}
+  <div class="sous-order-button{% if is_fixed %} sous-order-button--fixed{% endif %} {{ css_class }}">
+    <a href="https://poweredbysous.com/" class="sous-order-button__logo" target="_blank" rel="noopener noreferrer" aria-label="Powered by SOUS">
+      <span class="sous-order-button__s" aria-hidden="true">S</span>
+    </a>
+    <a href="{{ order_url }}" class="sous-order-button__cta" target="_blank" rel="noopener noreferrer">
+      {{ order_label }}
+      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="icon icon-external-link" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H2.5A1.5 1.5 0 0 0 1 4.5v8A1.5 1.5 0 0 0 2.5 14h8a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-8a.5.5 0 0 1 .5-.5h4.636a.5.5 0 0 0 .5-.5zm4 0a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0 0 1h2.793L6.146 9.146a.5.5 0 1 0 .708.708L13.5 3.707V5.5a.5.5 0 0 0 1 0v-4a.5.5 0 0 0-.5-.5h-4z" clip-rule="evenodd"/></svg>
+    </a>
+  </div>
+{%- endif -%}

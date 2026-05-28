@@ -1,0 +1,149 @@
+/* Outer grid: 2 columns on tablet+, stacked on mobile */
+.split-content__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: var(--grid-mobile-vertical-spacing);
+}
+
+@media screen and (min-width: 750px) {
+  .split-content__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--grid-desktop-horizontal-spacing);
+  }
+
+  .split-content__grid--left-wide {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .split-content__grid--right-wide {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+/* Each column: stacked on mobile/tablet, side-by-side on desktop */
+.split-content__column {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-radius: var(--text-boxes-radius);
+  border: var(--text-boxes-border-width) solid
+    rgba(var(--color-foreground), var(--text-boxes-border-opacity));
+  box-shadow: var(--text-boxes-shadow-horizontal-offset)
+    var(--text-boxes-shadow-vertical-offset)
+    var(--text-boxes-shadow-blur-radius)
+    rgba(var(--color-shadow), var(--text-boxes-shadow-opacity));
+  overflow: hidden;
+}
+
+@media screen and (min-width: 990px) {
+  .split-content__column {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .split-content__column--content-only {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Content-only column: give cards a sensible minimum height */
+.split-content__column--content-only .split-content__content {
+  min-height: 15rem;
+}
+
+@media screen and (min-width: 750px) {
+  .split-content__column--content-only .split-content__content {
+    min-height: 20rem;
+  }
+}
+
+/* Content area */
+.split-content__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  padding: 3rem calc(3rem / var(--font-body-scale));
+  gap: 1.2rem;
+}
+
+@media screen and (min-width: 990px) {
+  .split-content__content {
+    padding: 4rem calc(4rem / var(--font-body-scale));
+  }
+}
+
+/* Mobile alignment */
+.split-content__content--mobile-center {
+  align-items: center;
+  text-align: center;
+}
+
+/* Desktop alignment overrides */
+@media screen and (min-width: 990px) {
+  .split-content__content--desktop-left {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .split-content__content--desktop-center {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+/* Desktop vertical position */
+@media screen and (min-width: 990px) {
+  .split-content__content--top {
+    justify-content: flex-start;
+  }
+
+  .split-content__content--middle {
+    justify-content: center;
+  }
+
+  .split-content__content--bottom {
+    justify-content: flex-end;
+  }
+}
+
+/* Typography resets */
+.split-content__eyebrow {
+  margin: 0;
+}
+
+.split-content__heading {
+  margin: 0;
+  word-break: break-word;
+}
+
+.split-content__subtitle {
+  margin: 0;
+}
+
+.split-content__subtitle p {
+  margin: 0;
+}
+
+/* Media — transparent so PNG images inherit the card background */
+.split-content__media-wrapper {
+  overflow: hidden;
+}
+
+.split-content__media {
+  overflow: hidden;
+}
+
+.split-content__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Desktop side-by-side: image fills the grid cell height */
+@media screen and (min-width: 990px) {
+  .split-content__media {
+    height: 100%;
+  }
+}

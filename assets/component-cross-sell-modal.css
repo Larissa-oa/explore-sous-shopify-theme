@@ -1,0 +1,352 @@
+/* Cross-sell modal — slider UI from component-slider.css; close matches modal__close-button (base.css) */
+.product-cross-sell-modal {
+  --csm-modal-py: var(--modal-content-inner-padding-block);
+  --csm-modal-px: var(--modal-content-inner-padding-inline);
+  --csm-upper-gap: 1.6rem;
+  --csm-footer-mt: 1rem;
+  --csm-grid-gap: 1.2rem;
+  --csm-media-radius: 0.8rem;
+  --csm-fab-size: 4.4rem;
+  --csm-stepper-py: 0.35rem;
+  --csm-desktop-cols: 4;
+}
+
+/* Surface shell: component-ui-modal.css — only zero outer padding so inner regions control spacing */
+.product-cross-sell-modal .product-popup-modal__content {
+  padding: 0;
+  border: none;
+  box-shadow: none; 
+}
+
+.product-cross-sell-modal .product-cross-sell-modal__content-info {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 0;
+  padding: var(--csm-modal-py) var(--csm-modal-px);
+}
+
+.product-cross-sell-modal .product-popup-modal__content-info > * {
+  max-height: none;
+}
+
+.product-cross-sell-modal__upper {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--csm-upper-gap);
+  overflow: visible;
+}
+
+.product-cross-sell-modal__header {
+  flex-shrink: 0;
+  margin: 0 0 var(--space-8);
+}
+
+.product-cross-sell-modal__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.product-cross-sell-modal .h6.product-cross-sell-modal__heading {
+  margin: 0;
+  margin-block-start: 0;
+  margin-block-end: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.product-cross-sell-modal .product-cross-sell-modal__header-row .modal__close-button.product-cross-sell-modal__close {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.product-cross-sell-modal__slider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Controls after <ul> in DOM (for SliderComponent); shown above strip via order */
+.product-cross-sell-modal__slider-top[data-slider-controls-target] {
+  order: -1;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.6rem;
+}
+
+/*
+  Hide the whole control row when:
+  - SliderComponent sets [hidden] on .slider-buttons (< 2 “pages”), or
+  - All products fit in the strip (prev + next are both disabled — no scrolling).
+*/
+.product-cross-sell-modal__slider-top:has(.slider-buttons[hidden]),
+.product-cross-sell-modal__slider-top:has(.slider-button--prev:disabled):has(.slider-button--next:disabled) {
+  display: none;
+  margin: 0;
+}
+
+.product-cross-sell-modal__subheading {
+  margin: 0.3rem 0 0;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+.product-cross-sell-modal .slider.product-cross-sell-modal__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: flex-start;
+}
+
+/* Modal strip: no full-bleed page margins from theme desktop slider */
+.product-cross-sell-modal .slider.slider--desktop .slider__slide:first-child {
+  margin-left: 0;
+  scroll-margin-left: 0;
+}
+
+.product-cross-sell-modal .slider.slider--desktop:after {
+  padding-left: 1.2rem;
+  margin-left: 0;
+}
+
+.product-cross-sell-modal__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: auto;
+}
+
+.product-cross-sell-modal__media {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--csm-media-radius);
+  overflow: hidden;
+  background: rgba(var(--color-foreground), 0.06);
+}
+
+.product-cross-sell-modal__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-cross-sell-modal__image--placeholder {
+  min-height: 100%;
+}
+
+.product-cross-sell-modal__picker {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.product-cross-sell-modal__fab {
+  width: var(--csm-fab-size);
+  height: var(--csm-fab-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  box-shadow: 0 0.1rem 0.6rem rgba(var(--color-shadow), 0.12);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-cross-sell-modal__fab .svg-wrapper {
+  width: 1.8rem;
+  height: 1.8rem;
+  display: flex;
+}
+
+.product-cross-sell-modal__fab:focus-visible {
+  outline: 0.2rem solid rgba(var(--color-foreground), 0.35);
+  outline-offset: 0.15rem;
+}
+
+.product-cross-sell-modal__stepper.quantity {
+  width: auto;
+  min-width: 13.5rem;
+  max-width: 100%;
+  padding: var(--csm-stepper-py) 0.6rem;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: rgb(var(--color-background));
+  box-shadow: 0 0.1rem 0.6rem rgba(var(--color-shadow), 0.12);
+  min-height: 0;
+  align-items: center;
+}
+
+.product-cross-sell-modal__stepper .quantity__button {
+  border-radius: 0;
+  width: auto;
+  min-width: 3.2rem;
+  min-height: 3.2rem;
+  padding-inline: 0.4rem;
+  background: transparent;
+  box-shadow: none;
+  font-size: 2rem;
+}
+
+.product-cross-sell-modal__stepper .quantity__button:not(:focus-visible):not(.focused) {
+  background-color: transparent;
+}
+
+.product-cross-sell-modal__stepper .quantity__button .svg-wrapper {
+  width: 1.6rem;
+  height: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-cross-sell-modal__qty-value {
+  flex: 1 1 auto;
+  min-width: 2ch;
+  text-align: center;
+  font-size: var(--input-font-size, 1.4rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--color-foreground));
+}
+
+.product-cross-sell-modal__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.product-cross-sell-modal__title {
+  margin: 0;
+  font-weight: var(--text-body-md-regular);
+}
+
+.product-cross-sell-modal__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.product-cross-sell-modal__price-row .price {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body-md);
+  letter-spacing: -0.02em;
+  font-weight: var(--text-body-md-regular);
+}
+
+.product-cross-sell-modal__added {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #1a7f37;
+}
+
+.product-cross-sell-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  margin-top: var(--csm-footer-mt);
+}
+
+@media screen and (min-width: 750px) {
+  .product-cross-sell-modal .slider.product-cross-sell-modal__list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--csm-grid-gap);
+  }
+
+  .product-cross-sell-modal__item {
+    flex: 0 0 clamp(11.5rem, 21vw, 24rem);
+    min-width: 0;
+  }
+
+  @supports (container-type: inline-size) {
+    .product-cross-sell-modal .slider.product-cross-sell-modal__list {
+      container-type: inline-size;
+      container-name: csm-strip;
+    }
+
+    .product-cross-sell-modal__item {
+      flex: 0 0 calc(
+        (100cqi - (var(--csm-desktop-cols) - 1) * var(--csm-grid-gap)) / var(--csm-desktop-cols)
+      );
+    }
+  }
+
+}
+
+@media screen and (max-width: 749px) {
+  .product-cross-sell-modal {
+    --csm-modal-py: var(--space-16);
+    --csm-modal-px: var(--modal-content-inner-padding-inline);
+    --csm-upper-gap: 1rem;
+    --csm-footer-mt: 0.85rem;
+  }
+
+  .product-cross-sell-modal .product-cross-sell-modal__content-info {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: var(--csm-modal-py) var(--csm-modal-px)
+      calc(var(--csm-modal-py) + env(safe-area-inset-bottom, 0));
+  }
+
+  .product-cross-sell-modal__upper {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .product-cross-sell-modal__slider {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .product-cross-sell-modal__slider-top[data-slider-controls-target] {
+    display: none !important;
+  }
+
+  .product-cross-sell-modal .slider.product-cross-sell-modal__list {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--csm-grid-gap);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scroll-snap-type: none !important;
+    touch-action: pan-y;
+    margin-bottom: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .product-cross-sell-modal .slider__slide.product-cross-sell-modal__item {
+    padding-top: 0;
+    padding-bottom: 0;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .product-cross-sell-modal__footer {
+    justify-content: stretch;
+  }
+
+  .product-cross-sell-modal__continue {
+    width: 100%;
+  }
+}

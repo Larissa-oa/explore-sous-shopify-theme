@@ -1,0 +1,149 @@
+{% comment %}
+  Search bar: category + when/where. Submits to discovery with type, date, location params.
+{% endcomment %}
+
+{%- liquid
+  assign sb_id = id_prefix | default: ''
+  if sb_id != ''
+    assign sb_id = sb_id | append: '-'
+  endif
+  assign discovery_url = discovery_url | default: discovery_page_url | strip
+  if discovery_url == blank
+    assign discovery_url = '/pages/discovery'
+  else
+    unless discovery_url contains '://'
+      assign first_char = discovery_url | slice: 0, 1
+      unless first_char == '/'
+        assign discovery_url = '/' | append: discovery_url
+      endunless
+    endunless
+  endif
+  if use_discovery_redirect and discovery_url != blank
+    assign use_discovery = true
+    assign search_action = discovery_url
+  else
+    assign use_discovery = false
+    assign search_action = routes.search_url
+  endif
+  assign show_category = show_category | default: true
+  assign show_date_field = show_date | default: true
+  assign show_location_field = show_location | default: true
+  assign cities = city_options | default: 'Amsterdam,Rotterdam,Den Haag,Utrecht,Eindhoven'
+  assign city_array = cities | split: ','
+-%}
+
+{{ 'component-search-bar.css' | asset_url | stylesheet_tag }}
+{{ 'component-calendar.css' | asset_url | stylesheet_tag }}
+{{ 'component-location-dropdown.css' | asset_url | stylesheet_tag }}
+{{ 'component-mobile-drawer.css' | asset_url | stylesheet_tag }}
+
+<form class="search-bar" action="{{ search_action }}" method="get" role="search" data-search-bar{% if use_discovery %} data-search-bar-discovery="{{ discovery_url | escape }}"{% endif %}>
+  <div class="search-bar__inner">
+    {%- if show_category -%}
+      <div class="search-bar__field" data-search-bar-type-wrap>
+        <input type="hidden" name="type" value="delivery" data-search-bar-type-input>
+        <details class="search-bar__dropdown" data-search-bar-dropdown>
+          <summary class="search-bar__summary">
+            <span class="search-bar__summary-content">
+              <span class="search-bar__label">{{ 'sections.search_bar.category_label' | t }}</span>
+              <span class="search-bar__value" data-search-bar-type-value>{{ 'sections.search_bar.type_delivery' | t }}</span>
+            </span>
+            <span class="search-bar__chevron">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+          </summary>
+          <button
+            type="button"
+            class="search-bar__dropdown-overlay"
+            data-search-bar-dropdown-overlay
+            aria-label="{{ 'accessibility.close' | t }}"
+          ></button>
+          <div class="search-bar__list sous-mobile-drawer-content" id="{{ sb_id }}search-bar-type-list" data-search-bar-type-list>
+            <div class="search-bar__drawer-header sous-mobile-drawer-header">
+              <span class="search-bar__drawer-title sous-mobile-drawer-title">
+                {{ 'sections.search_bar.category_drawer_title' | t | default: 'What are you up to?' }}
+              </span>
+              <button
+                type="button"
+                class="search-bar__drawer-close sous-mobile-drawer-close"
+                data-search-bar-drawer-close
+                aria-label="{{ 'accessibility.close' | t }}"
+              >
+                <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+              </button>
+            </div>
+            <button type="button" class="search-bar__option is-selected" data-value="delivery" data-search-bar-type-option>
+              <span class="search-bar__option-text">{{ 'sections.search_bar.type_delivery' | t }}</span>
+              <span class="search-bar__option-check">{{ 'icon-checkmark.svg' | inline_asset_content }}</span>
+            </button>
+            <button type="button" class="search-bar__option" data-value="pickup" data-search-bar-type-option>
+              <span class="search-bar__option-text">{{ 'sections.search_bar.type_pickup' | t }}</span>
+              <span class="search-bar__option-check">{{ 'icon-checkmark.svg' | inline_asset_content }}</span>
+            </button>
+            <button type="button" class="search-bar__option" data-value="dinein" data-search-bar-type-option>
+              <span class="search-bar__option-text">{{ 'sections.search_bar.type_dinein' | t }}</span>
+              <span class="search-bar__option-check">{{ 'icon-checkmark.svg' | inline_asset_content }}</span>
+            </button>
+            <button type="button" class="search-bar__option" data-value="privatechef" data-search-bar-type-option>
+              <span class="search-bar__option-text">{{ 'sections.search_bar.type_experiences' | t }}</span>
+              <span class="search-bar__option-check">{{ 'icon-checkmark.svg' | inline_asset_content }}</span>
+            </button>
+          </div>
+        </details>
+      </div>
+      <span class="search-bar__divider"></span>
+    {%- endif -%}
+
+    {%- if show_date_field or show_location_field -%}
+      <div class="search-bar__field" data-search-bar-date-wrap>
+        <button type="button" class="search-bar__summary" data-search-bar-date-trigger aria-haspopup="dialog" aria-label="{{ 'sections.search_bar.when_label' | t }}">
+          <span class="search-bar__summary-content">
+            <span class="search-bar__label">{{ 'sections.search_bar.when_label' | t }}</span>
+            <span class="search-bar__value">
+              <span class="search-bar__placeholder" data-search-bar-date-placeholder>{{ 'sections.search_bar.date_placeholder' | t }}</span>
+              <span class="search-bar__date-display" data-search-bar-date-display hidden></span>
+            </span>
+          </span>
+          <span class="search-bar__chevron" aria-hidden="true">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+        </button>
+        <input type="hidden" id="{{ sb_id }}search-bar-date" name="date" value="" data-search-bar-date-input>
+        {% render 'calendar-popup',
+          context: 'search',
+          aria_label: 'sections.search_bar.when_label' | t
+        %}
+      </div>
+      <div class="search-bar__field is-hidden" data-search-bar-location-wrap>
+        <div class="search-bar__summary search-bar__summary--input" role="presentation">
+          <span class="search-bar__summary-content">
+            <span class="search-bar__label">{{ 'sections.search_bar.where_label' | t }}</span>
+            <span class="search-bar__value">
+              <input
+                class="search-bar__input"
+                id="{{ sb_id }}search-bar-location"
+                type="text"
+                name="location"
+                data-search-bar-location-input
+                placeholder="{% if placeholder_location != blank %}{{ placeholder_location }}{% else %}{{ 'sections.search_bar.location_placeholder' | t }}{% endif %}"
+                autocomplete="off"
+              >
+            </span>
+          </span>
+          <span class="search-bar__chevron" aria-hidden="true">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+        </div>
+        {% render 'location-dropdown',
+          context: 'search',
+          target_input_id: sb_id | append: 'search-bar-location',
+          cities: cities
+        %}
+      </div>
+    {%- endif -%}
+
+    <button type="submit" class="search-bar__submit" aria-label="{{ 'sections.search_bar.explore' | t }}" data-search-bar-submit>
+      <span class="search-bar__submit-icon">{{ 'icon-search.svg' | inline_asset_content }}</span>
+      <span class="search-bar__submit-text">{{ 'sections.search_bar.explore' | t }}</span>
+      <span class="search-bar__spinner" data-search-bar-spinner hidden aria-hidden="true"></span>
+    </button>
+  </div>
+  {%- unless use_discovery -%}<input type="hidden" name="q" value="{{ search.terms | escape }}">{%- endunless -%}
+</form>
+
+<script src="{{ 'location-dropdown.js' | asset_url }}" defer></script>
+<script src="{{ 'search-bar.js' | asset_url }}" defer></script>

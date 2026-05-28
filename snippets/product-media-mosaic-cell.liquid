@@ -1,0 +1,32 @@
+{% comment %}
+  One grid cell for the product media modal mosaic layout.
+  Accepts:
+  - media: {Object}
+  - cycle: {Number} 0–3 position in the repeating pattern
+  - variant_image: {Boolean}
+  - enable_loop: {Boolean} video looping
+{% endcomment %}
+{%- liquid
+  assign cycle = cycle | default: 0
+  if media.media_type == 'image'
+    if cycle == 0
+      assign cell_class = 'mosaic-cell--full'
+    elsif cycle == 1 or cycle == 2
+      assign cell_class = 'mosaic-cell--half'
+    else
+      assign cell_class = 'mosaic-cell--full mosaic-cell--tall'
+    endif
+  else
+    assign cell_class = 'mosaic-cell--full mosaic-cell--media'
+  endif
+-%}
+<div class="mosaic-cell {{ cell_class }}" data-media-id="{{ media.id }}">
+  <div class="mosaic-cell__inner">
+    {%- render 'product-media',
+      media: media,
+      loop: enable_loop,
+      variant_image: variant_image,
+      mosaic_cell: true
+    -%}
+  </div>
+</div>

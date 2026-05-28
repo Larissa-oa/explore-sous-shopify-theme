@@ -1,0 +1,24 @@
+{% comment %}
+  Chef / culinaire partner avatar overlay for product cards (optional).
+
+  Accepts:
+  - chef_image: image object (required)
+  - alt_text: accessible name for the image (optional)
+
+  Parent must use .product-card-wrapper--chef-avatar on .card-wrapper and load component-product-chef-avatar.css.
+  Renders nothing if chef_image is blank.
+{% endcomment %}
+{%- if chef_image != blank -%}
+  <div class="product-chef-avatar">
+    {{
+      chef_image
+      | image_url: width: 400
+      | image_tag:
+        class: 'product-chef-avatar__img',
+        widths: '160, 200, 240, 280, 320, 360, 400',
+        sizes: '(min-width: 750px) 128px, 112px',
+        loading: 'lazy',
+        alt: alt_text | default: '' | escape
+    }}
+  </div>
+{%- endif -%}

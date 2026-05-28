@@ -1,0 +1,272 @@
+{% comment %}theme-check-disable UndefinedObject{% endcomment %}
+{{ 'section-footer.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-menu.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-payment.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-social.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign has_social_icons = false
+  if settings.social_facebook_link != blank or settings.social_instagram_link != blank or settings.social_linkedin_link != blank or settings.social_youtube_link != blank or settings.social_tiktok_link != blank or settings.social_twitter_link != blank or settings.social_pinterest_link != blank or settings.social_snapchat_link != blank or settings.social_tumblr_link != blank or settings.social_vimeo_link != blank
+    assign has_social_icons = true
+  endif
+
+  assign custom_menu_blocks = section.blocks | where: 'type', 'link_list'
+  assign custom_menu_count = 0
+  for block in custom_menu_blocks limit: 2
+    if block.settings.menu != blank
+      assign custom_menu_count = custom_menu_count | plus: 1
+    endif
+  endfor
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<footer class="footer color-scheme-3 gradient section-{{ section.id }}-padding">
+  <div class="footer__content-top page-width">
+    <div class="footer-custom footer-custom--menus-{{ custom_menu_count }}" style="--footer-menu-columns: {{ custom_menu_count | at_least: 1 }};">
+      <div class="footer-custom__left">
+        <div class="footer-custom__brand-top">
+          {%- if section.settings.custom_left_logo != blank -%}
+            {%- assign custom_logo_width = section.settings.custom_left_logo_width | default: 180 -%}
+            {%- assign custom_logo_height = custom_logo_width | divided_by: section.settings.custom_left_logo.aspect_ratio -%}
+            <div class="footer-custom__logo-wrapper" style="max-width: {{ custom_logo_width }}px;">
+              {{
+                section.settings.custom_left_logo
+                | image_url: width: 500
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '100, 150, 200, 250, 300, 400, 500',
+                  width: custom_logo_width,
+                  height: custom_logo_height,
+                  class: 'footer-custom__logo'
+              }}
+            </div>
+          {%- endif -%}
+
+        </div>
+
+        {%- if section.settings.custom_left_text != blank -%}
+          <div class="footer-custom__text rte">
+            {{ section.settings.custom_left_text }}
+          </div>
+        {%- endif -%}
+
+      </div>
+
+      <div class="footer-custom__right">
+        {%- if custom_menu_blocks.size > 0 -%}
+          <div class="footer-custom__menus">
+            {%- for block in custom_menu_blocks limit: 2 -%}
+              {%- if block.settings.menu != blank -%}
+                <div class="footer-custom__menu" {{ block.shopify_attributes }}>
+                  {%- if block.settings.heading != blank -%}
+                    <h2 class="footer-block__heading inline-richtext">{{ block.settings.heading }}</h2>
+                  {%- endif -%}
+                  <ul class="footer-block__details-content list-unstyled">
+                    {%- for link in block.settings.menu.links -%}
+                      <li>
+                        <a
+                          href="{{ link.url }}"
+                          class="link link--text list-menu__item list-menu__item--link{% if link.active %} list-menu__item--active{% endif %}"
+                        >
+                          {{ link.title | escape }}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+      </div>
+
+      {%- if section.settings.show_social and has_social_icons -%}
+        <div class="footer-custom__social-row">
+          {%- render 'social-icons', class: 'footer__list-social' -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.payment_enable -%}
+        <div class="footer__payment footer-custom__payment-row">
+          <span class="visually-hidden">{{ 'sections.footer.payment' | t }}</span>
+          <ul class="list list-payment" role="list">
+            {%- for type in shop.enabled_payment_types -%}
+              <li class="list-payment__item">
+                {{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="footer__content-bottom">
+    <div class="footer__content-bottom-wrapper page-width footer__content-bottom-wrapper--copyright-row">
+      <div class="footer__content-bottom-row">
+        <div class="footer__copyright caption">
+          <small class="copyright__content"
+            >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url -}}
+          </small>
+          {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+            <div class="footer__localization isolate footer__localization--bottom">
+              <localization-form>
+                {%- form 'localization', id: 'FooterLanguageFormBottom', class: 'localization-form' -%}
+                  <div>
+                    {%- render 'language-localization', localPosition: 'FooterLanguageBottom' -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            </div>
+          {%- endif -%}
+        </div>
+        {%- if section.settings.show_policy -%}
+          <ul class="policies list-unstyled">
+            {%- for policy in shop.policies -%}
+              {%- if policy != blank -%}
+                <li>
+                  <small class="copyright__content"><a href="{{ policy.url }}">{{ policy.title | escape }}</a></small>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "t:sections.footer.name",
+  "blocks": [
+    {
+      "type": "link_list",
+      "name": "t:sections.footer.blocks.link_list.name",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "t:sections.footer.blocks.link_list.settings.heading.default",
+          "label": "t:sections.footer.blocks.link_list.settings.heading.label"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "default": "footer",
+          "label": "t:sections.footer.blocks.link_list.settings.menu.label"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "image_picker",
+      "id": "custom_left_logo",
+      "label": "Left logo"
+    },
+    {
+      "type": "range",
+      "id": "custom_left_logo_width",
+      "min": 80,
+      "max": 360,
+      "step": 10,
+      "unit": "px",
+      "label": "Left logo width",
+      "default": 180
+    },
+    {
+      "type": "richtext",
+      "id": "custom_left_text",
+      "label": "Left text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "default": true,
+      "label": "Show social icons"
+    },
+    {
+      "type": "header",
+      "content": "Localization and payments"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "default": true,
+      "label": "Show country selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "Show language selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_enable",
+      "default": true,
+      "label": "Show payment icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policy",
+      "default": true,
+      "label": "Show policy links"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "default": {
+    "blocks": [
+      {
+        "type": "link_list"
+      },
+      {
+        "type": "link_list"
+      }
+    ]
+  }
+}
+{% endschema %}

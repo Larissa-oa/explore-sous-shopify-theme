@@ -1,0 +1,269 @@
+{% comment %}
+  Renders a collection card
+
+  Accepts:
+  - card_collection: {Object} Collection Liquid object
+  - card_image: {Object} Optional pre-computed image (overrides internal fallbacks)
+  - media_aspect_ratio: {String} Size of the product image card. Values are "square" and "portrait". Default is "square" (optional)
+  - columns: {Number}
+  - extend_height: {Boolean} Card height extends to available container space. Default: false (optional)
+  - show_secondary_image: {Boolean} Show alternate image on hover (optional)
+  - hide_description: {Boolean} Hide collection description text (optional)
+  - card_style: {String} Optional local card style override ("standard" or "card")
+  - card_color_scheme: {String} Optional local card color scheme override
+  - wrapper_class: {String} Wrapper class for card (optional)
+  - placeholder_image: {String} Placeholder image when collection is empty (optional)
+  - show_heading_arrow: {Boolean} Show trailing arrow in title links (optional)
+
+  Usage:
+  {% render 'card-collection' %}
+{% endcomment %}
+
+{%- liquid
+  if card_image == blank and card_collection != blank
+    assign card_image = card_collection.featured_image | default: card_collection.image
+    if card_image == blank and card_collection.products_count > 0
+      assign first_product = card_collection.products.first
+      if first_product.featured_media
+        assign fm = first_product.featured_media
+        if fm.media_type == 'image'
+          assign card_image = fm
+        elsif fm.preview_image
+          assign card_image = fm.preview_image
+        else
+          assign card_image = first_product.featured_media
+        endif
+      elsif first_product.featured_image
+        assign card_image = first_product.featured_image
+      elsif first_product.images.first
+        assign card_image = first_product.images.first
+      endif
+    endif
+  endif
+  assign ratio = 1
+  if card_image and media_aspect_ratio == 'portrait'
+    assign ratio = 0.8
+  elsif card_image and media_aspect_ratio == 'adapt'
+    assign ratio = card_image.aspect_ratio
+  endif
+  if ratio == 0 or ratio == null
+    assign ratio = 1
+  endif
+  if card_style == blank
+    if wrapper_class == null or wrapper_class == 'none'
+      assign card_style = settings.collection_card_style
+    else
+      assign card_style = settings.card_style
+    endif
+  endif
+  if card_color_scheme == blank
+    if wrapper_class == null or wrapper_class == 'none'
+      assign card_color_scheme = settings.collection_card_color_scheme
+    else
+      assign card_color_scheme = settings.card_color_scheme
+    endif
+  endif
+  assign columns = columns | default: 3
+  assign show_heading_arrow = show_heading_arrow | default: false
+  assign has_media = false
+  if card_image != blank
+    assign has_media = true
+  elsif card_collection != blank and card_image == blank
+    assign has_media = true
+  endif
+
+
+  assign secondary_image = blank
+  if show_secondary_image and card_collection != blank and card_collection.products_count > 0
+    assign first_product_for_hover = card_collection.products.first
+    if first_product_for_hover.media[1] != blank
+      assign secondary_image = first_product_for_hover.media[1]
+    elsif card_collection.products[1].featured_media != blank
+      assign secondary_image = card_collection.products[1].featured_media
+    endif
+  endif
+-%}
+
+<div class="card-wrapper animate-arrow {% if wrapper_class and wrapper_class != 'none' %}{{ wrapper_class }}{% else %}collection-card-wrapper{% endif %}">
+  <div
+    class="
+      card
+      card--{{ card_style }}
+      {% if has_media %} card--media{% else %} card--text{% endif %}
+      {% if card_style == 'card' %} color-{{ card_color_scheme }} gradient{% endif %}
+      {% if extend_height %} card--extend-height{% endif %}
+      {% if card_image == nil and card_style == 'card' %} ratio{% endif %}
+    "
+    style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
+  >
+    <div
+      class="card__inner {% if card_style == 'standard' %}color-{{ card_color_scheme }} gradient{% endif %}{% if has_media or card_style == 'standard' %} ratio{% endif %}"
+      style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
+    >
+      {%- if card_image -%}
+        <div class="card__media">
+          <div class="media media--transparent media--hover-effect">
+            <img
+              srcset="
+                {%- if card_image.width >= 165 -%}{{ card_image | image_url: width: 165 }} 165w,{%- endif -%}
+                {%- if card_image.width >= 330 -%}{{ card_image | image_url: width: 330 }} 330w,{%- endif -%}
+                {%- if card_image.width >= 535 -%}{{ card_image | image_url: width: 535 }} 535w,{%- endif -%}
+                {%- if card_image.width >= 750 -%}{{ card_image | image_url: width: 750 }} 750w,{%- endif -%}
+                {%- if card_image.width >= 1000 -%}{{ card_image | image_url: width: 1000 }} 1000w,{%- endif -%}
+                {%- if card_image.width >= 1500 -%}{{ card_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+                {%- if card_image.width >= 3000 -%}{{ card_image | image_url: width: 3000 }} 3000w,{%- endif -%}
+                {{ card_image | image_url }} {{ card_image.width }}w
+              "
+              src="{{ card_image | image_url: width: 1500 }}"
+              sizes="
+                (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: columns }}px,
+                (min-width: 750px) {% if columns > 1 %}calc((100vw - 10rem) / 2){% else %}calc(100vw - 10rem){% endif %},
+                calc(100vw - 3rem)
+              "
+              alt="{{ card_image.alt | default: card_collection.title | escape }}"
+              height="{{ card_image.height }}"
+              width="{{ card_image.width }}"
+              loading="lazy"
+              class="motion-reduce"
+            >
+            {%- if secondary_image != blank -%}
+              <img
+                srcset="
+                  {%- if secondary_image.width >= 165 -%}{{ secondary_image | image_url: width: 165 }} 165w,{%- endif -%}
+                  {%- if secondary_image.width >= 330 -%}{{ secondary_image | image_url: width: 330 }} 330w,{%- endif -%}
+                  {%- if secondary_image.width >= 535 -%}{{ secondary_image | image_url: width: 535 }} 535w,{%- endif -%}
+                  {%- if secondary_image.width >= 750 -%}{{ secondary_image | image_url: width: 750 }} 750w,{%- endif -%}
+                  {%- if secondary_image.width >= 1000 -%}{{ secondary_image | image_url: width: 1000 }} 1000w,{%- endif -%}
+                  {%- if secondary_image.width >= 1500 -%}{{ secondary_image | image_url: width: 1500 }} 1500w,{%- endif -%}
+                  {{ secondary_image | image_url }} {{ secondary_image.width }}w
+                "
+                src="{{ secondary_image | image_url: width: 1000 }}"
+                sizes="
+                  (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: columns }}px,
+                  (min-width: 750px) {% if columns > 1 %}calc((100vw - 10rem) / 2){% else %}calc(100vw - 10rem){% endif %},
+                  calc(100vw - 3rem)
+                "
+                alt="{{ secondary_image.alt | default: card_collection.title | escape }}"
+                height="{{ secondary_image.height }}"
+                width="{{ secondary_image.width }}"
+                loading="lazy"
+                class="motion-reduce"
+              >
+            {%- endif -%}
+          </div>
+        </div>
+      {%- elsif card_collection != blank and card_image == blank -%}
+        <div class="card__media">
+          {{ placeholder_image | default: 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {%- endif -%}
+      {%- if card_collection == blank -%}
+        <div class="card__media">
+          {{ placeholder_image | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {%- endif -%}
+      {%- if card_collection != blank -%}
+        <div class="card__content">
+          <div class="card__information">
+            <h3 class="card__heading{% if show_heading_arrow %} text-body-md text-body-md--medium{% elsif has_media or card_style == 'standard' %} h5{% endif %}">
+              <a
+                {% if card_collection == blank %}
+                  role="link" aria-disabled="true"
+                {% else %}
+                  href="{{ card_collection.url }}"
+                {% endif %}
+                class="full-unstyled-link"
+              >
+                {%- if show_heading_arrow -%}
+                  <span class="card__heading-text">
+                    {%- if card_collection.title != blank -%}
+                      {{- card_collection.title | escape -}}
+                    {%- else -%}
+                      {{ 'onboarding.collection_title' | t }}
+                    {%- endif -%}
+                  </span>
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-arrow" viewBox="0 0 256 256" aria-hidden="true">
+                      <path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path>
+                    </svg>
+                  </span>
+                {%- else -%}
+                  {%- if card_collection.title != blank -%}
+                    {{- card_collection.title | escape -}}
+                  {%- else -%}
+                    {{ 'onboarding.collection_title' | t }}
+                  {%- endif -%}
+                {%- endif -%}
+              </a>
+            </h3>
+            {%- if card_collection.description != blank and hide_description != true -%}
+              <p class="card__caption text-body-sm text-body-sm--regular">
+                {{- card_collection.description | strip_html | truncatewords: 12 -}}
+              </p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+    {%- if card_collection != blank and card_style == 'card' or card_image -%}
+      <div class="card__content">
+        <div class="card__information">
+          <h3 class="card__heading{% if show_heading_arrow %} text-body-md text-body-md--medium{% elsif has_media or card_style == 'standard' %} h5{% endif %}">
+            <a
+              {% if card_collection == blank %}
+                role="link" aria-disabled="true"
+              {% else %}
+                href="{{ card_collection.url }}"
+              {% endif %}
+              class="full-unstyled-link"
+            >
+              {%- if show_heading_arrow -%}
+                <span class="card__heading-text">
+                  {%- if card_collection.title != blank -%}
+                    {{- card_collection.title | escape -}}
+                  {%- else -%}
+                    {{ 'onboarding.collection_title' | t }}
+                  {%- endif -%}
+                </span>
+                <span class="icon-wrap" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-arrow" viewBox="0 0 256 256" aria-hidden="true">
+                    <path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path>
+                  </svg>
+                </span>
+              {%- else -%}
+                {%- if card_collection.title != blank -%}
+                  {{- card_collection.title | escape -}}
+                {%- else -%}
+                  {{ 'onboarding.collection_title' | t }}
+                {%- endif -%}
+              {%- endif -%}
+            </a>
+          </h3>
+          {%- if card_image == null and card_collection.description != blank and hide_description != true -%}
+            <p class="card__caption text-body-sm text-body-sm--regular">
+              {{- card_collection.description | strip_html | truncatewords: 12 -}}
+            </p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+    {%- if card_collection == blank -%}
+      <div class="card__content">
+        <div class="card__information">
+          <h3 class="card__heading card__heading--placeholder">
+            <a role="link" aria-disabled="true" class="full-unstyled-link">
+              {{ 'onboarding.collection_title' | t }}
+              {%- if show_arrow -%}
+                <span class="icon-wrap">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-arrow" viewBox="0 0 256 256" aria-hidden="true">
+                    <path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"></path>
+                  </svg>
+                </span>
+              {%- endif -%}
+            </a>
+          </h3>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>

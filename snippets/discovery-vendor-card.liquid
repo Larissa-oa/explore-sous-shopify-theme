@@ -1,0 +1,110 @@
+{% comment %}
+  Vendor card for Discovery Pickup/Dine-in.
+  Self-contained: image left, info right. No dependency on card-horizontal.
+{% endcomment %}
+
+{%- if collection != blank -%}
+  {%- liquid
+    assign card_image = collection.featured_image | default: collection.image
+    if card_image == blank and collection.products_count > 0
+      assign first_product = collection.products.first
+      if first_product.featured_media
+        assign card_image = first_product.featured_media
+      elsif first_product.featured_image
+        assign card_image = first_product.featured_image
+      endif
+    endif
+
+    assign vendor_address_meta = collection.metafields.custom.vendor_address
+    assign vendor_url_meta     = collection.metafields.custom.vendor_url
+    assign vendor_address_raw  = vendor_address_meta.value | default: vendor_address_meta
+    assign vendor_url          = vendor_url_meta.value | default: vendor_url_meta
+
+    if cta_label != blank
+      assign button_label = cta_label
+    elsif card_type == 'pickup'
+      assign button_label = 'Order now'
+    elsif card_type == 'dinein'
+      assign button_label = 'Book now'
+    else
+      assign button_label = 'View website'
+    endif
+
+    assign vendor_address = ''
+    if vendor_address_raw != blank
+      if vendor_address_raw.address1 != blank or vendor_address_raw.city != blank
+        assign vendor_address = vendor_address_raw.address1 | default: ''
+        if vendor_address_raw.city != blank
+          if vendor_address != ''
+            assign vendor_address = vendor_address | append: ', '
+          endif
+          assign vendor_address = vendor_address | append: vendor_address_raw.city
+        endif
+      else
+        assign vendor_address = vendor_address_raw
+      endif
+    endif
+  -%}
+
+  <div class="discovery-vendor-card__wrapper" data-discovery-vendor-handle="{{ collection.handle }}">
+    <div class="discovery-vendor-card">
+      <div class="discovery-vendor-card__media">
+        <a
+          href="{{ collection.url }}"
+          class="discovery-vendor-card__media-link"
+          aria-label="{{ collection.title | default: 'Collection' | escape }}"
+        >
+          {%- if card_image -%}
+            <img
+              class="discovery-vendor-card__img"
+              srcset="
+                {%- if card_image.width >= 80 -%}{{ card_image | image_url: width: 80 }} 80w,{%- endif -%}
+                {%- if card_image.width >= 160 -%}{{ card_image | image_url: width: 160 }} 160w,{%- endif -%}
+                {%- if card_image.width >= 240 -%}{{ card_image | image_url: width: 240 }} 240w,{%- endif -%}
+                {{ card_image | image_url: width: 320 }} 320w
+              "
+              src="{{ card_image | image_url: width: 240 }}"
+              sizes="(min-width: 750px) 172px, 132px"
+              alt=""
+              loading="lazy"
+              width="172"
+              height="172"
+            >
+          {%- else -%}
+            {{ 'collection-apparel-1' | placeholder_svg_tag: 'discovery-vendor-card__placeholder' }}
+          {%- endif -%}
+        </a>
+      </div>
+
+      <div class="discovery-vendor-card__body">
+        <h3 class="discovery-vendor-card__title">
+          <a href="{{ collection.url }}" class="discovery-vendor-card__title-link">
+            {{- collection.title | default: 'Collection' | escape -}}
+          </a>
+        </h3>
+
+        {%- if vendor_address != blank -%}
+          <p class="discovery-vendor-card__address">
+            <span class="discovery-vendor-card__address-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </span>
+            <span class="discovery-vendor-card__address-toggle" data-discovery-address-toggle role="button" tabindex="0" aria-expanded="false" title="Show more address">
+              <span class="discovery-vendor-card__address-text">{{ vendor_address }}</span>
+            </span>
+          </p>
+        {%- endif -%}
+
+        {%- if vendor_url != blank -%}
+          <a
+            href="{{ vendor_url }}"
+            class="discovery-vendor-card__cta"
+            target="_blank"
+            rel="noopener"
+          >
+            {{ button_label }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
